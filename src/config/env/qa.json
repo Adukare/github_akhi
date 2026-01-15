@@ -1,0 +1,38 @@
+{
+  "name": "qa",
+  "description": "QA environment",
+  "salesforce": {
+    "baseUrl": "https://arx--qa.sandbox.my.salesforce.com/",
+    "apiVersion": "v60.0",
+    "loginUrl": "https://arx--qa.sandbox.my.salesforce.com/"
+  },
+  "dynamics": {
+    "baseUrl": "https://accelinsqatest2.crm11.dynamics.com",
+    "webApiBaseUrl": "https://accelinsqatest2.crm11.dynamics.com/api/data/v9.2/",
+    "apiVersion": "v9.2"
+  },
+  "sqlserver": {
+    "host": "your-sql-server.example.com",
+    "port": 1433,
+    "defaultDatabase": "master",
+    "options": {
+      "encrypt": true,
+      "trustServerCertificate": false,
+      "enableArithAbort": true
+    }
+  },
+  "jira": {
+    "baseUrl": "https://accelins.atlassian.net/",
+    "projectKey": "SF"
+  },
+  "zephyr": {
+    "baseUrl": "https://accelins.atlassian.net/",
+    "projectKey": "SF"
+  },
+  "timeouts": {
+    "navigation": 30000,
+    "element": 10000,
+    "api": 30000
+  }
+}
+

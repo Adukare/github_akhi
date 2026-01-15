@@ -1,0 +1,74 @@
+# Add Jira work item numbers here, one per line
+#TEST
+#SF-529 - Uploaded and results updated
+#SF-520 - Uploaded and results updated
+#SF-501 - Uploaded and results updated
+#SF-498 - Uploaded and results updated
+#SF-550 - Uploaded and results updated
+#SF-113 - Uploaded and results updated
+#SF-508 - Regenerated and Uploaded
+#SF-506 - Regenerated and Uploaded
+#SF-505 - Regenerated and Uploaded
+#SF-503 - Regenerated and Uploaded
+#SF-492 - Regenerated and Uploaded
+#SF-491 - Regenerated and Uploaded
+#SF-490 - Regenerated and Uploaded
+#SF-489 - Regenerated and Uploaded
+#SF-486 - Regenerated and Uploaded
+#SF-485 - Regenerated and Uploaded
+#SF-484 - Regenerated and Uploaded
+#SF-483 - Regenerated and Uploaded
+#SF-482 - Regenerated and Uploaded
+#SF-480 - Regenerated and Uploaded
+#SF-476 - Regenerated and Uploaded
+#SF-44 - Regenerated and Uploaded
+#SF-40 - Regenerated and Uploaded
+#SF-491 - Regenerated and Uploaded
+#SF-510 - Regenerated and Uploaded
+#SF-551 - Regenerated and Uploaded
+#SF-19 - Regenerated and Uploaded
+#SF-459 - Regenerated and Uploaded
+#SF-113 - Regenerated and Uploaded
+#SF-461 - Regenerated and Uploaded
+#SF-544 - Regenerated and Uploaded
+#SF-524 - Regenerated and Uploaded
+#SF-521 - Regenerated and Uploaded
+#SF-519 - Regenerated and Uploaded
+#SF-516 - Regenerated and Uploaded
+#SF-500 - Regenerated and Uploaded
+#SF-493 - Regenerated and Uploaded
+#SF-479 - Regenerated and Uploaded
+#SF-477 - Regenerated and Uploaded
+#SF-461 - Regenerated and Uploaded
+#SF-488 - Regenerated and Uploaded
+#SF-495 - Regenerated and Uploaded
+#SF-143 - Regenerated and Uploaded
+#SF-18 - Regenerated and Uploaded
+#SF-570 - Regenerated and Uploaded
+#SF-573 - Regenerated and Uploaded
+#SF-567 - Regenerated and Uploaded
+SF-467 - Regenerated
+SF-546 - Regenerated and Uploaded and results updated
+SF-515
+SF-525
+SF-528
+SF-41
+SF-451
+SF-574
+SF-110
+SF-450
+SF-513
+SF-523
+SF-593
+SF-594
+SF-595
+SF-596
+SF-517
+SF-559
+SF-588
+SF-589
+SF-599
+SF-600
+SF-605
+SF-606
+SF-623

@@ -1,0 +1,289 @@
+PrimaXLSSIS\README.md
+ClaimsSSIS\Claims.sln
+PrimaXLSSIS\PrimaXL.sln
+ClaimsSSIS\Claims\Target DataImport.conmgr
+ClaimsSSIS\Claims\Target ClaimsBordereau.conmgr
+PrimaXLSSIS\PrimaXL\ReadyToShip.conmgr
+ClaimsSSIS\Claims\Target Claims.conmgr
+PrimaXLSSIS\PrimaXL\Project.params
+ClaimsSSIS\Claims\Source Reference Data.conmgr
+ClaimsSSIS\Claims\Source Lloyds Claim.conmgr
+PrimaXLSSIS\PrimaXL\PrimaXL.dtproj
+ClaimsSSIS\Claims\Source Intrali.conmgr
+PrimaXLSSIS\PrimaXL\PrimaXL.database
+ClaimsSSIS\Claims\Source Claims.conmgr
+PrimaXLSSIS\PrimaXL\PrimaXL Ship CSV.dtsx
+ClaimsSSIS\Claims\RaiseClaimsExceptions.dtsx
+ClaimsSSIS\Claims\Project.params
+PrimaXLSSIS\PrimaXL\PrimaXL Generate CSV.dtsx
+PrimaXLSSIS\PrimaXL\Prima XL Source.conmgr
+ClaimsSSIS\Claims\Logging.conmgr
+PrimaXLSSIS\PrimaXL\Logging.conmgr
+PrimaXLSSIS\PrimaXL\IMP_009_CSV Target.conmgr
+PrimaXLSSIS\PrimaXL\IMP_007_Paid_CSV Target.conmgr
+ClaimsSSIS\Claims\IIE Claims Stage.dtsx
+PrimaXLSSIS\PrimaXL\Generation.conmgr
+PrimaXLSSIS\BuildPipeline.yaml
+PrimaXLSSIS\.gitignore
+ClaimsSSIS\Claims\Claims.dtproj
+ClaimsSSIS\Claims\Claims.database
+ClaimsSSIS\Claims\Claims Reintegrate Wrangled Data.dtsx
+DataEngSSIS\VIPRSourceStagingSSIS\VIPR-Warehouse.scmp
+ClaimsSSIS\Claims\Claims Publish Data Products.dtsx
+DataEngSSIS\VIPRSourceStagingSSIS\VIPR Source Staging.sln
+ClaimsSSIS\Claims\Claims Load.dtsx
+DataEngSSIS\VIPRSourceStagingSSIS\VIPR Source Staging.dtproj
+ClaimsSSIS\Claims\Claim Stage.dtsx
+DataEngSSIS\VIPRSourceStagingSSIS\VIPR Source Staging.database
+ClaimsSSIS\BuildPipeline.yaml
+ClaimsSSIS\.gitignore
+BusinessDataSSIS\Business Data.sln
+BusinessDataSSIS\Business Data\US-Sharepoint.conmgr
+DataEngSSIS\VIPRSourceStagingSSIS\VIPR Schema Comparison Written.dtsx
+BusinessDataSSIS\Business Data\Underwriting.conmgr
+DataEngSSIS\VIPRSourceStagingSSIS\VIPR Schema Comparison Claim.dtsx
+DataEngSSIS\VIPRSourceStagingSSIS\VIPR Intrali Stage Load.dtsx
+DataEngSSIS\VIPRSourceStagingSSIS\Target ACC Warehouse.conmgr
+BusinessDataSSIS\Business Data\SharepointCurrencyList.dtsx
+DataEngSSIS\VIPRSourceStagingSSIS\Target ACC Intrali.conmgr
+DataEngSSIS\VIPRSourceStagingSSIS\Source VIPR Warehouse.conmgr
+DataEngSSIS\VIPRSourceStagingSSIS\Source VIPR Intrali.conmgr
+BusinessDataSSIS\Business Data\Reference.conmgr
+DataEngSSIS\VIPRSourceStagingSSIS\Source Reference.conmgr
+DataEngSSIS\VIPRSourceStagingSSIS\Snowflake.conmgr
+BusinessDataSSIS\Business Data\Project.params
+DataEngSSIS\VIPRSourceStagingSSIS\Project.params
+DataEngSSIS\VIPRSourceStagingSSIS\Premium Integrity Checks.dtsx
+BusinessDataSSIS\Business Data\Import SharePoint ROE.dtsx
+DataEngSSIS\VIPRSourceStagingSSIS\DWH Logging.conmgr
+DataEngSSIS\VIPRSourceStagingSSIS\ClaimsBDXUpload.dtsx
+BusinessDataSSIS\Business Data\Import SharePoint Reinsurance Contracts.dtsx
+DataEngSSIS\VIPRSourceStagingSSIS\Claims Integrity Checks.dtsx
+DataEngSSIS\VIPRSourceStagingSSIS\BuildPipeline.yaml
+DataEngSSIS\VIPRSourceStagingSSIS\.gitignore
+DataEngSSIS\Reference Data\Target Reference Data.conmgr
+DataEngSSIS\Reference Data\Source Reference Data.conmgr
+DataEngSSIS\Reference Data\RefreshExchangeRateOanda.dtsx
+DataEngSSIS\Reference Data\Reference Data.dtproj
+DataEngSSIS\Reference Data\Reference Data.database
+BusinessDataSSIS\Business Data\Import SharePoint Coverholders.dtsx
+DataEngSSIS\Reference Data\Reference Data Load.dtsx
+DataEngSSIS\Reference Data\Reference Data 21.database
+DataEngSSIS\Reference Data\Reference Data 1.database
+DataEngSSIS\Reference Data\Project.params
+DataEngSSIS\Reference Data\OLEDB_Target_Reference.conmgr
+DataEngSSIS\Reference Data\OLEDB_Source_Reference.conmgr
+DataEngSSIS\Reference Data\OLEDB_D365Lake.conmgr
+BusinessDataSSIS\Business Data\Import SharePoint Bordereau Repository.dtsx
+DataEngSSIS\README.md
+DataEngSSIS\PrimaXL\USDataMart.conmgr
+BusinessDataSSIS\Business Data\Import SharePoint Bordereau Accounting.dtsx
+DataEngSSIS\PrimaXL\Underwriting.conmgr
+DataEngSSIS\PrimaXL\TDS.conmgr
+DataEngSSIS\PrimaXL\Reference.conmgr
+DataEngSSIS\PrimaXL\ReadyToShip.conmgr
+DataEngSSIS\PrimaXL\Project.params
+DataEngSSIS\PrimaXL\PrimaXL.dtproj
+DataEngSSIS\PrimaXL\PrimaXL.database
+BusinessDataSSIS\Business Data\Import PowerApps Contract Management.dtsx
+DataEngSSIS\PrimaXL\PrimaXL Ship CSV.dtsx
+DataEngSSIS\PrimaXL\PrimaXL Generate CSV.dtsx
+DataEngSSIS\PrimaXL\Prima XL Source.conmgr
+DataEngSSIS\PrimaXL\Logging.conmgr
+DataEngSSIS\PrimaXL\IMP_009_CSV Target.conmgr
+DataEngSSIS\PrimaXL\IMP_007_Paid_CSV Target.conmgr
+DataEngSSIS\PrimaXL\Generation.conmgr
+DataEngSSIS\PrimaXL\EOM_MaterialiseViews.dtsx
+BusinessDataSSIS\Business Data\Import DataVerse Bordereau Repository.dtsx
+DataEngSSIS\PrimaXL\DCR Generate 003 CSV.dtsx
+DataEngSSIS\PrimaXL\DataImport.conmgr
+BusinessDataSSIS\Business Data\EU-Sharepoint.conmgr
+DataEngSSIS\PrimaXL\D365Lake.conmgr
+BusinessDataSSIS\Business Data\DataVerse.conmgr
+DataEngSSIS\PrimaXL\Claims.conmgr
+DataEngSSIS\Premium\VIPRWarehouse.conmgr
+BusinessDataSSIS\Business Data\CA-Sharepoint.conmgr
+DataEngSSIS\Premium\VIPRtoDWHPaidBordereauV2.dtsx
+BusinessDataSSIS\Business Data\Business Data.dtproj
+DataEngSSIS\Premium\VIPRtoDWHPaidBordereau.dtsx
+BusinessDataSSIS\Business Data\Business Data.database
+DataEngSSIS\Premium\Project.params
+BusinessDataSSIS\BuildPipeline.yaml
+BusinessDataSSIS\.gitignore
+DataEngSSIS\Premium\PremiumRollBack.dtsx
+DataEngSSIS\DataEngSSIS.sln
+DataEngSSIS\Premium\Premium.dtproj
+DataEngSSIS\D365\ValidateandProcessPaidFiles.dtsx
+DataEngSSIS\Premium\Premium.database
+DataEngSSIS\Premium\localhost.UnderwritingUAT.conmgr
+DataEngSSIS\D365\TDS.conmgr
+DataEngSSIS\Premium\localhost.IntelligentIngestionEngine.conmgr
+DataEngSSIS\D365\SharePoint Connection Manager.conmgr
+DataEngSSIS\Premium\localhost.DataImport.conmgr
+DataEngSSIS\D365\Service1.resx
+DataEngSSIS\Premium\Integration Services Project2 4.database
+DataEngSSIS\PackageEarnedJournal\TDS Target.conmgr
+DataEngSSIS\D365\Service1.Designer.cs
+DataEngSSIS\PackageEarnedJournal\Project.params
+DataEngSSIS\PackageEarnedJournal\PackageEarnedJournal.dtproj
+DataEngSSIS\D365\Service1.cs
+DataEngSSIS\PackageEarnedJournal\PackageEarnedJournal.database
+DataEngSSIS\D365\Server.TDS.SQLServerAdmin.conmgr
+DataEngSSIS\D365\ProjectInstaller.resx
+DataEngSSIS\D365\ProjectInstaller.Designer.cs
+DataEngSSIS\D365\ProjectInstaller.cs
+DataEngSSIS\PackageEarnedJournal\EarnedJournal.dtsx
+DataEngSSIS\D365\Project.params
+DataEngSSIS\D365\Program.cs
+DataEngSSIS\ODS\WrittenPremiums.dtsx
+DataEngSSIS\ODS\Project.params
+DataEngSSIS\D365\MoveD365XMLToBlob.dtsx
+DataEngSSIS\ODS\OdsToDatabricks.dtproj
+DataEngSSIS\D365\GetTPAUMRClaimsMapping.dtsx
+DataEngSSIS\ODS\ODS.database
+DataEngSSIS\D365\FDMTransactionsToTDS.dtsx
+DataEngSSIS\ODS\connUnderwriting.conmgr
+DataEngSSIS\D365\FDM.conmgr
+DataEngSSIS\ODS\connClaims.conmgr
+DataEngSSIS\D365\D365RISMonitory.sln
+DataEngSSIS\ODS\Claims.conmgr
+DataEngSSIS\D365\CreateClaimsFiles.dtsx
+DataEngSSIS\D365\D365.dtproj
+DataEngSSIS\Claims\Target DataImport.conmgr
+DataEngSSIS\Claims\Target ClaimsBordereau.conmgr
+DataEngSSIS\D365\D365.database
+DataEngSSIS\Claims\Target Claims.conmgr
+DataEngSSIS\D365\CreateWrittenFilesUSRouter.dtsx
+DataEngSSIS\Claims\Source Reference Data.conmgr
+DataEngSSIS\Claims\Source Lloyds Claim.conmgr
+DataEngSSIS\Claims\Source Intrali.conmgr
+DataEngSSIS\Claims\Source Claims.conmgr
+DataEngSSIS\D365\CreateWrittenFiles.dtsx
+DataEngSSIS\D365\CreateProjectRouterWrittenFiles.dtsx
+DataEngSSIS\Claims\RaiseClaimsExceptions.dtsx
+DataEngSSIS\Claims\Project.params
+DataEngSSIS\Claims\Logging.conmgr
+DataEngSSIS\D365\CreatePaidFiles.dtsx
+DataEngSSIS\Claims\IIE Claims Stage.dtsx
+DataEngSSIS\Claims\Claims Load.dtsx
+DataEngSSIS\Claims\Claims.dtproj
+DataEngSSIS\Claims\Claims.database
+DataEngSSIS\Claims\Claim Stage.dtsx
+DataEngSSIS\CICD\config\VIPR-UAT1.json
+DataEngSSIS\Claims\Claims.conmgr
+DataEngSSIS\CICD\config\VIPR-Test1.json
+DataEngSSIS\Claims\Claims Reintegrate Wrangled Data.dtsx
+DataEngSSIS\CICD\config\VIPR-Prod.json
+DataEngSSIS\CICD\config\VIPR-Preprod.json
+DataEngSSIS\Claims\Claims Publish Data Products.dtsx
+DataEngSSIS\CICD\config\VIPR-Dev3.json
+DataEngSSIS\CICD\config\EarnedJournals-Test1.json
+DataEngSSIS\CICD\config\VIPR-Dev2.json
+DataEngSSIS\CICD\config\EarnedJournals-Prod.json
+DataEngSSIS\CICD\config\VIPR-Dev1.json
+DataEngSSIS\CICD\config\EarnedJournals-Preprod.json
+DataEngSSIS\CICD\config\ReferenceData-UAT1.json
+DataEngSSIS\CICD\config\ReferenceData-Test1.json
+DataEngSSIS\CICD\config\ReferenceData-Prod.json
+DataEngSSIS\CICD\config\ReferenceData-Preprod.json
+DataEngSSIS\CICD\config\ReferenceData-Dev3.json
+DataEngSSIS\CICD\config\EarnedJournals-Dev3.json
+DataEngSSIS\CICD\config\ReferenceData-Dev2.json
+DataEngSSIS\CICD\config\ReferenceData-Dev1.json
+DataEngSSIS\CICD\config\EarnedJournals-Dev2.json
+DataEngSSIS\CICD\config\PrimaXL-UAT1.json
+DataEngSSIS\CICD\config\PrimaXL-Test1.json
+DataEngSSIS\CICD\config\PrimaXL-Prod.json
+DataEngSSIS\CICD\config\EarnedJournals-Dev1.json
+DataEngSSIS\CICD\config\PrimaXL-Preprod.json
+DataEngSSIS\CICD\config\PrimaXL-Dev3.json
+DataEngSSIS\CICD\config\PrimaXL-Dev2.json
+DataEngSSIS\CICD\config\PrimaXL-Dev1.json
+DataEngSSIS\CICD\config\D365-UAT1.json
+DataEngSSIS\CICD\config\Premium-UAT1.json
+DataEngSSIS\CICD\config\Premium-Test1.json
+DataEngSSIS\CICD\config\Premium-Prod.json
+DataEngSSIS\CICD\config\D365-Test1.json
+DataEngSSIS\CICD\config\Premium-Preprod.json
+DataEngSSIS\CICD\config\Premium-Dev3.json
+DataEngSSIS\CICD\config\Premium-Dev2.json
+DataEngSSIS\CICD\config\Premium-Dev1.json
+DataEngSSIS\CICD\config\D365-Prod.json
+DataEngSSIS\CICD\config\D365-Preprod.json
+DataEngSSIS\CICD\config\ODStoDatabricks-UAT1.json
+DataEngSSIS\CICD\config\ODStoDatabricks-Test1.json
+DataEngSSIS\CICD\config\ODStoDatabricks-Prod.json
+DataEngSSIS\CICD\config\ODStoDatabricks-Preprod.json
+DataEngSSIS\CICD\config\D365-Dev3.json
+DataEngSSIS\CICD\config\ODStoDatabricks-Dev3.json
+DataEngSSIS\CICD\config\ODStoDatabricks-Dev2.json
+DataEngSSIS\CICD\config\ODStoDatabricks-Dev1.json
+DataEngSSIS\CICD\config\D365-Dev2.json
+DataEngSSIS\CICD\config\EarnedJournals-UAT1.json
+DataEngSSIS\CICD\config\D365-Dev1.json
+DataEngSSIS\CICD\config\BusinessData-Prod.json
+DataEngSSIS\CICD\config\Claims-UAT1.json
+DataEngSSIS\CICD\config\BusinessData-Preprod.json
+DataEngSSIS\CICD\config\Claims-Test1.json
+DataEngSSIS\CICD\config\Claims-Prod.json
+DataEngSSIS\CICD\config\Claims-Preprod.json
+DataEngSSIS\CICD\config\Claims-Dev3.json
+DataEngSSIS\CICD\config\Claims-Dev2.json
+DataEngSSIS\CICD\config\BusinessData-Dev3.json
+DataEngSSIS\CICD\config\Claims-Dev1.json
+DataEngSSIS\CICD\config\BusinessData-UAT1.json
+DataEngSSIS\CICD\config\BusinessData-Dev2.json
+DataEngSSIS\CICD\config\BusinessData-Test1.json
+DataEngSSIS\.gitignore
+DataEngSSIS\CICD\config\BusinessData-Dev1.json
+DataEngSSIS\CICD\CI.yaml
+D365SSIS\README.md
+DataEngSSIS\Business Data\US-Sharepoint.conmgr
+D365SSIS\D365.sln
+DataEngSSIS\Business Data\Underwriting.conmgr
+D365SSIS\D365\ValidateandProcessPaidFiles.dtsx
+DataEngSSIS\Business Data\SharepointCurrencyList.dtsx
+D365SSIS\D365\TDS.conmgr
+DataEngSSIS\Business Data\Reference.conmgr
+D365SSIS\D365\SharePoint Connection Manager.conmgr
+D365SSIS\D365\Service1.resx
+D365SSIS\D365\Service1.Designer.cs
+D365SSIS\D365\Service1.cs
+D365SSIS\D365\Server.TDS.SQLServerAdmin.conmgr
+D365SSIS\D365\ProjectInstaller.resx
+D365SSIS\D365\ProjectInstaller.Designer.cs
+D365SSIS\D365\ProjectInstaller.cs
+DataEngSSIS\Business Data\Project.params
+D365SSIS\D365\Project.params
+DataEngSSIS\Business Data\Import SharePoint ROE.dtsx
+D365SSIS\D365\Program.cs
+DataEngSSIS\Business Data\Import SharePoint Reinsurance Contracts.dtsx
+D365SSIS\D365\ProcessNRVFiles.dtsx
+D365SSIS\D365\ProcessDynamicsOutputs.dtsx
+D365SSIS\D365\MoveD365XMLToBlob.dtsx
+D365SSIS\D365\GetTPAUMRClaimsMapping.dtsx
+DataEngSSIS\Business Data\Import SharePoint Coverholders.dtsx
+D365SSIS\D365\FDMTransactionsToTDS.dtsx
+D365SSIS\D365\FDM.conmgr
+D365SSIS\D365\ExposeBYODErrors.dtsx
+D365SSIS\D365\D365RISMonitory.sln
+D365SSIS\D365\D365.dtproj
+D365SSIS\D365\D365.database
+DataEngSSIS\Business Data\Import SharePoint Bordereau Repository.dtsx
+DataEngSSIS\Business Data\Import SharePoint Bordereau Accounting.dtsx
+D365SSIS\D365\CreateWrittenFilesUSRouter.dtsx
+D365SSIS\D365\CreateWrittenFiles.dtsx
+DataEngSSIS\Business Data\Import PowerApps Contract Management.dtsx
+D365SSIS\D365\CreateProjectRouterWrittenFiles.dtsx
+DataEngSSIS\Business Data\Import PowerApps CMT.dtsx
+D365SSIS\D365\CreatePaidFiles.dtsx
+DataEngSSIS\Business Data\Import DataVerse Bordereau Repository.dtsx
+D365SSIS\D365\CreateClaimsFiles.dtsx
+DataEngSSIS\Business Data\EU-Sharepoint.conmgr
+DataEngSSIS\Business Data\DataVerse.conmgr
+D365SSIS\D365\CreateClaimsBYODOutput.dtsx
+DataEngSSIS\Business Data\CA-Sharepoint.conmgr
+D365SSIS\BuildPipeline.yaml
+D365SSIS\.gitignore
+DataEngSSIS\Business Data\Business Data.database
+DataEngSSIS\Business Data\Business Data.dtproj

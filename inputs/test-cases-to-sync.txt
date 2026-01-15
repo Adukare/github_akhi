@@ -1,0 +1,6 @@
+# Add test case identifiers here to sync to Zephyr Scale
+# One per line
+# Example:
+# SF-201
+# SF-202
+

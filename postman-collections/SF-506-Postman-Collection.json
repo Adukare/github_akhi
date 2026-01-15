@@ -1,0 +1,1125 @@
+{
+  "info": {
+    "_postman_id": "sf-506-api-tests",
+    "name": "SF-506 - Estimated Onboarding Date Field Mapping - API Tests",
+    "description": "API - SF-506 - Hide Estimated Onboarding Date on Account and Map from Lead to Opportunity\n\n══════════════════════════════════════════════════════════════════════════════\nGenerated: 2025-01-08\n══════════════════════════════════════════════════════════════════════════════\n\nSUMMARY:\n  Hide Estimated Onboarding Date on Account and Map from Lead to Opportunity\n\nDESCRIPTION:\n  As an MRD I want the Estimated Onboarding Date field to be hidden from all \n  Account page layouts So that it is only used during the Lead-to-Opportunity \n  process and not visible or editable once the Account is created, while still \n  ensuring the value carries over automatically from Lead to Opportunity.\n\nACCEPTANCE CRITERIA:\n  1. Estimated Onboarding Date hidden from all Account page layouts\n  2. Estimated Onboarding Date maps from Lead to Opportunity\n  3. No mapping to Account during conversion\n\nAPI TESTING REQUIREMENTS:\n  - Verify Estimated_Onboarding_Date__c field exists on Opportunity and Account\n  - Verify field maps from Lead to Opportunity during conversion\n  - Verify field does NOT map to Account during conversion\n  - Verify field value is preserved during Lead conversion\n  - Negative/boundary scenarios\n\nGenerated from: src/features/api/SF/SF-506.feature\n\nThis collection contains API tests for SF-506 work item.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{sf_access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "{{sf_base_url}}",
+      "type": "string"
+    },
+    {
+      "key": "api_version",
+      "value": "{{sf_api_version}}",
+      "type": "string"
+    },
+    {
+      "key": "lead_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lead_id_eu",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lead_id_uk",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lead_id_us",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "opportunity_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "account_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Field Existence Verification",
+      "item": [
+        {
+          "name": "SF-506-API-001 - Describe Opportunity Object",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Estimated_Onboarding_Date__c field exists on Opportunity\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var fields = jsonData.fields;",
+                  "    var field = fields.find(function(f) { return f.name === 'Estimated_Onboarding_Date__c'; });",
+                  "    pm.expect(field).to.not.be.undefined;",
+                  "    pm.expect(field.name).to.equal('Estimated_Onboarding_Date__c');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/describe",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Opportunity",
+                "describe"
+              ]
+            },
+            "description": "Verify Estimated_Onboarding_Date__c field exists on Opportunity"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-002 - Describe Account Object",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Estimated_Onboarding_Date__c field exists on Account\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var fields = jsonData.fields;",
+                  "    var field = fields.find(function(f) { return f.name === 'Estimated_Onboarding_Date__c'; });",
+                  "    pm.expect(field).to.not.be.undefined;",
+                  "    pm.expect(field.name).to.equal('Estimated_Onboarding_Date__c');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Account/describe",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Account",
+                "describe"
+              ]
+            },
+            "description": "Verify Estimated_Onboarding_Date__c field exists on Account (field should exist but be hidden in UI)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Lead Conversion - Mapping to Opportunity",
+      "item": [
+        {
+          "name": "SF-506-API-003 - Create Lead with Estimated Onboarding Date (EU)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains Lead ID\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.not.be.undefined;",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.collectionVariables.set('lead_id_eu', jsonData.id);",
+                  "    console.log('✅ Lead created with ID: ' + jsonData.id);",
+                  "    console.log('Lead ID saved to variable: lead_id_eu');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"FirstName\": \"Test\",\n  \"LastName\": \"Lead EU\",\n  \"Company\": \"SF-506 Test Company EU\",\n  \"Status\": \"Open - Not Contacted\",\n  \"Estimated_Onboarding_Date__c\": \"2026-04-14\",\n  \"Region__c\": \"EU\",\n  \"Distribution_Region__c\": \"EU\",\n  \"Country\": \"Germany\",\n  \"Annual_GWP_Estimate_Year_1__c\": 5000000,\n  \"Submission_folder_link__c\": \"https://sharepoint.example.com/folders/sf506-test-eu\",\n  \"Street\": \"123 Business Street\",\n  \"City\": \"Berlin\",\n  \"State\": \"Berlin\",\n  \"PostalCode\": \"10115\",\n  \"Phone\": \"+49 30 12345678\",\n  \"Email\": \"test.lead.eu@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Lead/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Lead",
+                ""
+              ]
+            },
+            "description": "Create Lead with Estimated_Onboarding_Date__c = 'EU' for conversion test\n\n**Fields Populated:**\n- FirstName, LastName, Company, Status (required fields)\n- Estimated_Onboarding_Date__c: 2026-04-14\n- Region__c: EU\n- Distribution_Region__c: EU\n- Country: Germany\n- Annual_GWP_Estimate_Year_1__c: 5000000\n- Submission_folder_link__c: SharePoint link\n- Address: Street, City, State, PostalCode\n- Phone, Email"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-003 - Verify Lead Exists Before Conversion (EU)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Lead exists and is not converted\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.Id).to.equal(pm.collectionVariables.get('lead_id_eu'));",
+                  "    pm.expect(jsonData.IsConverted).to.be.false;",
+                  "    console.log('Lead ID: ' + jsonData.Id);",
+                  "    console.log('Lead Status: ' + jsonData.Status);",
+                  "    console.log('Is Converted: ' + jsonData.IsConverted);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var leadId = pm.collectionVariables.get('lead_id_eu');",
+                  "if (!leadId) {",
+                  "    throw new Error('lead_id_eu variable is not set. Please run the Create Lead request first.');",
+                  "}",
+                  "console.log('Verifying Lead: ' + leadId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Lead/{{lead_id_eu}}?fields=Id,Status,IsConverted,Estimated_Onboarding_Date__c",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Lead",
+                "{{lead_id_eu}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "Id,Status,IsConverted,Estimated_Onboarding_Date__c"
+                }
+              ]
+            },
+            "description": "Verify Lead exists and is not already converted before attempting conversion"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-003 - Convert Lead to Opportunity (EU)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"SOAP response contains result\", function () {",
+                  "    var xmlText = pm.response.text();",
+                  "    pm.expect(xmlText).to.include('<result>');",
+                  "    ",
+                  "    // Parse XML",
+                  "    var parser = new DOMParser();",
+                  "    var xmlDoc = parser.parseFromString(xmlText, 'text/xml');",
+                  "    var result = xmlDoc.getElementsByTagName('result')[0];",
+                  "    pm.expect(result).to.not.be.null;",
+                  "    ",
+                  "    // Extract IDs",
+                  "    var opportunityId = result.getElementsByTagName('opportunityId')[0]?.textContent;",
+                  "    var accountId = result.getElementsByTagName('accountId')[0]?.textContent;",
+                  "    ",
+                  "    pm.expect(opportunityId).to.not.be.null;",
+                  "    pm.expect(opportunityId).to.not.be.empty;",
+                  "    ",
+                  "    pm.collectionVariables.set('opportunity_id', opportunityId);",
+                  "    if (accountId) {",
+                  "        pm.collectionVariables.set('account_id', accountId);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var leadId = pm.collectionVariables.get('lead_id_eu');",
+                  "if (!leadId) {",
+                  "    console.error('❌ lead_id_eu variable is not set!');",
+                  "    console.error('Please run the Create Lead request first, or manually set the variable.');",
+                  "    console.error('To set manually: Go to Collection Variables and set lead_id_eu to your Lead ID (e.g., 00QDN0000020FPf2AM)');",
+                  "    throw new Error('lead_id_eu variable is not set. Please run the Create Lead request first.');",
+                  "}",
+                  "console.log('✅ Lead ID found: ' + leadId);",
+                  "console.log('Converting Lead using SOAP API: ' + leadId);",
+                  "console.log('Using SOAP API version: 60.0');",
+                  "var baseUrl = pm.collectionVariables.get('base_url') || pm.environment.get('base_url') || '{{base_url}}';",
+                  "var fullUrl = baseUrl + '/services/Soap/u/60.0';",
+                  "console.log('SOAP Endpoint: ' + fullUrl);",
+                  "console.log('Using SOAP API convertLead() method');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var xmlText = pm.response.text();",
+                  "    console.log('✅ SOAP Response received');",
+                  "    ",
+                  "    // Parse XML response to extract result",
+                  "    var parser = new DOMParser();",
+                  "    var xmlDoc = parser.parseFromString(xmlText, 'text/xml');",
+                  "    ",
+                  "    // Extract opportunityId, accountId, contactId from SOAP response",
+                  "    var result = xmlDoc.getElementsByTagName('result')[0];",
+                  "    if (result) {",
+                  "        var opportunityId = result.getElementsByTagName('opportunityId')[0]?.textContent;",
+                  "        var accountId = result.getElementsByTagName('accountId')[0]?.textContent;",
+                  "        var contactId = result.getElementsByTagName('contactId')[0]?.textContent;",
+                  "        ",
+                  "        if (opportunityId) {",
+                  "            pm.collectionVariables.set('opportunity_id', opportunityId);",
+                  "            console.log('✅ Opportunity created: ' + opportunityId);",
+                  "        }",
+                  "        if (accountId) {",
+                  "            pm.collectionVariables.set('account_id', accountId);",
+                  "            console.log('✅ Account created: ' + accountId);",
+                  "        }",
+                  "        if (contactId) {",
+                  "            console.log('✅ Contact created: ' + contactId);",
+                  "        }",
+                  "    }",
+                  "} else {",
+                  "    console.error('❌ Error - Lead conversion failed');",
+                  "    console.error('Status Code: ' + pm.response.code);",
+                  "    console.error('Lead ID used: ' + pm.collectionVariables.get('lead_id_eu'));",
+                  "    var errorText = pm.response.text();",
+                  "    console.error('Error response: ' + errorText);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=UTF-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "convertLead"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:urn=\"urn:enterprise.soap.sforce.com\">\n   <soapenv:Header>\n      <urn:SessionHeader>\n         <urn:sessionId>{{sf_access_token}}</urn:sessionId>\n      </urn:SessionHeader>\n   </soapenv:Header>\n   <soapenv:Body>\n      <urn:convertLead>\n         <urn:leadConverts>\n            <urn:leadId>{{lead_id_eu}}</urn:leadId>\n            <urn:convertedStatus>Qualified</urn:convertedStatus>\n            <urn:doNotCreateOpportunity>false</urn:doNotCreateOpportunity>\n            <urn:opportunityName>SF-506 Test Opportunity EU</urn:opportunityName>\n            <urn:overwriteLeadSource>false</urn:overwriteLeadSource>\n         </urn:leadConverts>\n      </urn:convertLead>\n   </soapenv:Body>\n</soapenv:Envelope>"
+            },
+            "url": {
+              "raw": "{{base_url}}/services/Soap/u/60.0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "Soap",
+                "u",
+                "60.0"
+              ]
+            },
+            "description": "Convert Lead to Opportunity using SOAP API convertLead() method\n\n**Using SOAP API (Official Method):**\n- Endpoint: `/services/Soap/u/60.0`\n- Method: `convertLead()`\n- Content-Type: `text/xml`\n- Uses same OAuth access token\n\n**Required Permissions:**\n- API user needs \"Convert Leads\" permission\n- User needs Edit permission on Lead\n\n**Request Body:**\n- SOAP envelope with `<convertLead>` payload\n- Lead ID from collection variable `lead_id_eu`\n- Converted Status: \"Qualified\"\n- Creates Opportunity: true\n- Opportunity Name: \"SF-506 Test Opportunity EU\"\n\n**Response:**\n- XML SOAP response with `opportunityId`, `accountId`, `contactId`\n\n**⚠️ If you get \"No operation available\" error:**\n- This means `convertLead` is not available in SOAP API for this org\n- **Use the REST API alternative request instead** (next request in collection)\n- Or check if Lead conversion via API is enabled in org settings"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-003 - Convert Lead to Opportunity (EU) - REST API Alternative",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Conversion successful\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.opportunityId).to.not.be.undefined;",
+                  "    pm.collectionVariables.set('opportunity_id', jsonData.opportunityId);",
+                  "    if (jsonData.accountId) {",
+                  "        pm.collectionVariables.set('account_id', jsonData.accountId);",
+                  "    }",
+                  "    console.log('✅ Opportunity created: ' + jsonData.opportunityId);",
+                  "    if (jsonData.accountId) {",
+                  "        console.log('✅ Account created: ' + jsonData.accountId);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var leadId = pm.collectionVariables.get('lead_id_eu');",
+                  "if (!leadId) {",
+                  "    throw new Error('lead_id_eu variable is not set');",
+                  "}",
+                  "console.log('Converting Lead using REST API: ' + leadId);",
+                  "console.log('Using REST API version: v60.0');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"convertedStatus\": \"Qualified\",\n  \"doNotCreateOpportunity\": false,\n  \"opportunityName\": \"SF-506 Test Opportunity EU\",\n  \"overwriteLeadSource\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/services/data/v60.0/sobjects/Lead/{{lead_id_eu}}/convert",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "v60.0",
+                "sobjects",
+                "Lead",
+                "{{lead_id_eu}}",
+                "convert"
+              ]
+            },
+            "description": "REST API Alternative for Lead Conversion\n\n**Use this if SOAP API doesn't work**\n- Endpoint: `/services/data/v60.0/sobjects/Lead/{id}/convert`\n- Note the 'v' prefix in API version: v60.0\n- This is the REST API endpoint for Lead conversion\n\n**If you still get 404:**\n1. Check if Lead conversion via API is enabled in org settings\n2. Verify API user has \"Convert Leads\" permission\n3. Try without 'v' prefix: `/services/data/60.0/sobjects/Lead/{id}/convert`"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-003 - Verify Opportunity has Estimated Onboarding Date (EU)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Opportunity has Estimated_Onboarding_Date__c\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.Estimated_Onboarding_Date__c).to.not.be.null;",
+                  "    pm.expect(jsonData.Estimated_Onboarding_Date__c).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/{{opportunity_id}}?fields=Id,Name,Estimated_Onboarding_Date__c",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Opportunity",
+                "{{opportunity_id}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "Id,Name,Estimated_Onboarding_Date__c"
+                }
+              ]
+            },
+            "description": "Verify Opportunity has Estimated_Onboarding_Date__c = 'EU' after Lead conversion"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Lead Conversion - No Mapping to Account",
+      "item": [
+        {
+          "name": "SF-506-API-004 - Create Lead with Estimated Onboarding Date (UK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains Lead ID\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.not.be.undefined;",
+                  "    pm.collectionVariables.set('lead_id_uk', jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"FirstName\": \"Test\",\n  \"LastName\": \"Lead UK\",\n  \"Company\": \"SF-506 Test Company UK\",\n  \"Status\": \"Open - Not Contacted\",\n  \"Estimated_Onboarding_Date__c\": \"2026-05-14\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Lead/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Lead",
+                ""
+              ]
+            },
+            "description": "Create Lead with Estimated_Onboarding_Date__c = 'UK' for conversion test"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-004 - Convert Lead to Opportunity (UK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"SOAP response contains result\", function () {",
+                  "    var xmlText = pm.response.text();",
+                  "    pm.expect(xmlText).to.include('<result>');",
+                  "    ",
+                  "    var parser = new DOMParser();",
+                  "    var xmlDoc = parser.parseFromString(xmlText, 'text/xml');",
+                  "    var result = xmlDoc.getElementsByTagName('result')[0];",
+                  "    pm.expect(result).to.not.be.null;",
+                  "    ",
+                  "    var opportunityId = result.getElementsByTagName('opportunityId')[0]?.textContent;",
+                  "    var accountId = result.getElementsByTagName('accountId')[0]?.textContent;",
+                  "    ",
+                  "    pm.expect(opportunityId).to.not.be.null;",
+                  "    pm.expect(accountId).to.not.be.null;",
+                  "    ",
+                  "    pm.collectionVariables.set('opportunity_id', opportunityId);",
+                  "    pm.collectionVariables.set('account_id', accountId);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=UTF-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "convertLead"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:urn=\"urn:enterprise.soap.sforce.com\">\n   <soapenv:Header>\n      <urn:SessionHeader>\n         <urn:sessionId>{{sf_access_token}}</urn:sessionId>\n      </urn:SessionHeader>\n   </soapenv:Header>\n   <soapenv:Body>\n      <urn:convertLead>\n         <urn:leadConverts>\n            <urn:leadId>{{lead_id_uk}}</urn:leadId>\n            <urn:convertedStatus>Qualified</urn:convertedStatus>\n            <urn:doNotCreateOpportunity>false</urn:doNotCreateOpportunity>\n            <urn:opportunityName>SF-506 Test Opportunity UK</urn:opportunityName>\n            <urn:overwriteLeadSource>false</urn:overwriteLeadSource>\n         </urn:leadConverts>\n      </urn:convertLead>\n   </soapenv:Body>\n</soapenv:Envelope>"
+            },
+            "url": {
+              "raw": "{{base_url}}/services/Soap/u/60.0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "Soap",
+                "u",
+                "60.0"
+              ]
+            },
+            "description": "Convert Lead to Opportunity using SOAP API - Verify Estimated_Onboarding_Date__c maps to Opportunity but NOT to Account"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-004 - Verify Opportunity has Estimated Onboarding Date (UK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Opportunity has Estimated_Onboarding_Date__c\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.Estimated_Onboarding_Date__c).to.not.be.null;",
+                  "    pm.expect(jsonData.Estimated_Onboarding_Date__c).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/{{opportunity_id}}?fields=Id,Name,Estimated_Onboarding_Date__c",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Opportunity",
+                "{{opportunity_id}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "Id,Name,Estimated_Onboarding_Date__c"
+                }
+              ]
+            },
+            "description": "Verify Opportunity has Estimated_Onboarding_Date__c = 'UK' after Lead conversion"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-004 - Verify Account does NOT have Estimated Onboarding Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Account does NOT have Estimated_Onboarding_Date__c\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var fieldValue = jsonData.Estimated_Onboarding_Date__c;",
+                  "    pm.expect(fieldValue === null || fieldValue === undefined || fieldValue === '').to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Account/{{account_id}}?fields=Id,Name,Estimated_Onboarding_Date__c",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Account",
+                "{{account_id}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "Id,Name,Estimated_Onboarding_Date__c"
+                }
+              ]
+            },
+            "description": "Verify Account does NOT have Estimated_Onboarding_Date__c after Lead conversion"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Lead Conversion - Value Preservation",
+      "item": [
+        {
+          "name": "SF-506-API-005 - Create Lead with Estimated Onboarding Date (US)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains Lead ID\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.not.be.undefined;",
+                  "    pm.collectionVariables.set('lead_id_us', jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"FirstName\": \"Test\",\n  \"LastName\": \"Lead US\",\n  \"Company\": \"SF-506 Test Company US\",\n  \"Status\": \"Open - Not Contacted\",\n  \"Estimated_Onboarding_Date__c\": \"2026-06-14\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Lead/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Lead",
+                ""
+              ]
+            },
+            "description": "Create Lead with Estimated_Onboarding_Date__c = 'US' for value preservation test"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-005 - Get Lead Estimated Onboarding Date Before Conversion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Lead has Estimated_Onboarding_Date__c\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.Estimated_Onboarding_Date__c).to.not.be.null;",
+                  "    pm.expect(jsonData.Estimated_Onboarding_Date__c).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "    pm.collectionVariables.set('lead_estimated_date', jsonData.Estimated_Onboarding_Date__c);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Lead/{{lead_id_us}}?fields=Id,Name,Estimated_Onboarding_Date__c",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Lead",
+                "{{lead_id_us}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "Id,Name,Estimated_Onboarding_Date__c"
+                }
+              ]
+            },
+            "description": "Get Lead Estimated_Onboarding_Date__c value before conversion for comparison"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-005 - Convert Lead to Opportunity (US)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"SOAP response contains result\", function () {",
+                  "    var xmlText = pm.response.text();",
+                  "    pm.expect(xmlText).to.include('<result>');",
+                  "    ",
+                  "    var parser = new DOMParser();",
+                  "    var xmlDoc = parser.parseFromString(xmlText, 'text/xml');",
+                  "    var result = xmlDoc.getElementsByTagName('result')[0];",
+                  "    pm.expect(result).to.not.be.null;",
+                  "    ",
+                  "    var opportunityId = result.getElementsByTagName('opportunityId')[0]?.textContent;",
+                  "    pm.expect(opportunityId).to.not.be.null;",
+                  "    ",
+                  "    pm.collectionVariables.set('opportunity_id', opportunityId);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=UTF-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "convertLead"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:urn=\"urn:enterprise.soap.sforce.com\">\n   <soapenv:Header>\n      <urn:SessionHeader>\n         <urn:sessionId>{{sf_access_token}}</urn:sessionId>\n      </urn:SessionHeader>\n   </soapenv:Header>\n   <soapenv:Body>\n      <urn:convertLead>\n         <urn:leadConverts>\n            <urn:leadId>{{lead_id_us}}</urn:leadId>\n            <urn:convertedStatus>Qualified</urn:convertedStatus>\n            <urn:doNotCreateOpportunity>false</urn:doNotCreateOpportunity>\n            <urn:opportunityName>SF-506 Test Opportunity US</urn:opportunityName>\n            <urn:overwriteLeadSource>false</urn:overwriteLeadSource>\n         </urn:leadConverts>\n      </urn:convertLead>\n   </soapenv:Body>\n</soapenv:Envelope>"
+            },
+            "url": {
+              "raw": "{{base_url}}/services/Soap/u/60.0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "Soap",
+                "u",
+                "60.0"
+              ]
+            },
+            "description": "Convert Lead to Opportunity using SOAP API - Verify Estimated_Onboarding_Date__c value is preserved"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-005 - Verify Opportunity Estimated Onboarding Date Matches Lead",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Opportunity Estimated_Onboarding_Date__c matches Lead value\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var opportunityValue = jsonData.Estimated_Onboarding_Date__c;",
+                  "    var leadValue = pm.collectionVariables.get('lead_estimated_date');",
+                  "    pm.expect(opportunityValue).to.equal(leadValue);",
+                  "    pm.expect(opportunityValue).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/{{opportunity_id}}?fields=Id,Name,Estimated_Onboarding_Date__c",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Opportunity",
+                "{{opportunity_id}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "Id,Name,Estimated_Onboarding_Date__c"
+                }
+              ]
+            },
+            "description": "Verify Opportunity Estimated_Onboarding_Date__c value matches exactly what was on the Lead"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative / Boundary Tests",
+      "item": [
+        {
+          "name": "SF-506-API-006 - Reject Invalid Estimated_Onboarding_Date__c Value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code indicates error\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"Error response mentions Estimated_Onboarding_Date\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var errorMessage = JSON.stringify(jsonData).toLowerCase();",
+                  "    pm.expect(errorMessage).to.include('estimated') || pm.expect(errorMessage).to.include('onboarding');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"SF-506 Invalid Test Opportunity\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2025-12-31\",\n  \"Estimated_Onboarding_Date__c\": \"INVALID_VALUE_###\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Opportunity",
+                ""
+              ]
+            },
+            "description": "Negative test: Attempt to create Opportunity with invalid Estimated_Onboarding_Date__c value. Expected: Error response"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-007 - Create Opportunity without Estimated Onboarding Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains Opportunity ID\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.not.be.undefined;",
+                  "    pm.collectionVariables.set('opportunity_id', jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"SF-506 Null Test Opportunity\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2025-12-31\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Opportunity",
+                ""
+              ]
+            },
+            "description": "Create Opportunity without Estimated_Onboarding_Date__c field (null value)"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-506-API-007 - Verify Null Value in Query",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Estimated_Onboarding_Date__c is null or empty\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var fieldValue = jsonData.Estimated_Onboarding_Date__c;",
+                  "    pm.expect(fieldValue === null || fieldValue === undefined || fieldValue === '').to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/{{opportunity_id}}?fields=Id,Name,Estimated_Onboarding_Date__c",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Opportunity",
+                "{{opportunity_id}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "Id,Name,Estimated_Onboarding_Date__c"
+                }
+              ]
+            },
+            "description": "Query Opportunity to verify Estimated_Onboarding_Date__c is null or empty"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+

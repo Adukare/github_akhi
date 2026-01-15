@@ -1,0 +1,73 @@
+# Dependencies
+node_modules/
+# package-lock.json - Keep this file committed for consistent builds
+
+# Environment variables (never commit secrets)
+.env
+.env.local
+.env.*.local
+src/config/env/.env.*
+src/config/.env.*
+.env.*
+
+# Build outputs
+dist/
+build/
+
+# Test results and reports
+reports/
+test-results/
+playwright-report/
+playwright/.auth/
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# Certificates and private keys (keep README.md)
+certs/*.key
+certs/*.pem
+certs/*.crt
+certs/*.p12
+certs/*.pfx
+# Root-level certificate files
+server.key
+server.crt
+*.key
+*.crt
+*.pem
+*.p12
+*.pfx
+
+# Excel files (may contain sensitive test data)
+*.xlsx
+*.xls
+
+# Ignore all markdown files
+*.md
+
+# Keep framework-documentation.md tracked
+!docs/framework-documentation.md
+!framework-documentation.md
+
+# Ignore example/template configuration files (not actual configs)
+src/config/*.example.json
+
+# Keep certs README.md tracked
+!certs/README.md
+

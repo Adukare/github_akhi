@@ -1,0 +1,309 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import * as dotenv from 'dotenv';
+
+// Determine environment first - prioritize ENV from process.env
+let env = process.env.ENV;
+
+// If ENV not set, try to get from command line or default to qa
+if (!env) {
+  // Check if ENV was passed as argument
+  const args = process.argv.slice(2);
+  const envIndex = args.indexOf('--env');
+  if (envIndex !== -1 && args[envIndex + 1]) {
+    env = args[envIndex + 1];
+  } else {
+    env = 'qa'; // Default
+  }
+}
+
+// Normalize environment name
+env = env.toLowerCase().trim();
+
+// Determine possible environment-specific .env file locations (priority order)
+const envConfigPath = path.resolve(__dirname, 'env', `.env.${env}`);
+const configEnvPath = path.resolve(__dirname, `.env.${env}`);
+const rootEnvPath = path.resolve(process.cwd(), `.env.${env}`);
+const baseEnvPath = path.resolve(process.cwd(), '.env');
+
+const envPathMap: Array<{ path: string; label: string }> = [
+  { path: envConfigPath, label: `src/config/env/.env.${env}` },
+  { path: configEnvPath, label: `src/config/.env.${env}` },
+  { path: rootEnvPath, label: `.env.${env}` },
+];
+
+// Load the first environment-specific file that exists
+let envLoaded = false;
+for (const envPath of envPathMap) {
+  if (fs.existsSync(envPath.path)) {
+    dotenv.config({ path: envPath.path, override: true });
+    console.log(`✅ Loaded environment-specific config from ${envPath.label}`);
+    envLoaded = true;
+    break;
+  }
+}
+
+// If no environment-specific file found, fall back to base .env (if present)
+if (!envLoaded) {
+  if (fs.existsSync(baseEnvPath)) {
+    dotenv.config({ path: baseEnvPath });
+    console.log('⚠️  Environment-specific file not found. Loaded base .env instead.');
+  } else {
+    console.log(`⚠️  Environment file .env.${env} not found and no base .env detected. Proceeding with JSON config only.`);
+  }
+}
+
+export interface SalesforceConfig {
+  baseUrl: string;
+  apiVersion: string;
+  loginUrl?: string; // Optional, will default to baseUrl if not provided
+}
+
+export interface DynamicsConfig {
+  baseUrl: string;
+  webApiBaseUrl?: string; // Full Web API URL (e.g., https://accelinsqatest2.crm11.dynamics.com/api/data/v9.2/)
+  apiVersion: string;
+  tenantId?: string; // Can be overridden by env var
+  clientId?: string; // Can be overridden by env var
+  clientSecret?: string; // Can be overridden by env var
+  scope?: string; // Can be overridden by env var
+}
+
+export interface JiraConfig {
+  baseUrl: string;
+  projectKey: string;
+}
+
+export interface ZephyrConfig {
+  baseUrl: string;
+  projectKey: string;
+}
+
+export interface AzureDevOpsConfig {
+  baseUrl?: string; // Optional, defaults to https://dev.azure.com/{organization}
+  organization: string;
+  project: string;
+  apiVersion?: string; // Optional, defaults to 7.1
+}
+
+export interface GitHubConfig {
+  baseUrl?: string; // Optional, defaults to https://api.github.com
+  token?: string; // Can be overridden by env var
+}
+
+export interface SqlServerConfig {
+  host: string;
+  port?: number; // Optional, defaults to 1433
+  defaultDatabase?: string; // Default database to connect to
+  // Azure AD (Microsoft Entra) authentication
+  tenantId?: string; // Can be overridden by env var
+  clientId?: string; // Can be overridden by env var
+  clientSecret?: string; // Can be overridden by env var
+  // Legacy SQL Server authentication (deprecated - use Azure AD instead)
+  user?: string; // Can be overridden by env var (deprecated)
+  password?: string; // Can be overridden by env var (deprecated)
+  options?: {
+    encrypt?: boolean; // Use encryption (default: true)
+    trustServerCertificate?: boolean; // Trust server certificate (default: false)
+    enableArithAbort?: boolean; // Enable arithmetic abort (default: true)
+  };
+}
+
+export interface TimeoutsConfig {
+  navigation: number;
+  element: number;
+  api: number;
+}
+
+export interface EnvironmentConfig {
+  name: string;
+  description: string;
+  salesforce: SalesforceConfig;
+  dynamics?: DynamicsConfig; // Optional - only included if Dynamics is configured
+  sqlserver?: SqlServerConfig; // Optional - only included if SQL Server is configured
+  jira: JiraConfig;
+  zephyr: ZephyrConfig;
+  azureDevOps?: AzureDevOpsConfig; // Optional - only included if Azure DevOps is configured
+  github?: GitHubConfig; // Optional - only included if GitHub is configured
+  timeouts: TimeoutsConfig;
+}
+
+class ConfigManager {
+  private config: EnvironmentConfig;
+  private env: string;
+
+  constructor() {
+    // Use the env that was determined during dotenv loading
+    // Ensure env is always a string (default to 'qa' if undefined)
+    this.env = env || 'qa';
+    this.config = this.loadConfig(this.env);
+  }
+
+  private loadConfig(env: string): EnvironmentConfig {
+    const configPath = path.join(__dirname, 'env', `${env}.json`);
+    
+    if (!fs.existsSync(configPath)) {
+      throw new Error(`Configuration file not found for environment: ${env} at ${configPath}`);
+    }
+
+    const configData = fs.readFileSync(configPath, 'utf-8');
+    const config: EnvironmentConfig = JSON.parse(configData);
+
+    // Ensure loginUrl defaults to baseUrl if not provided
+    if (!config.salesforce.loginUrl) {
+      config.salesforce.loginUrl = config.salesforce.baseUrl;
+    }
+
+    // Override with environment variables if present
+    if (process.env.SF_BASE_URL) {
+      config.salesforce.baseUrl = process.env.SF_BASE_URL;
+      // Update loginUrl if baseUrl changes and loginUrl wasn't explicitly set
+      if (!process.env.SF_LOGIN_URL) {
+        config.salesforce.loginUrl = process.env.SF_BASE_URL;
+      }
+    }
+    if (process.env.SF_LOGIN_URL) {
+      config.salesforce.loginUrl = process.env.SF_LOGIN_URL;
+    }
+    
+    // Dynamics environment variable overrides
+    if (config.dynamics) {
+      if (process.env.D365_BASE_URL) {
+        config.dynamics.baseUrl = process.env.D365_BASE_URL;
+        // Update webApiBaseUrl if baseUrl changes
+        if (!process.env.D365_WEB_API_BASE_URL) {
+          config.dynamics.webApiBaseUrl = `${process.env.D365_BASE_URL}/api/data/v9.2/`;
+        }
+      }
+      if (process.env.D365_WEB_API_BASE_URL) {
+        config.dynamics.webApiBaseUrl = process.env.D365_WEB_API_BASE_URL;
+      }
+      if (process.env.D365_TENANT_ID) {
+        config.dynamics.tenantId = process.env.D365_TENANT_ID;
+      }
+      if (process.env.D365_CLIENT_ID) {
+        config.dynamics.clientId = process.env.D365_CLIENT_ID;
+      }
+      if (process.env.D365_CLIENT_SECRET) {
+        config.dynamics.clientSecret = process.env.D365_CLIENT_SECRET;
+      }
+      if (process.env.D365_SCOPE) {
+        config.dynamics.scope = process.env.D365_SCOPE;
+      }
+    }
+    
+    // SQL Server environment variable overrides
+    if (config.sqlserver) {
+      if (process.env.SQLSERVER_HOST) {
+        config.sqlserver.host = process.env.SQLSERVER_HOST;
+      }
+      if (process.env.SQLSERVER_PORT) {
+        config.sqlserver.port = parseInt(process.env.SQLSERVER_PORT, 10);
+      }
+      // Azure AD authentication (preferred)
+      if (process.env.SQLSERVER_TENANT_ID) {
+        config.sqlserver.tenantId = process.env.SQLSERVER_TENANT_ID;
+      }
+      if (process.env.SQLSERVER_CLIENT_ID) {
+        config.sqlserver.clientId = process.env.SQLSERVER_CLIENT_ID;
+      }
+      if (process.env.SQLSERVER_CLIENT_SECRET) {
+        config.sqlserver.clientSecret = process.env.SQLSERVER_CLIENT_SECRET;
+      }
+      // Legacy SQL Server authentication (deprecated)
+      if (process.env.SQLSERVER_USER) {
+        config.sqlserver.user = process.env.SQLSERVER_USER;
+      }
+      if (process.env.SQLSERVER_PASSWORD) {
+        config.sqlserver.password = process.env.SQLSERVER_PASSWORD;
+      }
+      if (process.env.SQLSERVER_DEFAULT_DB) {
+        config.sqlserver.defaultDatabase = process.env.SQLSERVER_DEFAULT_DB;
+      }
+    }
+    
+    if (process.env.JIRA_BASE_URL) {
+      config.jira.baseUrl = process.env.JIRA_BASE_URL;
+    }
+    if (process.env.ZEPHYR_BASE_URL) {
+      config.zephyr.baseUrl = process.env.ZEPHYR_BASE_URL;
+    }
+
+    // GitHub environment variable overrides
+    if (config.github) {
+      if (process.env.GITHUB_BASE_URL) {
+        config.github.baseUrl = process.env.GITHUB_BASE_URL;
+      }
+      if (process.env.GITHUB_TOKEN) {
+        config.github.token = process.env.GITHUB_TOKEN;
+      }
+    }
+
+    return config;
+  }
+
+  getConfig(): EnvironmentConfig {
+    return this.config;
+  }
+
+  getEnvironment(): string {
+    return this.env;
+  }
+
+  getSalesforceConfig(): SalesforceConfig {
+    return this.config.salesforce;
+  }
+
+  getDynamicsConfig(): DynamicsConfig {
+    if (!this.config.dynamics) {
+      throw new Error('Dynamics configuration not found. Please add dynamics config to environment JSON file.');
+    }
+    return this.config.dynamics;
+  }
+
+  getSqlServerConfig(): SqlServerConfig {
+    if (!this.config.sqlserver) {
+      throw new Error('SQL Server configuration not found. Please add sqlserver config to environment JSON file.');
+    }
+    return this.config.sqlserver;
+  }
+
+  getJiraConfig(): JiraConfig {
+    return this.config.jira;
+  }
+
+  getZephyrConfig(): ZephyrConfig {
+    return this.config.zephyr;
+  }
+
+  getAzureDevOpsConfig(): AzureDevOpsConfig {
+    if (!this.config.azureDevOps) {
+      // Return default config if not set
+      return {
+        organization: process.env.AZURE_DEVOPS_ORGANIZATION || '',
+        project: process.env.AZURE_DEVOPS_PROJECT || '',
+        baseUrl: process.env.AZURE_DEVOPS_BASE_URL,
+        apiVersion: process.env.AZURE_DEVOPS_API_VERSION || '7.1',
+      };
+    }
+    return this.config.azureDevOps;
+  }
+
+  getGitHubConfig(): GitHubConfig {
+    if (!this.config.github) {
+      // Return default config if not set
+      return {
+        baseUrl: process.env.GITHUB_BASE_URL || 'https://api.github.com',
+        token: process.env.GITHUB_TOKEN || '',
+      };
+    }
+    return this.config.github;
+  }
+
+  getTimeouts(): TimeoutsConfig {
+    return this.config.timeouts;
+  }
+}
+
+export const config = new ConfigManager();
+

@@ -1,0 +1,121 @@
+# Cursor Project Rules
+
+## Core Principles
+- Write clean, modular, maintainable code.
+- Keep all logic reusable across multiple applications.
+- Do NOT hard-code secrets, tokens, passwords, client IDs, or keys.
+- Never commit credentials to the repository.
+- Always load secrets from environment variables or a .env file (which must be git-ignored).
+- Use configuration files (JSON/YAML) for all environment-specific values.
+
+## Structure Guidelines
+- Use separate folders for:
+  - core framework code
+  - application-specific modules
+  - utilities
+  - integrations (Azure DevOps, Jira, etc.)
+- When adding new features, place them in their appropriate folders instead of creating large files.
+- **System Separation**: Keep Salesforce, Dynamics, and SQL Server code clearly separated:
+  - Salesforce code: `src/api-clients/salesforce/`, `src/page-objects/salesforce/`, `src/features/api/SF/`, `src/features/ui/SF/`
+  - Dynamics code: `src/api-clients/dynamics/`, `src/features/api/Dynamics/`
+  - SQL Server code: `src/sqlserver/` (client, config, tests, mappings)
+  - Shared utilities: `src/utils/` (for cross-system helpers)
+
+## Integrations
+- All external systems (Azure DevOps, Jira, APIs) must:
+  - Use official REST APIs.
+  - Load credentials from environment variables.
+  - Never include tokens in code examples.
+  - Use a provider pattern (interfaces/adapters) to stay extensible.
+
+## QA Utilities
+- Support creation of reusable tools such as:
+  - Test case generator (input: work item ID)
+  - Test data generator
+  - API helpers
+- Generators must output clean, consistent formats (JSON/Markdown).
+
+## Postman Collections
+- **Location**: All Postman collection files MUST be stored in `postman-collections/` folder
+  - Collection files: `postman-collections/{WORK_ITEM_ID}-Postman-Collection.json`
+  - Base collections: `postman-collections/Salesforce-QA-Collection.json`
+  - Environment files: `postman-collections/Salesforce-QA-Environment.json`
+  - Documentation: `postman-collections/README.md`
+
+- **When creating scripts that generate Postman collections**:
+  - ALWAYS use `postman-collections/` as the output directory
+  - NEVER create new folders (e.g., `postman/`, `collections/`, etc.)
+  - Use consistent naming: `{WORK_ITEM_ID}-Postman-Collection.json`
+  - Update existing scripts if they reference other folders
+  - Example: `const outputDir = path.join(process.cwd(), 'postman-collections');`
+
+## Coding Style
+- Small, readable functions.
+- Avoid duplication; extract common logic into utils.
+- Ask for missing context only when absolutely necessary.
+- Generate test coverage when creating new modules (unit tests preferred).
+
+## Safety Rules
+- Never store or commit:
+  - secrets
+  - tokens
+  - passwords
+  - connection strings
+  - client secrets
+- Always assume `.env` or similar files are git-ignored.
+- Save all sensitive config to environment variables or secure vaults.
+
+## SQL Server Module
+- **Location**: All SQL Server-related code lives in `src/sqlserver/`
+  - Client: `src/sqlserver/client/SqlServerClient.ts`
+  - Config: `src/sqlserver/config/databases.json` (database name mappings)
+  - Validation helpers: `src/sqlserver/tests/helpers/validation.ts`
+  - Mappings: `src/sqlserver/mappings/*.json` (field mappings from Salesforce/Dynamics to SQL)
+  - Step definitions: `src/step-definitions/integration/sqlserver.steps.ts`
+  - Features: `src/features/integration/sqlserver/*.feature`
+
+- **Configuration**:
+  - SQL Server config is in environment JSON files (`src/config/env/*.json`) under `sqlserver` key
+  - Environment variables: `SQLSERVER_HOST`, `SQLSERVER_PORT`, `SQLSERVER_USER`, `SQLSERVER_PASSWORD`, `SQLSERVER_DEFAULT_DB`
+  - Database mappings (logical names like "Reporting", "ODS") are in `src/sqlserver/config/databases.json`
+
+- **Adding SQL Tests**:
+  - Create feature files in `src/features/integration/sqlserver/`
+  - Use step definitions from `src/step-definitions/integration/sqlserver.steps.ts`
+  - For data validation between Salesforce/Dynamics and SQL, use validation helpers from `src/sqlserver/tests/helpers/validation.ts`
+  - Create mapping files in `src/sqlserver/mappings/` to define field mappings
+
+- **SQL Safety Rules** (CRITICAL):
+  - **Default to read-only queries** (SELECT statements only) in test code
+  - **Always use parameterized queries** - never concatenate user input into SQL strings
+  - **No schema changes** (CREATE/DROP/ALTER) in test code without explicit approval
+  - If data manipulation is needed for test setup/teardown, isolate it in dedicated utility functions clearly marked as such
+  - Use `SqlServerClient.queryMany()` or `queryOne()` for SELECT queries
+  - Use `SqlServerClient.execute()` only when absolutely necessary (and document why)
+
+- **Multi-Database Support**:
+  - Use logical database names (e.g., "Reporting", "ODS") in tests, not actual DB names
+  - Map logical names to actual DB names in `src/sqlserver/config/databases.json`
+  - Use `getClientForDatabase("Reporting")` or pass `{ database: "Reporting" }` in query options
+
+- **Data Validation Patterns**:
+  - For Salesforce → SQL validation: Use `compareSourceWithSql()` with mapping from `account-to-sql.json`
+  - For Dynamics → SQL validation: Use `compareSourceWithSql()` with mapping from `dynamics-account-to-sql.json`
+  - For eventual consistency: Use `waitForRecord()` with timeout/interval options
+  - For count comparisons: Use `assertCountMatches()` with optional tolerance
+
+- **When adding SQL-related code**:
+  - Always create or update code in `src/sqlserver/...` and NOT in Salesforce/Dynamics folders
+  - When validating data that flows from Salesforce or Dynamics into SQL Server, prefer using shared validation helpers rather than writing ad-hoc SQL in tests
+  - Follow the existing pattern: client → validation helpers → step definitions → feature files
+
+## Documentation
+- When adding new modules, update README or create lightweight markdown docs.
+- Keep explanations simple and practical.
+
+Always search the repo first for existing files and logic
+
+
+##Committing to GitHub
+Never commit any credentials/ user info / confidential deails.
+Always commit with clear comments.  multiple commits in case of bulk commit (Logically categorise and commit multiple times)

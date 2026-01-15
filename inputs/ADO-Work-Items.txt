@@ -1,0 +1,17 @@
+#Release 92 work items
+
+57387 - DE Tech Debt - Compression and File Group adjustments in Reporting (User Story - Ready for Testing)
+46906 - Reference Data Management | Data Engineering| Phase 1 | Implementing Reserving Line of Business | Adding Reserving Line of Business Table to ODS-Reference (User Story - Ready for Testing)
+47382 - Data Product - Use Party Master ID from CM & D365 lookups (User Story - Ready for Testing)
+55080 - Decommission IntelligentIngestionEngine from [dbo].[GeneratePremiumRollBackList] (User Story - Ready for Testing)
+58087 - VPT Performance Optimisation (User Story - Ready for Testing)
+58359 - Improve perfomance of D365 Written Pre-Validation checks - this will potentially reap extra benefits when moving validation upstream (User Story - Active)
+58714 - Improve performance of [D365].[SPCreatetFXAmount] (User Story - Ready for Testing)
+58915 - Claims - Disable Platform Fee Integrity Check (User Story - Ready for Testing)
+59016 - [Test1]  error when executing SP D365 Written Pre-Validation checks (Bug - New)
+35500 - Data Engineering | Tech Debt | VPT Optimization | Column 'ErrorCheckVersion' (User Story - Ready for Testing)
+35501 - Data Engineering | Tech Debt | VPT Optimization | Columns 'PolicyKey', 'PolicyKey2' (User Story - Ready for Testing)
+35502 - Data Engineering | Tech Debt | VPT Optimization | Column 'ForecastKey' (User Story - Ready for Testing)
+35504 - Data Engineering | Tech Debt | VPT Optimization | Column 'Scheme' (User Story - Ready for Testing)
+35505 - Data Engineering | Tech Debt | VPT Optimization | Column 'Class Of Business' (User Story - Ready for Testing)
+44076 - Total Claims Amount ODS vs XML is not Matching in Agency Claims XML in UAT1 for US-700706 (Bug - Ready for Testing)

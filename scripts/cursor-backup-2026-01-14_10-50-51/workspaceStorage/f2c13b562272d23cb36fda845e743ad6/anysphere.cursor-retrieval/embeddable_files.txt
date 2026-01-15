@@ -1,0 +1,18 @@
+Target DataImport.conmgr
+Logging.conmgr
+Target ClaimsBordereau.conmgr
+Target Claims.conmgr
+Source Reference Data.conmgr
+IIE Claims Stage.dtsx
+Source Lloyds Claim.conmgr
+Source Intrali.conmgr
+Source Claims.conmgr
+Claims.dtproj
+Claims.database
+RaiseClaimsExceptions.dtsx
+Claims.conmgr
+Project.params
+Claims Reintegrate Wrangled Data.dtsx
+Claims Load.dtsx
+Claims Publish Data Products.dtsx
+Claim Stage.dtsx
