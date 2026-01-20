@@ -47,6 +47,22 @@ on:
           - dev
           - qa
           - uat
+      branch:
+        description: 'Branch to checkout (defaults to branch where workflow is triggered)'
+        required: false
+        type: string
+        default: ''
+      cycle_name:
+        description: 'Zephyr test cycle name (e.g., Sprint-93-QA). If not provided, will auto-generate based on work item or date'
+        required: false
+        type: string
+
+# Concurrency control: Prevents duplicate runs for same work item
+# If same work_item triggered multiple times, subsequent runs wait in queue
+# Different work_items can run in parallel (if multiple runners available)
+concurrency:
+  group: e2e-tests-${{ github.event.inputs.work_item || github.run_id }}
+  cancel-in-progress: false  # Queue instead of cancel (prevents duplicate runs)
 
 jobs:
   test:
@@ -59,6 +75,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch || github.ref }}
       
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -219,10 +237,31 @@ jobs:
           ZEPHYR_BASE_URL: ${{ secrets.ZEPHYR_BASE_URL }}
           ZEPHYR_PROJECT_KEY: ${{ secrets.ZEPHYR_PROJECT_KEY }}
         run: |
-          if [ -n "${{ github.event.inputs.work_item }}" ]; then
-            npm run zephyr:UploadResult -- --work-item ${{ github.event.inputs.work_item }}
+          # Generate cycle name if not provided
+          if [ -n "${{ github.event.inputs.cycle_name }}" ]; then
+            CYCLE_NAME="${{ github.event.inputs.cycle_name }}"
+          elif [ -n "${{ github.event.inputs.work_item }}" ]; then
+            # Auto-generate: WorkItem-Environment-Date (e.g., SF-491-QA-2026-01-15)
+            ENV_UPPER=$(echo "${{ github.event.inputs.environment || 'qa' }}" | tr '[:lower:]' '[:upper:]')
+            DATE=$(date +%Y-%m-%d)
+            CYCLE_NAME="${{ github.event.inputs.work_item }}-${ENV_UPPER}-${DATE}"
           else
-            npm run zephyr:UploadResult
+            # Auto-generate: Environment-Date-RunNumber (e.g., QA-2026-01-15-Run123)
+            ENV_UPPER=$(echo "${{ github.event.inputs.environment || 'qa' }}" | tr '[:lower:]' '[:upper:]')
+            DATE=$(date +%Y-%m-%d)
+            CYCLE_NAME="${ENV_UPPER}-${DATE}-Run${{ github.run_number }}"
+          fi
+          
+          echo "📊 Using test cycle: ${CYCLE_NAME}"
+          
+          # Upload results with cycle name
+          if [ -n "${{ github.event.inputs.work_item }}" ]; then
+            npm run zephyr:UploadResult -- --work-item ${{ github.event.inputs.work_item }} --cycle "${CYCLE_NAME}"
+          elif [ -n "${{ github.event.inputs.feature_file }}" ]; then
+            npm run zephyr:UploadResult -- --feature "${{ github.event.inputs.feature_file }}" --cycle "${CYCLE_NAME}"
+          else
+            # Upload all results
+            npm run zephyr:UploadResult -- --cycle "${CYCLE_NAME}"
           fi
       
       - name: Upload test artifacts

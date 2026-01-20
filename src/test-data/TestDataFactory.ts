@@ -11,6 +11,7 @@ import { logger } from '../utils/logger';
 import { config } from '../config/config';
 import { SalesforceJWTAuth } from '../utils/jwt-auth';
 import { getRoleBasedDataFactory } from './RoleBasedDataFactory';
+import { PicklistValuesManager } from '../utils/picklist-values-manager';
 import type { APIRequestContext } from '@playwright/test';
 
 // ============================================================================
@@ -433,6 +434,7 @@ export class TestDataFactory {
   private dataCache: Map<string, EntityData> = new Map();
   private initialized: boolean = false;
   private apiContext?: APIRequestContext; // Optional API context for role-based operations
+  private picklistManager: PicklistValuesManager = PicklistValuesManager.getInstance();
 
   // --------------------------------------------------------------------------
   // INITIALIZATION
@@ -863,7 +865,15 @@ export class TestDataFactory {
     }
     
     // Final filter: Remove any UI-only fields that might have been added
-    const apiPayload = this.filterUIOnlyFields(payload);
+    let apiPayload = this.filterUIOnlyFields(payload);
+    
+    // ═══════════════════════════════════════════════════════════════════════════
+    // PICKLIST VALIDATION AND AUTO-CORRECTION
+    // ═══════════════════════════════════════════════════════════════════════════
+    apiPayload = this.validateAndCorrectPicklistValues('Account', apiPayload);
+    
+    // Handle conditional field requirements (e.g., Affiliate_Non_Affiliate__c when Status = Onboarding)
+    this.applyConditionalFieldRequirements('Account', apiPayload);
     
     logger.info(`📤 API Request - POST /sobjects/Account`);
     logger.info(`📦 Request Payload: ${JSON.stringify(apiPayload, null, 2)}`);
@@ -1113,7 +1123,14 @@ export class TestDataFactory {
 
   async updateRecord(sobjectType: string, recordId: string, data: Record<string, any>): Promise<void> {
     logger.info(`Updating ${sobjectType}: ${recordId}`);
-    await this.apiRequest('PATCH', `/sobjects/${sobjectType}/${recordId}`, data);
+    
+    // Validate and correct picklist values before update
+    const correctedData = this.validateAndCorrectPicklistValues(sobjectType, data);
+    
+    // Apply conditional requirements
+    this.applyConditionalFieldRequirements(sobjectType, correctedData);
+    
+    await this.apiRequest('PATCH', `/sobjects/${sobjectType}/${recordId}`, correctedData);
   }
 
   // --------------------------------------------------------------------------
@@ -1324,6 +1341,72 @@ export class TestDataFactory {
     }
 
     return filtered;
+  }
+
+  // --------------------------------------------------------------------------
+  // PICKLIST VALIDATION METHODS
+  // --------------------------------------------------------------------------
+
+  /**
+   * Validate and correct all picklist values in a payload
+   */
+  private validateAndCorrectPicklistValues(
+    objectType: string,
+    payload: Record<string, any>
+  ): Record<string, any> {
+    const correctedPayload = { ...payload };
+    const picklistFields = (this.picklistManager as any).config[objectType] || {};
+
+    for (const [fieldName, value] of Object.entries(correctedPayload)) {
+      if (value === null || value === undefined || value === '') {
+        continue; // Skip null/empty values
+      }
+
+      // Check if this field has picklist config
+      if (picklistFields[fieldName]) {
+        const correctedValue = this.picklistManager.validateAndCorrect(
+          objectType,
+          fieldName,
+          String(value),
+          correctedPayload
+        );
+        
+        if (correctedValue !== value) {
+          correctedPayload[fieldName] = correctedValue;
+        }
+      }
+    }
+
+    return correctedPayload;
+  }
+
+  /**
+   * Apply conditional field requirements (e.g., Affiliate_Non_Affiliate__c when Status = Onboarding)
+   */
+  private applyConditionalFieldRequirements(
+    objectType: string,
+    payload: Record<string, any>
+  ): void {
+    const picklistFields = (this.picklistManager as any).config[objectType] || {};
+
+    for (const [fieldName, fieldConfig] of Object.entries(picklistFields)) {
+      const config = fieldConfig as any;
+      
+      // Check if field is conditionally required
+      if (config.conditionalRequirements && this.picklistManager.isConditionallyRequired(objectType, fieldName, payload)) {
+        // Field is required but not set - use conditional default
+        if (!payload[fieldName] || payload[fieldName] === '') {
+          const conditionalDefault = this.picklistManager.getConditionalDefault(objectType, fieldName, payload);
+          if (conditionalDefault) {
+            payload[fieldName] = conditionalDefault;
+            logger.info(
+              `✅ Auto-set ${fieldName} = "${conditionalDefault}" ` +
+              `(conditionally required based on current field values)`
+            );
+          }
+        }
+      }
+    }
   }
 }
 

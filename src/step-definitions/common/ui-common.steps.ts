@@ -2891,6 +2891,7 @@ Then('the {word} should be saved successfully', async function (
 
 /**
  * Click on a picklist to open it
+ * Uses the same approach as FieldRegistry for consistency
  */
 When('I click on the {string} picklist', async function (
   this: AutomationWorld,
@@ -2900,24 +2901,51 @@ When('I click on the {string} picklist', async function (
     throw new Error('Page not initialized');
   }
   
-  const selectors = [
-    `lightning-combobox[data-field-id="${fieldName}"] button`,
-    `lightning-picklist[data-field-id="${fieldName}"] button`,
-    `[data-target-selection-name*="${fieldName}"] button`,
-    `label:has-text("${fieldName}") + div button`,
-  ];
+  // Use FieldRegistry approach - getByLabel is the most reliable for Lightning comboboxes
+  // This matches how FieldRegistry.setComboboxField works
+  const combobox = this.page.getByLabel(fieldName, { exact: false })
+    .or(this.page.locator(`lightning-combobox`).filter({ hasText: fieldName }))
+    .first();
   
-  for (const selector of selectors) {
-    const element = this.page.locator(selector).first();
-    if (await element.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await element.click();
-      await this.page.waitForTimeout(500);
-      logger.info(`✅ Clicked on "${fieldName}" picklist`);
-      return;
+  try {
+    await combobox.waitFor({ state: 'visible', timeout: 10000 });
+    await combobox.scrollIntoViewIfNeeded();
+    await combobox.click();
+    await this.page.waitForLoadState('domcontentloaded');
+    logger.info(`✅ Clicked on "${fieldName}" picklist`);
+  } catch (error: any) {
+    // Fallback: Try alternative selectors if getByLabel fails
+    logger.warn(`Primary selector failed for "${fieldName}", trying fallback selectors...`);
+    
+    const fallbackSelectors = [
+      `button[role="combobox"][aria-label="${fieldName}"]`,
+      `button[role="combobox"][aria-label*="${fieldName}"]`,
+      `lightning-combobox[data-field-id="${fieldName}"] button`,
+      `lightning-combobox button[aria-label="${fieldName}"]`,
+      `lightning-combobox button[aria-label*="${fieldName}"]`,
+      `lightning-picklist[data-field-id="${fieldName}"] button`,
+      `[data-target-selection-name*="${fieldName}"] button`,
+      `label:has-text("${fieldName}") + div button`,
+      `label:has-text("${fieldName}") ~ div button`,
+    ];
+    
+    for (const selector of fallbackSelectors) {
+      try {
+        const element = this.page.locator(selector).first();
+        if (await element.isVisible({ timeout: 3000 }).catch(() => false)) {
+          await element.scrollIntoViewIfNeeded();
+          await element.click();
+          await this.page.waitForLoadState('domcontentloaded');
+          logger.info(`✅ Clicked on "${fieldName}" picklist using fallback selector: ${selector}`);
+          return;
+        }
+      } catch {
+        continue;
+      }
     }
+    
+    throw new Error(`Could not find picklist "${fieldName}". Error: ${error.message}`);
   }
-  
-  throw new Error(`Could not find picklist "${fieldName}"`);
 });
 
 /**

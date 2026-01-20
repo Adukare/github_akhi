@@ -1,8 +1,8 @@
 # ══════════════════════════════════════════════════════════════════════════════
 # JIRA: SF-600 - Publish Account Team Member Platform Events for Dataverse Synchronisation
-# Type: Story | Status: Ready for QA | Priority: Medium
+# Type: Story | Status: In QA | Priority: Medium
 # Feature Type: auto-population
-# Generated: 2026-01-13T21:44:40.053Z (FeatureGenerator v3.1)
+# Generated: 2026-01-16T17:17:57.577Z (FeatureGenerator v3.1)
 # ══════════════════════════════════════════════════════════════════════════════
 #
 # ═══════════════════════════════════════════════════════════════════════════

@@ -1,8 +1,8 @@
 # ══════════════════════════════════════════════════════════════════════════════
 # JIRA: SF-596 - Publish Account Platform Events from Salesforce
-# Type: Story | Status: Ready for QA | Priority: Medium
+# Type: Story | Status: In QA | Priority: Medium
 # Feature Type: auto-population
-# Generated: 2026-01-08T19:39:07.067Z (FeatureGenerator v3.1)
+# Generated: 2026-01-16T17:17:54.256Z (FeatureGenerator v3.1)
 # ══════════════════════════════════════════════════════════════════════════════
 #
 # ═══════════════════════════════════════════════════════════════════════════

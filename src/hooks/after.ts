@@ -3,6 +3,7 @@ import { AutomationWorld } from './world';
 import { logger } from '../utils/logger';
 import { reporter } from '../utils/reporter';
 import { progressTracker } from '../utils/progress-tracker';
+import { SalesforceStreamingClient } from '../utils/salesforce-streaming-client';
 import * as path from 'path';
 import * as fs from 'fs';
 
@@ -228,6 +229,18 @@ After(async function (this: AutomationWorld, scenario: any) {
   // This prevents scenarios from deleting data that other scenarios need
   // Each scenario creates its own account via Background step, and all are cleaned up at the end
   logger.debug('Skipping per-scenario test data cleanup (will be done in AfterAll)');
+
+  // Cleanup streaming client if it exists
+  const streamingClient = this.testContext.streamingClient as SalesforceStreamingClient;
+  if (streamingClient) {
+    try {
+      await streamingClient.disconnect();
+      logger.debug('Disconnected streaming client');
+    } catch (error: any) {
+      logger.warn(`Failed to disconnect streaming client: ${error.message}`);
+    }
+    this.testContext.streamingClient = null;
+  }
 
   // Cleanup - close context only (browser is shared and reused)
   await this.cleanup();

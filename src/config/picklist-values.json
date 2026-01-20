@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Centralized picklist values configuration for TestDataFactory. Auto-generated from Salesforce metadata.",
+  "version": "1.0.0",
+  "lastUpdated": "2026-01-17T15:45:00Z",
+  "Account": {
+    "Account_Status__c": {
+      "validValues": ["New", "Prospect", "Onboarding", "Contracted", "Active", "Runoff", "Offboarded"],
+      "defaultValue": "New",
+      "lastUpdated": "2026-01-17T15:45:00Z",
+      "source": "salesforce-metadata"
+    },
+    "Type": {
+      "validValues": [
+        "Acquisition Company",
+        "Agency",
+        "Agency Branch",
+        "Distribution Partner",
+        "Group",
+        "Insurer",
+        "Insurer Branch",
+        "Legal Entity",
+        "Member",
+        "Non - Member MGA",
+        "Placing Broker",
+        "Reinsurance Broker",
+        "Reinsurer",
+        "Reinsurer Branch",
+        "Service Company",
+        "Third Party Administrator",
+        "TPA Group"
+      ],
+      "defaultValue": "Agency",
+      "lastUpdated": "2026-01-17T15:45:00Z",
+      "source": "salesforce-metadata"
+    },
+    "Affiliate_Non_Affiliate__c": {
+      "validValues": ["NAF", "AFL", "Blank"],
+      "defaultValue": "NAF",
+      "lastUpdated": "2026-01-17T15:45:00Z",
+      "source": "salesforce-metadata",
+      "conditionalRequirements": {
+        "when": {
+          "Type": ["Member", "Insurer", "Insurer Branch", "Group"],
+          "Account_Status__c": ["Onboarding", "Active"]
+        },
+        "required": true,
+        "defaultValue": "AFL"
+      }
+    },
+    "Region__c": {
+      "validValues": ["US", "UK", "EU", "CA", "ROW"],
+      "defaultValue": "US",
+      "lastUpdated": "2026-01-17T15:45:00Z",
+      "source": "salesforce-metadata"
+    },
+    "Functional_Currency__c": {
+      "validValues": ["USD", "EUR", "GBP", "CAD", "AUD", "CHF"],
+      "defaultValue": "USD",
+      "lastUpdated": "2026-01-17T15:45:00Z",
+      "source": "salesforce-metadata"
+    },
+    "Admission_Status__c": {
+      "validValues": ["Admitted", "Non-Admitted", "Not Applicable"],
+      "defaultValue": "Admitted",
+      "lastUpdated": "2026-01-17T15:45:00Z",
+      "source": "salesforce-metadata"
+    },
+    "Account_Team_Roles__c": {
+      "validValues": [
+        "Member Relationship Director",
+        "Actuarial Lead",
+        "Operations Manager",
+        "Claims Manager",
+        "Underwriter",
+        "Claims Operations Specialist",
+        "Processing Lead"
+      ],
+      "defaultValue": "Member Relationship Director",
+      "lastUpdated": "2026-01-17T15:45:00Z",
+      "source": "salesforce-metadata"
+    },
+    "CurrencyIsoCode": {
+      "validValues": ["GBP", "CAD", "EUR", "USD"],
+      "defaultValue": "USD",
+      "lastUpdated": "2026-01-17T15:45:00Z",
+      "source": "salesforce-metadata"
+    },
+    "Rating": {
+      "validValues": ["Hot", "Warm", "Cold"],
+      "defaultValue": "Warm",
+      "lastUpdated": "2026-01-17T15:45:00Z",
+      "source": "salesforce-metadata"
+    },
+    "AccountSource": {
+      "validValues": [
+        "Paid Ads",
+        "Website",
+        "Purchased List",
+        "Referrals - COI",
+        "Referral - Internal Staff",
+        "Research",
+        "Conference"
+      ],
+      "defaultValue": "Website",
+      "lastUpdated": "2026-01-17T15:45:00Z",
+      "source": "salesforce-metadata"
+    }
+  },
+  "Contact": {
+    "LeadSource": {
+      "validValues": [
+        "Paid Ads",
+        "Website",
+        "Purchased List",
+        "Referrals - COI",
+        "Referral - Internal Staff",
+        "Research",
+        "Conference"
+      ],
+      "defaultValue": "Website",
+      "lastUpdated": "2026-01-17T15:45:00Z",
+      "source": "salesforce-metadata"
+    }
+  }
+}

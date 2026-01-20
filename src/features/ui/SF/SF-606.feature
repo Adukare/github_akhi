@@ -1,8 +1,8 @@
 # ══════════════════════════════════════════════════════════════════════════════
 # JIRA: SF-606 - Publish Country Platform Events for Dataverse Integration
-# Type: Story | Status: Ready for QA | Priority: Medium
+# Type: Story | Status: In QA | Priority: Medium
 # Feature Type: field-removal
-# Generated: 2026-01-13T21:44:41.752Z (FeatureGenerator v3.1)
+# Generated: 2026-01-16T17:17:58.748Z (FeatureGenerator v3.1)
 # ══════════════════════════════════════════════════════════════════════════════
 #
 # ═══════════════════════════════════════════════════════════════════════════

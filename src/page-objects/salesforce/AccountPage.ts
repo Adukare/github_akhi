@@ -43,7 +43,9 @@ export class AccountPage extends BasePage {
   // ============================================================================
 
   /**
-   * Navigate to Accounts list view
+   * Navigate to Accounts list view and select "All Accounts"
+   * Simple approach: Navigate directly to list URL, then select "All Accounts" from dropdown
+   * Based on working patterns from SF-520 and recorded scripts
    */
   async navigateToListView(): Promise<void> {
     const sfConfig = config.getSalesforceConfig();
@@ -52,6 +54,50 @@ export class AccountPage extends BasePage {
     const url = `${baseUrl}/lightning/o/Account/list`;
     logger.info(`Navigating to Account list view: ${url}`);
     await this.navigateTo(url);
+    
+    // Wait for page to load
+    await this.page.waitForLoadState('domcontentloaded');
+    await this.page.waitForTimeout(3000); // Wait for list view to fully load
+    
+    // Select "All Accounts" list view
+    // Pattern from recorded script: click on "All Accounts" text, then title
+    logger.info('Selecting "All Accounts" list view...');
+    
+    try {
+      // First, try clicking on "All Accounts" text (this opens the dropdown if needed)
+      const allAccountsText = this.page.getByText('All Accounts', { exact: true }).first();
+      if (await allAccountsText.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await allAccountsText.scrollIntoViewIfNeeded();
+        await allAccountsText.click();
+        await this.page.waitForTimeout(1000);
+        logger.info('✅ Clicked "All Accounts" text');
+      }
+      
+      // Then click on "All Accounts" title/button to select it
+      const allAccountsTitle = this.page.getByTitle('All Accounts').first();
+      if (await allAccountsTitle.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await allAccountsTitle.scrollIntoViewIfNeeded();
+        await allAccountsTitle.click();
+        await this.page.waitForTimeout(2000); // Wait for view to load
+        logger.info('✅ Selected "All Accounts" list view');
+      } else {
+        // Fallback: Use the selectListView method
+        await this.selectListView('All Accounts');
+      }
+    } catch (error: any) {
+      logger.warn(`Direct selection failed: ${error.message}, trying selectListView method...`);
+      await this.selectListView('All Accounts');
+    }
+    
+    // Verify "New" button is visible (confirms we're on the right view)
+    try {
+      const newButton = this.page.locator(this.newButton);
+      await newButton.waitFor({ state: 'visible', timeout: 10000 });
+      logger.info('✅ "New" button is visible - "All Accounts" view is active');
+    } catch (error: any) {
+      logger.warn(`"New" button not immediately visible after selecting "All Accounts". This may indicate the view is still loading.`);
+      // Don't throw - the button might appear when we actually try to click it
+    }
   }
 
   /**
@@ -166,11 +212,105 @@ export class AccountPage extends BasePage {
 
   /**
    * Click New button to create account
+   * Uses multiple selectors like ui-common.steps.ts for reliability
    */
   async clickNew(): Promise<void> {
     logger.info('Clicking New button');
-    await this.click(this.newButton);
+    
+    // First, verify we're on the list view (not a detail page)
+    const currentUrl = this.page.url();
+    if (!currentUrl.includes('/list')) {
+      logger.warn('Not on list view - navigating to list view first');
+      await this.navigateToListView();
+    }
+    
+    // Wait for page to be ready
+    await this.page.waitForLoadState('domcontentloaded');
+    await this.page.waitForTimeout(2000); // Allow UI to stabilize
+    
+    // Try multiple selectors (same as ui-common.steps.ts)
+    const newButtonSelectors = [
+      // Standard Lightning button by name attribute (most reliable)
+      'button[name="New"]',
+      // Text-based selectors
+      'button:has-text("New")',
+      'a:has-text("New")',
+      // Lightning component selectors
+      'lightning-button:has-text("New") button',
+      'lightning-button button:has-text("New")',
+      // Title-based selectors
+      '[title="New"]',
+      'button[title="New"]',
+      'a[title="New"]',
+      // Role-based selectors
+      'button[role="button"]:has-text("New")',
+      // Alternative Lightning patterns
+      'lightning-button-icon[title="New"]',
+      'button.slds-button:has-text("New")',
+      // Force.com patterns
+      'input[value="New"]',
+      'button:has([title="New"])',
+    ];
+    
+    let clicked = false;
+    let lastError: string | null = null;
+    
+    for (const selector of newButtonSelectors) {
+      try {
+        const button = this.page.locator(selector).first();
+        // Wait for button to be visible and enabled
+        if (await button.isVisible({ timeout: 5000 }).catch(() => false)) {
+          // Check if button is enabled
+          const isEnabled = await button.isEnabled().catch(() => false);
+          if (isEnabled) {
+            await button.scrollIntoViewIfNeeded();
+            await button.click({ timeout: 5000 });
+            await this.page.waitForTimeout(2000); // Wait for form to appear
+            clicked = true;
+            logger.info(`✅ Clicked "New" button using selector: ${selector}`);
+            break;
+          } else {
+            lastError = `Button found but disabled: ${selector}`;
+            logger.debug(`Button found but disabled: ${selector}`);
+          }
+        }
+      } catch (error: any) {
+        lastError = error.message || `Error with selector ${selector}`;
+        logger.debug(`Selector ${selector} failed: ${lastError}`);
+        // Continue to next selector
+      }
+    }
+    
+    if (!clicked) {
+      // If button not found, try to ensure we're on "All Accounts" view
+      logger.warn(`"New" button not found. Attempting to select "All Accounts" view...`);
+      try {
+        await this.selectListView('All Accounts');
+        await this.page.waitForTimeout(2000); // Wait for view to load
+        
+        // Retry with first selector
+        const newButton = this.page.locator('button[name="New"]').first();
+        if (await newButton.isVisible({ timeout: 10000 }).catch(() => false)) {
+          await newButton.scrollIntoViewIfNeeded();
+          await newButton.click();
+          await this.page.waitForTimeout(2000);
+          logger.info('✅ Clicked "New" button after selecting "All Accounts"');
+          clicked = true;
+        }
+      } catch (retryError: any) {
+        // Take screenshot for debugging
+        await this.page.screenshot({ path: `reports/screenshots/new-button-not-found-${Date.now()}.png` });
+        logger.error(`"New" button still not found after selecting "All Accounts" view`);
+        throw new Error(`Could not find "New" button. Ensure you are on "All Accounts" list view. Current URL: ${currentUrl}. Last error: ${lastError || retryError.message}`);
+      }
+    }
+    
+    if (!clicked) {
+      throw new Error(`Could not find or click "New" button. Current URL: ${currentUrl}. Last error: ${lastError}`);
+    }
+    
     await this.waitForNavigation();
+    logger.info('✅ Successfully clicked "New" button');
   }
 
   /**
@@ -380,76 +520,89 @@ export class AccountPage extends BasePage {
 
   /**
    * Select a specific list view by name (e.g., "All Accounts")
+   * Based on recorded script pattern: click text, then click title
    */
   async selectListView(viewName: string): Promise<void> {
     logger.info(`Selecting list view: ${viewName}`);
     
     // Wait for the list view selector to be available
     await this.page.waitForLoadState('domcontentloaded');
+    await this.page.waitForTimeout(1000); // Allow UI to stabilize
     
-    // Try multiple selectors for the list view dropdown/button
-    const listViewSelectors = [
-      `button[title="${viewName}"]`,
-      `a[title="${viewName}"]`,
-      `span:has-text("${viewName}")`,
-      `button:has-text("${viewName}")`,
-      `a:has-text("${viewName}")`,
-      // Lightning list view selector
-      'lightning-base-combobox[data-id="listViewSelector"]',
-      'button[aria-label*="List View"]',
-      'button.slds-button[aria-label*="View"]',
-    ];
+    // Strategy 1: Click on the list view selector button/dropdown first (if it shows "Recent" or current view)
+    // Look for the list view selector - could be a button showing current view name
+    const listViewSelectorButton = this.page.locator('button[aria-label*="List View"], button[title*="View"], lightning-base-combobox[data-id="listViewSelector"] button').first();
     
-    let viewSelected = false;
-    
-    // First, try to find and click the list view selector dropdown
-    for (const selector of listViewSelectors) {
-      try {
-        const element = this.page.locator(selector).first();
-        if (await element.isVisible({ timeout: 2000 }).catch(() => false)) {
-          await element.scrollIntoViewIfNeeded();
-          await element.click();
-          await this.page.waitForTimeout(500);
-          viewSelected = true;
-          logger.debug(`Opened list view selector using: ${selector}`);
-          break;
-        }
-      } catch {
-        continue;
-      }
+    if (await listViewSelectorButton.isVisible({ timeout: 3000 }).catch(() => false)) {
+      logger.info('Found list view selector button, clicking to open dropdown...');
+      await listViewSelectorButton.scrollIntoViewIfNeeded();
+      await listViewSelectorButton.click();
+      await this.page.waitForTimeout(1000); // Wait for dropdown to open
     }
     
-    // If dropdown opened, now select the view by name
-    if (viewSelected) {
-      try {
-        // Look for the view name in the dropdown menu
-        const viewOption = this.page.getByText(viewName, { exact: true }).first();
-        await viewOption.waitFor({ state: 'visible', timeout: 5000 });
-        await viewOption.scrollIntoViewIfNeeded();
-        await viewOption.click();
-        logger.info(`✅ Selected list view: ${viewName}`);
-      } catch (error: any) {
-        // Fallback: try clicking by title or role
-        const viewOption = this.page.locator(`[title="${viewName}"], [aria-label="${viewName}"]`).first();
-        if (await viewOption.isVisible({ timeout: 2000 }).catch(() => false)) {
+    // Strategy 2: Try clicking on the view name text first (opens dropdown if needed)
+    try {
+      const viewText = this.page.getByText(viewName, { exact: true }).first();
+      if (await viewText.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await viewText.scrollIntoViewIfNeeded();
+        await viewText.click();
+        await this.page.waitForTimeout(1000);
+        logger.info(`✅ Clicked "${viewName}" text`);
+      }
+    } catch (error: any) {
+      logger.debug(`Could not click "${viewName}" text: ${error.message}`);
+    }
+    
+    // Strategy 3: Click on the view title/button to select it
+    try {
+      const viewTitle = this.page.getByTitle(viewName).first();
+      if (await viewTitle.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await viewTitle.scrollIntoViewIfNeeded();
+        await viewTitle.click();
+        await this.page.waitForTimeout(2000); // Wait for view to load
+        logger.info(`✅ Selected list view: ${viewName} (via title)`);
+      } else {
+        // Fallback: Try role-based option
+        const viewOption = this.page.getByRole('option', { name: viewName, exact: true }).first();
+        if (await viewOption.isVisible({ timeout: 3000 }).catch(() => false)) {
           await viewOption.click();
-          logger.info(`✅ Selected list view: ${viewName} (fallback)`);
+          await this.page.waitForTimeout(2000);
+          logger.info(`✅ Selected list view: ${viewName} (via role option)`);
         } else {
-          throw new Error(`Could not find list view option "${viewName}" in dropdown`);
+          throw new Error(`Could not find "${viewName}" list view option`);
         }
       }
-    } else {
-      // Direct click approach - try clicking the view name directly
-      try {
-        const viewElement = this.page.getByText(viewName, { exact: true })
-          .or(this.page.locator(`[title="${viewName}"]`))
-          .first();
-        await viewElement.waitFor({ state: 'visible', timeout: 5000 });
-        await viewElement.scrollIntoViewIfNeeded();
-        await viewElement.click();
-        logger.info(`✅ Selected list view: ${viewName} (direct click)`);
-      } catch (error: any) {
-        logger.warn(`Could not select list view "${viewName}": ${error.message}`);
+    } catch (error: any) {
+      logger.warn(`Title selection failed: ${error.message}, trying alternative selectors...`);
+      
+      // Fallback: Try alternative selectors
+      const fallbackSelectors = [
+        `button[title="${viewName}"]`,
+        `a[title="${viewName}"]`,
+        `span:has-text("${viewName}")`,
+        `button:has-text("${viewName}")`,
+        `a:has-text("${viewName}")`,
+        `lightning-base-combobox-item[data-value="${viewName}"]`,
+      ];
+      
+      let selected = false;
+      for (const selector of fallbackSelectors) {
+        try {
+          const element = this.page.locator(selector).first();
+          if (await element.isVisible({ timeout: 3000 }).catch(() => false)) {
+            await element.scrollIntoViewIfNeeded();
+            await element.click();
+            await this.page.waitForTimeout(2000);
+            logger.info(`✅ Selected list view: ${viewName} (via ${selector})`);
+            selected = true;
+            break;
+          }
+        } catch {
+          continue;
+        }
+      }
+      
+      if (!selected) {
         throw new Error(`Failed to select list view "${viewName}". Please verify the view exists.`);
       }
     }

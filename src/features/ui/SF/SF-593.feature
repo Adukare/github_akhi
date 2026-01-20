@@ -1,8 +1,8 @@
 # ══════════════════════════════════════════════════════════════════════════════
 # JIRA: SF-593 - Make Dataverse field identifiers available in Salesforce for integration - Account -> Party
-# Type: Story | Status: Ready for QA | Priority: Medium
+# Type: Story | Status: In QA | Priority: Medium
 # Feature Type: field-visibility
-# Generated: 2026-01-08T19:38:52.201Z (FeatureGenerator v3.1)
+# Generated: 2026-01-16T17:18:00.148Z (FeatureGenerator v3.1)
 # ══════════════════════════════════════════════════════════════════════════════
 #
 # ═══════════════════════════════════════════════════════════════════════════

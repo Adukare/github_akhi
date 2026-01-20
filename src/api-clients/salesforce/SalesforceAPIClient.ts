@@ -150,10 +150,13 @@ export class SalesforceAPIClient extends BaseAPIClient {
    */
   async query(soql: string): Promise<SalesforceResponse> {
     const endpoint = this.getAPIEndpoint(`/query/`);
-    logger.info(`Executing SOQL query: ${soql}`);
+    logger.info(`Executing SOQL query: ${soql.replace(/\s+/g, ' ').trim()}`);
+
+    // URL encode the SOQL query properly
+    const encodedSoql = encodeURIComponent(soql.replace(/\s+/g, ' ').trim());
 
     const response = await this.get(endpoint, {
-      params: { q: soql },
+      params: { q: encodedSoql },
     });
 
     if (!this.isSuccess(response)) {

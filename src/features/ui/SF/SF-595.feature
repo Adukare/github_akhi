@@ -1,8 +1,8 @@
 # ══════════════════════════════════════════════════════════════════════════════
 # JIRA: SF-595 - Make Dataverse field identifiers available in Salesforce for integration - AccountTeamMember -> Internal Contact
-# Type: Story | Status: Ready for QA | Priority: Medium
+# Type: Story | Status: In QA | Priority: Medium
 # Feature Type: auto-population
-# Generated: 2026-01-08T19:39:02.636Z (FeatureGenerator v3.1)
+# Generated: 2026-01-16T17:18:03.184Z (FeatureGenerator v3.1)
 # ══════════════════════════════════════════════════════════════════════════════
 #
 # ═══════════════════════════════════════════════════════════════════════════

@@ -2071,7 +2071,7 @@ Given('I have captured the Account SalesforceID and Dataverse_ID__c', async func
   logger.info(`📋 Captured Account SalesforceID: ${account.Id}, Dataverse_ID__c: ${this.testContext.dataverseId || 'null'}`);
 });
 
-Given('the Account has Dataverse_ID__c populated', async function (this: AutomationWorld) {
+Given(/^the Account has Dataverse_ID__c populated(?: for MuleSoft integration)?$/, async function (this: AutomationWorld) {
   const account = this.testContext.existingAccount || this.testContext.salesforceAccount;
   if (!account) {
     throw new Error('Account not found in test context.');

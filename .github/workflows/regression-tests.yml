@@ -1,0 +1,141 @@
+name: Regression Tests
+
+on:
+  # Run nightly at 2 AM UTC (adjust timezone as needed)
+  schedule:
+    - cron: '0 2 * * *'  # Daily at 2 AM UTC
+  # Allow manual trigger
+  workflow_dispatch:
+    inputs:
+      work_item:
+        description: 'Jira work item for regression (default: SF-655)'
+        required: false
+        type: string
+        default: 'SF-655'
+      cycle_name:
+        description: 'Zephyr test cycle name (e.g., Regression)'
+        required: false
+        type: string
+        default: 'Regression'
+      environment:
+        description: 'Environment (dev, qa, uat)'
+        required: false
+        default: 'qa'
+        type: choice
+        options:
+          - dev
+          - qa
+          - uat
+      branch:
+        description: 'Branch to checkout (defaults to main)'
+        required: false
+        type: string
+        default: 'main'
+
+# Concurrency control: Only one regression run at a time
+concurrency:
+  group: regression-tests
+  cancel-in-progress: false  # Queue instead of cancel
+
+jobs:
+  regression:
+    runs-on: self-hosted
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch || 'main' }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libatk-bridge2.0-0 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Copy .env.qa file
+        run: |
+          if [ -f .env.qa ]; then
+            cp .env.qa .env
+          else
+            echo "⚠️  .env.qa file not found. Using environment variables from secrets."
+          fi
+
+      - name: Copy certificates
+        run: |
+          if [ -d certs ]; then
+            cp -r certs/* . || true
+          fi
+
+      - name: Set regression work item
+        id: set-work-item
+        run: |
+          if [ -n "${{ github.event.inputs.work_item }}" ]; then
+            echo "work_item=${{ github.event.inputs.work_item }}" >> $GITHUB_OUTPUT
+          else
+            # Default regression work item: SF-655 (Regression)
+            echo "work_item=SF-655" >> $GITHUB_OUTPUT
+            echo "✅ Using regression work item: SF-655"
+          fi
+
+      - name: Run regression tests
+        env:
+          ENV: ${{ github.event.inputs.environment || 'qa' }}
+          ZEPHYR_BASE_URL: ${{ secrets.ZEPHYR_BASE_URL }}
+          ZEPHYR_PROJECT_KEY: ${{ secrets.ZEPHYR_PROJECT_KEY }}
+          ATLASSIAN_EMAIL: ${{ secrets.ATLASSIAN_EMAIL }}
+          ATLASSIAN_API_TOKEN: ${{ secrets.ATLASSIAN_API_TOKEN }}
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+        run: |
+          CYCLE_NAME="${{ github.event.inputs.cycle_name || 'Regression' }}"
+          WORK_ITEM="${{ steps.set-work-item.outputs.work_item }}"
+          
+          echo "🚀 Running regression tests"
+          echo "   Cycle: ${CYCLE_NAME}"
+          if [ -n "${WORK_ITEM}" ]; then
+            echo "   Work Item: ${WORK_ITEM}"
+          fi
+          echo "   Environment: ${ENV}"
+          
+          # Run from test cycle (primary method) - gets test cases directly from cycle
+          # Optionally include work item for result tracking
+          if [ -n "${WORK_ITEM}" ]; then
+            npm run test:regression -- \
+              --cycle "${CYCLE_NAME}" \
+              --work-item "${WORK_ITEM}" \
+              --environment "${ENV}"
+          else
+            npm run test:regression -- \
+              --cycle "${CYCLE_NAME}" \
+              --environment "${ENV}"
+          fi
+
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-test-results-${{ github.run_number }}
+          path: |
+            reports/**/*
+            artifacts/**/*
+          retention-days: 30
+
+      - name: Publish test summary
+        if: always()
+        run: |
+          if [ -f reports/cucumber-report.json ]; then
+            echo "📊 Test results available in artifacts"
+          else
+            echo "⚠️  No test report generated"
+          fi

@@ -1,118 +1,145 @@
 # ══════════════════════════════════════════════════════════════════════════════
-# JIRA: SF-600 - Publish Account Team Member Platform Events for Dataverse Synchronisation
-# Type: Story | Status: Ready for QA | Priority: Medium
-# Feature Type: auto-population
-# Generated: 2026-01-13T21:44:40.101Z (FeatureGenerator v3.1)
+# JIRA: SF-600 - Publish Account Team Member Platform Events from Salesforce
+# Type: Story | Status: In QA | Priority: Medium
+# Feature Type: platform-events
+# Updated: 2026-01-17T20:00:00Z
 # ══════════════════════════════════════════════════════════════════════════════
 #
-# ═══════════════════════════════════════════════════════════════════════════
-# GENERATION MODE
-# ═══════════════════════════════════════════════════════════════════════════
-# Mode: 3
-# Description: Generator Only - Full automatic generation from Jira data (current behavior)
-#
-# ═══════════════════════════════════════════════════════════════════════════
-# SUMMARY OF UNDERSTANDING
-# ═══════════════════════════════════════════════════════════════════════════
-#
-# Overview: Publish Account Team Member Platform Events for Dataverse Synchronisation
-# Primary Entity: Contact
-#
-# Test Requirements (1):
-#   REQ-1: Salesforce publishes Account Team Member Platform Events for down
-#     → Test Type: API | Priority: p1
-#
-# ═══════════════════════════════════════════════════════════════════════════
-#
-# API TESTS - Comprehensive Coverage
-#
-# NEGATIVE/BOUNDARY:
-#   - Invalid values rejected
-#   - Null/blank handling
-#   - Field-level security
-#
+# REQUIREMENTS:
+# - Platform Events must be published when Account Team Members are created or updated
+# - Each Account Team Member Platform Event includes the Salesforce Record ID and a unique event identifier
+# - Platform Events are not published when transactions fail
 # ══════════════════════════════════════════════════════════════════════════════
 
-@api @salesforce @SF-600 @medium @auto-populate @field-mapping @contact
-Feature: API - SF-600 - Publish Account Team Member Platform Events for Dataverse Synchronisation
+@api @salesforce @SF-600 @platform-events @account-team-member
+Feature: Publish Account Team Member Platform Events from Salesforce
+  Platform Events must be published when Account Team Members become eligible for downstream synchronisation with Dataverse.
+  Only eligible Account Team Members must generate events, and any update must trigger update events.
+  Each Account Team Member Platform Event includes the Salesforce Record ID and a unique event identifier.
 
   Background:
     Given I have a valid Salesforce API token
+    And Salesforce publishes Account Team Member Platform Events
+    And each Account Team Member Platform Event includes the Record ID and Event Identifier
 
   # ══════════════════════════════════════════════════════════════════════════
-  # FIELD EXISTENCE VERIFICATION
+  # CREATE EVENTS
   # ══════════════════════════════════════════════════════════════════════════
 
-  @SF-600 @SF-600-API-001 @smoke @p1 @field-exists
-  Scenario: API - Verify Dataverse_Id__c field exists on Contact
-    When I describe the Contact object fields
-    Then the "Dataverse_Id__c" field should exist
-
-  @SF-600 @SF-600-API-002 @p1 @field-exists
-  Scenario: API - Verify Dataverse_Id__c field exists on Account
-    When I describe the Account object fields
-    Then the "Dataverse_Id__c" field should exist
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # AUTO-POPULATION VIA API
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-600 @SF-600-API-003 @smoke @p1 @auto-populate
-  Scenario: API - Verify Dataverse_Id__c is inherited from Account on Contact creation
-    Given I have a test Account created via API with Dataverse_Id "EU"
-    When I create a Contact for the Account via API
-    Then the API should return status code 201
-    And the Contact should have Dataverse_Id "EU"
-
-  @SF-600 @SF-600-API-004 @p1 @read-only @negative
-  Scenario: API - Verify Dataverse_Id__c cannot be updated on Contact after creation
-    Given I have a test Account created via API with Dataverse_Id "UK"
-    And I have a test Contact created via API for the Account
-    When I try to update the Contact Dataverse_Id to "US" via API
-    Then the API should reject the Dataverse_Id update
-    And the Contact Dataverse_Id should still be "UK"
+  @SF-600 @SF-600-API-001 @create @p1
+  Scenario: Publish Create Platform Event when Account Team Member is created
+    Given I have a valid Salesforce API token
+    And I subscribe to Account Team Member Platform Events
+    And an Account exists in Salesforce
+    And a new Account Team Member is created in Salesforce for the Account
+    When the Account Team Member is saved successfully
+    And I wait 3 seconds for Platform Event to be published
+    Then I should receive an Account Team Member Platform Event within 10 seconds
+    And the event action is "Create"
+    And the event includes the Record ID
+    And the event includes a unique event identifier
+    Given I unsubscribe from Account Team Member Platform Events
 
   # ══════════════════════════════════════════════════════════════════════════
-  # NEGATIVE / BOUNDARY API SCENARIOS
+  # UPDATE EVENTS
   # ══════════════════════════════════════════════════════════════════════════
 
-  @SF-600 @SF-600-API-005 @p2 @negative @invalid-value
-  Scenario: API - Reject invalid Dataverse_Id__c value
-    When I create a new Contact via POST with:
+  @SF-600 @SF-600-API-003 @update @p1
+  Scenario: Publish Update Platform Event when Account Team Member is updated
+    Given I have a valid Salesforce API token
+    And I subscribe to Account Team Member Platform Events
+    And an existing Account Team Member exists in Salesforce
+    When the Account Team Member is updated
+    And the Account Team Member is saved successfully
+    And I wait 3 seconds for Platform Event to be published
+    Then I should receive an Account Team Member Platform Event within 10 seconds
+    And the event action is "Update"
+    And the event includes the Record ID
+    And the event includes a unique event identifier
+    Given I unsubscribe from Account Team Member Platform Events
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # NEGATIVE SCENARIOS - Transaction Failures
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-600 @SF-600-API-005 @negative @transaction @p2
+  Scenario Outline: Do not publish Platform Event if the Account Team Member transaction fails
+    Given an Account Team Member is <Operation>
+    When the save operation fails
+    And I wait 3 seconds for Platform Event to be published
+    And I query Account Team Member Platform Events for the Account Team Member
+    Then no Account Team Member Platform Event is published
+
+    Examples:
+      | Operation |
+      | created   |
+      | updated   |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # METADATA / TRACEABILITY
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-600 @SF-600-API-006 @metadata @traceability @p1
+  Scenario: Published Platform Event includes traceability metadata
+    Given I have a valid Salesforce API token
+    And I subscribe to Account Team Member Platform Events
+    And an existing Account Team Member exists in Salesforce
+    When the Account Team Member is updated
+    And the Account Team Member is saved successfully
+    And I wait 3 seconds for Platform Event to be published
+    Then I should receive an Account Team Member Platform Event within 10 seconds
+    And the event includes a unique event identifier
+    And the event includes the Salesforce Account Team Member Id
+    And the event includes the Salesforce Account Id
+    And the event includes an event timestamp
+    And the event action is populated
+    Given I unsubscribe from Account Team Member Platform Events
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # STREAMING API VERIFICATION (Real-time)
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-600 @SF-600-API-008 @p1 @platform-event @streaming @real-time @positive
+  Scenario: API - Verify Platform Event received in real-time via Streaming API
+    Given I have a valid Salesforce API token
+    And I subscribe to Account Team Member Platform Events
+    When a new Account Team Member is created in Salesforce
+    And the Account Team Member is saved successfully
+    And I wait 3 seconds for Platform Event to be published
+    Then I should receive an Account Team Member Platform Event within 10 seconds
+    And the event RecordId__c should match the Account Team Member Id
+    And the event should include a unique EventUuid
+    And the event should include a CreatedDate timestamp
+    And the event should include ReplayId
+    Given I unsubscribe from Account Team Member Platform Events
+
+  @SF-600 @SF-600-API-009 @p2 @platform-event @streaming @real-time @positive
+  Scenario: API - Verify Platform Event received in real-time on Account Team Member update
+    Given I have a valid Salesforce API token
+    And an existing Account Team Member exists in Salesforce
+    And I subscribe to Account Team Member Platform Events
+    When I update the Account Team Member via PATCH request with:
       | field | value |
-      | Name  | Invalid Test |
-      | Dataverse_Id__c | INVALID_VALUE_### |
-    Then the API should return an error
-    And the error response should mention "Dataverse_Id"
-
-  @SF-600 @SF-600-API-006 @p2 @negative @null-value
-  Scenario: API - Handle null Dataverse_Id__c value
-    Given I have a test Contact created via API without Dataverse_Id
-    When I query the Contact record via API
-    Then the "Dataverse_Id__c" should be null or empty
-
+      | TeamMemberRole | Updated Role |
+    Then I should receive an Account Team Member Platform Event within 5 seconds
+    And an Account Team Member Platform Event should be published with Identifier__c = "update"
+    And the event RecordId__c should match the Account Team Member Id
+    Given I unsubscribe from Account Team Member Platform Events
 
   # ══════════════════════════════════════════════════════════════════════════
-  # V3.0 COVERAGE ANALYSIS (Based on Summary of Understanding)
+  # LIFECYCLE SCENARIOS - Account Team Member Removal
   # ══════════════════════════════════════════════════════════════════════════
-  # Total Requirements: 1
-  # Covered Requirements: 0
-  # Coverage: 0%
 
-  # ⚠️  UNCOVERED REQUIREMENTS (1):
-  #   REQ-1: Salesforce publishes Account Team Member Platform Events for down
-  #     → Should be tested via API | Priority: p1
-
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # V3.0 STEP DEFINITION ANALYSIS
-  # ══════════════════════════════════════════════════════════════════════════
-  # Total Steps Analyzed: 19
-  # Existing Steps Used: 19
-  # Missing Steps: 0
-
-  # ✅ All steps use existing step definitions!
-
-  # Step Reuse Statistics:
-  #   - Common Steps Used: 19/19 (100%)
-  #   - Feature-Specific Steps Used: 0
+  @SF-600 @SF-600-API-011 @lifecycle @removal @p2
+  Scenario: Account Team Member removal is handled by update event rather than deletion
+    Given I have a valid Salesforce API token
+    And I subscribe to Account Team Member Platform Events
+    And an Account Team Member exists in Salesforce
+    And I wait 2 seconds for Platform Event to be published
+    When the Account Team Member is removed from the Account
+    And the Account Team Member is saved successfully
+    And I wait 3 seconds for Platform Event to be published
+    Then I should receive an Account Team Member Platform Event within 10 seconds
+    And the event action is "Update"
+    And no delete event is published
+    Given I unsubscribe from Account Team Member Platform Events

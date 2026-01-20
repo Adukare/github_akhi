@@ -937,6 +937,12 @@ class ZephyrClient {
         
         const allCycles = data.values || data || [];
         
+        // If name is empty, return all cycles
+        if (!name || name.trim() === '') {
+          logger.debug(`Found ${allCycles.length} test cycle(s) (no filter)`);
+          return allCycles;
+        }
+        
         // Filter by name (case-insensitive partial match)
         const matchingCycles = allCycles.filter((cycle: any) => 
           cycle.name && cycle.name.toLowerCase().includes(name.toLowerCase())
