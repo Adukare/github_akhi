@@ -29,13 +29,30 @@ export abstract class BaseAPIClient {
 
   /**
    * Get default headers
+   * Note: Subclasses should override this to add system-specific headers
    */
   protected getDefaultHeaders(): Record<string, string> {
     const headers: Record<string, string> = {
       'Accept': 'application/json',
       'Content-Type': 'application/json',
       // Bypass Salesforce duplicate detection rules for test data creation
+      // This header is Salesforce-specific but harmless for other APIs
       'Sforce-Duplicate-Rule-Header': 'allowSave=true',
+    };
+
+    if (this.accessToken) {
+      headers['Authorization'] = `Bearer ${this.accessToken}`;
+    }
+
+    return headers;
+  }
+
+  /**
+   * Get minimal headers (for GET requests that don't need Content-Type)
+   */
+  protected getMinimalHeaders(): Record<string, string> {
+    const headers: Record<string, string> = {
+      'Accept': 'application/json',
     };
 
     if (this.accessToken) {
@@ -55,8 +72,13 @@ export abstract class BaseAPIClient {
     const url = `${this.baseURL}${endpoint}`;
     logger.info(`GET ${url}`);
 
+    // Use minimal headers for GET requests (no Content-Type needed)
+    const headers = options.headers 
+      ? { ...this.getMinimalHeaders(), ...options.headers }
+      : this.getMinimalHeaders();
+
     const response = await this.apiContext.get(url, {
-      headers: { ...this.getDefaultHeaders(), ...options.headers },
+      headers,
       params: options.params,
       timeout: options.timeout || this.timeouts.api,
     });

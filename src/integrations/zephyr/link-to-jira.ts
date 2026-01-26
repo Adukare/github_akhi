@@ -15,6 +15,7 @@ import { jiraClient } from '../jira/client';
 import { logger } from '../../utils/logger';
 import { config } from '../../config/config';
 import { ZephyrLinker } from './linker';
+import { extractProjectPrefix } from '../../utils/helpers';
 
 interface LinkOptions {
   workItem: string;
@@ -47,7 +48,13 @@ async function linkTestCasesToJira(options: LinkOptions): Promise<void> {
 
     // Step 2: Find test cases in Zephyr
     const linker = new ZephyrLinker();
-    const projectKey = process.env.ZEPHYR_PROJECT_KEY || 'SF';
+    // Extract project key from work item (e.g., ST-234 -> ST, SF-520 -> SF)
+    const projectKey = extractProjectPrefix(workItem) || process.env.ZEPHYR_PROJECT_KEY || 'SF';
+    if (!extractProjectPrefix(workItem)) {
+      logger.warn(`⚠️  Could not extract project key from work item "${workItem}". Using default: ${projectKey}`);
+    } else {
+      logger.info(`📋 Using project key "${projectKey}" extracted from work item "${workItem}"`);
+    }
     let testCases: any[] = [];
     
     if (testCase) {

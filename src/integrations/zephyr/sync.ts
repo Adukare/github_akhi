@@ -32,7 +32,7 @@ import * as readline from 'readline';
 import { globSync } from 'glob';
 import { zephyrClient, ZephyrTestCase } from './client';
 import { logger } from '../../utils/logger';
-import { parseJiraKey, extractTags } from '../../utils/helpers';
+import { parseJiraKey, extractTags, extractProjectPrefix } from '../../utils/helpers';
 
 /**
  * CLI script to upload test cases from feature files to Zephyr Scale
@@ -294,9 +294,23 @@ export class ZephyrSync {
     // We'll upload these as teststeps after creating the test case
     const gherkinSteps = scenario.steps;
 
+    // Determine project key from Jira work item key (e.g., SF-520 -> SF, ST-241 -> ST)
+    // Must extract from Jira key - fail if cannot be extracted
+    if (!jiraKey) {
+      throw new Error(`Cannot determine project key: Jira work item key not found in scenario tags. Expected tag format: @SF-520 or @ST-241`);
+    }
+    
+    const projectPrefix = extractProjectPrefix(jiraKey);
+    if (!projectPrefix) {
+      throw new Error(`Cannot determine project key: Invalid Jira key format "${jiraKey}". Expected format: PROJECT-NUMBER (e.g., SF-520, ST-241)`);
+    }
+    
+    const projectKey = projectPrefix;
+    logger.debug(`Using project key "${projectKey}" extracted from Jira key "${jiraKey}"`);
+
     const testCase: ZephyrTestCase = {
       name: testCaseName,
-      projectKey: process.env.ZEPHYR_PROJECT_KEY || 'SF',
+      projectKey: projectKey,
       objective: `Test scenario: ${scenario.name}`,
       labels: (() => {
         // Convert tags to labels - ensure work item label is always included
@@ -350,7 +364,33 @@ export class ZephyrSync {
 
     const feature = this.parseFeatureFile(filePath);
     const featureName = path.basename(filePath, '.feature');
-    const projectKey = process.env.ZEPHYR_PROJECT_KEY || 'SF';
+    
+    // Determine project key from filterWorkItem if provided
+    // Must extract from work item - fail if cannot be extracted
+    let projectKey: string;
+    if (filterWorkItem) {
+      const projectPrefix = extractProjectPrefix(filterWorkItem);
+      if (!projectPrefix) {
+        throw new Error(`Cannot determine project key: Invalid work item format "${filterWorkItem}". Expected format: PROJECT-NUMBER (e.g., SF-520, ST-241)`);
+      }
+      projectKey = projectPrefix;
+    } else {
+      // If no filterWorkItem, extract from first scenario's Jira tag
+      const firstScenario = feature.scenarios[0];
+      if (!firstScenario) {
+        throw new Error(`Cannot determine project key: No scenarios found in feature file`);
+      }
+      const jiraTag = firstScenario.tags.find((tag) => /^@[A-Z]+-\d+$/.test(tag));
+      const jiraKey = jiraTag ? jiraTag.substring(1) : null;
+      if (!jiraKey) {
+        throw new Error(`Cannot determine project key: No Jira work item tag found in scenarios. Expected tag format: @SF-520 or @ST-241`);
+      }
+      const projectPrefix = extractProjectPrefix(jiraKey);
+      if (!projectPrefix) {
+        throw new Error(`Cannot determine project key: Invalid Jira key format "${jiraKey}". Expected format: PROJECT-NUMBER (e.g., SF-520, ST-241)`);
+      }
+      projectKey = projectPrefix;
+    }
 
     // Filter scenarios by work item if specified
     let scenariosToSync = feature.scenarios;
@@ -595,7 +635,13 @@ export class ZephyrSync {
    * Show summary before syncing
    */
   async showSyncSummary(jiraKey: string, featureFiles: string[]): Promise<void> {
-    const projectKey = process.env.ZEPHYR_PROJECT_KEY || 'SF';
+    // Determine project key from Jira key (e.g., SF-520 -> SF, ST-241 -> ST)
+    // Must extract from Jira key - fail if cannot be extracted
+    const projectPrefix = extractProjectPrefix(jiraKey);
+    if (!projectPrefix) {
+      throw new Error(`Cannot determine project key: Invalid Jira key format "${jiraKey}". Expected format: PROJECT-NUMBER (e.g., SF-520, ST-241)`);
+    }
+    const projectKey = projectPrefix;
     
     logger.info('\n' + '='.repeat(60));
     logger.info(`📊 SYNC SUMMARY for ${jiraKey}`);
@@ -747,7 +793,8 @@ export class ZephyrSync {
     // Convert to Zephyr test case format
     const featureName = path.basename(testCaseInfo.file, '.feature');
     const testCase = this.scenarioToTestCase(testCaseInfo.scenario, featureName);
-    const projectKey = process.env.ZEPHYR_PROJECT_KEY || 'SF';
+    // Use project key from test case (already extracted from Jira key in scenarioToTestCase)
+    const projectKey = testCase.projectKey;
 
     // Show summary
     logger.info('\n' + '='.repeat(60));
@@ -857,7 +904,13 @@ export class ZephyrSync {
       return { hasDuplicates: false, duplicateGroups: [] };
     }
 
-    const projectKey = process.env.ZEPHYR_PROJECT_KEY || 'SF';
+    // Determine project key from Jira key (e.g., SF-520 -> SF, ST-241 -> ST)
+    // Must extract from Jira key - fail if cannot be extracted
+    const projectPrefix = extractProjectPrefix(jiraKey);
+    if (!projectPrefix) {
+      throw new Error(`Cannot determine project key: Invalid Jira key format "${jiraKey}". Expected format: PROJECT-NUMBER (e.g., SF-520, ST-241)`);
+    }
+    const projectKey = projectPrefix;
     const duplicateGroups: Array<{ testCaseId: string; count: number; testCases: any[] }> = [];
 
     try {

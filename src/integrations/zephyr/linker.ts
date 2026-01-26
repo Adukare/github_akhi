@@ -9,7 +9,7 @@
 import { zephyrClient } from './client';
 import { jiraClient } from '../jira/client';
 import { logger } from '../../utils/logger';
-import { parseJiraKey } from '../../utils/helpers';
+import { parseJiraKey, extractProjectPrefix } from '../../utils/helpers';
 
 export interface LinkResult {
   testCaseKey: string;
@@ -180,7 +180,15 @@ export class ZephyrLinker {
       return [];
     }
 
-    const searchProjectKey = projectKey || process.env.ZEPHYR_PROJECT_KEY || 'SF';
+    // Extract project key from work item if not provided (e.g., ST-234 -> ST, SF-520 -> SF)
+    const extractedProjectKey = extractProjectPrefix(workItem);
+    const searchProjectKey = projectKey || extractedProjectKey || process.env.ZEPHYR_PROJECT_KEY || 'SF';
+    
+    if (!projectKey && extractedProjectKey) {
+      logger.debug(`📋 Using project key "${searchProjectKey}" extracted from work item "${workItem}"`);
+    } else if (!extractedProjectKey) {
+      logger.warn(`⚠️  Could not extract project key from work item "${workItem}". Using default: ${searchProjectKey}`);
+    }
     const foundKeys = new Set<string>();
     let allTestCases: any[] = [];
     

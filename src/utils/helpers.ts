@@ -48,6 +48,22 @@ export function parseJiraKey(input: string): string | null {
   return match ? cleanInput : null;
 }
 
+/**
+ * Extract project prefix from Jira key (e.g., "SF-520" -> "SF", "ST-241" -> "ST")
+ * @param jiraKey - Jira key (e.g., "SF-520", "ST-241", "@SF-520")
+ * @returns The project prefix (e.g., "SF", "ST") or null if invalid format
+ */
+export function extractProjectPrefix(jiraKey: string | null): string | null {
+  if (!jiraKey) return null;
+  
+  // Remove @ prefix if present
+  const cleanKey = jiraKey.startsWith('@') ? jiraKey.slice(1) : jiraKey;
+  
+  // Extract project prefix (letters before the dash)
+  const match = cleanKey.match(/^([A-Z]+)-\d+$/);
+  return match ? match[1] : null;
+}
+
 export function extractTags(text: string): string[] {
   const tagRegex = /@[\w-]+/g;
   return text.match(tagRegex) || [];

@@ -257,12 +257,16 @@ interface StepDefinition {
   category: 'api' | 'ui' | 'data' | 'auth' | 'general'; // Category
 }
 
+// Application types for multi-platform support
+type ApplicationType = 'salesforce' | 'dynamics' | 'unknown';
+
 export class FeatureGenerator {
   private outputDir: string;
   private stepDefinitions: StepDefinition[] = []; // V3.0: Cached step definitions
   private stepsLoaded: boolean = false; // V3.0: Whether steps have been loaded
   private generationMode: GenerationMode = 3; // Default to MODE 3 (current behavior)
   private userScenarios: UserScenario[] = []; // User-provided scenarios (MODE 1 & 2)
+  private interactiveMode: boolean = true; // Enable interactive prompts for ambiguous cases
 
   constructor(outputDir: string = 'src/features', generationMode?: GenerationMode, userScenarios?: UserScenario[]) {
     this.outputDir = outputDir;
@@ -272,6 +276,61 @@ export class FeatureGenerator {
     if (userScenarios !== undefined) {
       this.userScenarios = userScenarios;
     }
+  }
+
+  /**
+   * Detect application type from Jira issue key
+   * PP = Power Platform (Dynamics)
+   * SF/ST = Salesforce
+   */
+  private detectApplicationType(issueKey: string): ApplicationType {
+    const prefix = issueKey.split('-')[0].toUpperCase();
+    
+    if (prefix === 'PP') {
+      return 'dynamics';
+    } else if (prefix === 'SF' || prefix === 'ST') {
+      return 'salesforce';
+    }
+    
+    return 'unknown';
+  }
+
+  /**
+   * Interactive prompt for user input
+   */
+  private async promptUser(question: string, options?: string[]): Promise<string> {
+    if (!this.interactiveMode) {
+      // Non-interactive mode: return default or first option
+      return options?.[0] || '';
+    }
+
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    
+    let promptText = question;
+    if (options && options.length > 0) {
+      promptText += '\n';
+      options.forEach((opt, idx) => {
+        promptText += `  [${idx + 1}] ${opt}\n`;
+      });
+      promptText += '\nYour choice: ';
+    } else {
+      promptText += ' ';
+    }
+
+    const answer = await new Promise<string>(resolve => {
+      rl.question(promptText, resolve);
+      rl.close();
+    });
+
+    // If options provided and answer is a number, return the option
+    if (options && options.length > 0) {
+      const num = parseInt(answer.trim());
+      if (!isNaN(num) && num >= 1 && num <= options.length) {
+        return options[num - 1];
+      }
+    }
+
+    return answer.trim();
   }
 
   async generate(issueKey: string): Promise<string | null> {
@@ -3602,14 +3661,21 @@ export class FeatureGenerator {
       lines.push(`  ${tags.join(' ')}`);
       lines.push(`  Scenario: ${ac.title || `AC ${ac.id}`}`);
 
-      // Add user authentication step if user is specified
-      if (ac.userRole) {
-        // Normalize user role for step definition
-        const normalizedRole = this.normalizeUserRoleForStep(ac.userRole);
-        lines.push(`    Given I am logged in as a "${normalizedRole}" user`);
+      // Add user authentication step - use application-specific login
+      const appType = this.detectApplicationType(data.key);
+      if (appType === 'dynamics') {
+        // For Dynamics, use Dynamics login (no user role selection needed)
+        lines.push(`    Given I am logged in to Dynamics 365`);
       } else {
-        // Default to Accelerant - System administrator when no user role is mentioned in acceptance criteria
-        lines.push(`    Given I am logged in as a "Accelerant - System administrator" user`);
+        // For Salesforce, use role-based login
+        if (ac.userRole) {
+          // Normalize user role for step definition
+          const normalizedRole = this.normalizeUserRoleForStep(ac.userRole);
+          lines.push(`    Given I am logged in as a "${normalizedRole}" user`);
+        } else {
+          // Default to Accelerant - System administrator when no user role is mentioned in acceptance criteria
+          lines.push(`    Given I am logged in as a "Accelerant - System administrator" user`);
+        }
       }
 
       // Add GIVEN steps (skip user-related ones as we already added authentication)
@@ -3804,17 +3870,33 @@ export class FeatureGenerator {
     lines.push('');
 
     // ========== FEATURE DECLARATION ==========
+    const appType = this.detectApplicationType(data.key);
     const featureTags = this.getFeatureTags(data);
-    lines.push(`@ui @salesforce @${data.key} @${data.priority.toLowerCase()} ${featureTags}`);
+    const appTag = appType === 'dynamics' ? '@dynamics' : '@salesforce';
+    lines.push(`@ui ${appTag} @${data.key} @${data.priority.toLowerCase()} ${featureTags}`);
     lines.push(`Feature: ${featureKey} - ${data.summary}`);
-    lines.push(`  As a Salesforce user`);
-    lines.push(`  I want to verify the ${data.actualFieldName} functionality on ${data.primaryEntity}`);
-    lines.push(`  So that ${data.primaryEntity} records are managed correctly`);
+    
+    // Use application-specific feature description
+    if (appType === 'dynamics') {
+      lines.push(`  As a Dynamics 365 user`);
+      lines.push(`  I want to manage ${data.primaryEntity} data in Reference Data Management`);
+      lines.push(`  So that ${data.primaryEntity} records are managed correctly`);
+    } else {
+      lines.push(`  As a Salesforce user`);
+      lines.push(`  I want to verify the ${data.actualFieldName} functionality on ${data.primaryEntity}`);
+      lines.push(`  So that ${data.primaryEntity} records are managed correctly`);
+    }
     lines.push('');
 
     // ========== BACKGROUND ==========
     lines.push('  Background:');
-    lines.push('    Given I am an authenticated Salesforce user');
+    
+    // Use application-specific authentication step (appType already declared above)
+    if (appType === 'dynamics') {
+      lines.push('    Given I am logged in to Dynamics 365');
+    } else {
+      lines.push('    Given I am an authenticated Salesforce user');
+    }
     lines.push('');
 
     // ========== GENERATE SCENARIOS BASED ON FEATURE TYPE(S) ==========
@@ -4015,12 +4097,29 @@ export class FeatureGenerator {
       lines.push('');
       lines.push(`  @${data.key} @${featureKey}-UI-${String(scenarioCount).padStart(3, '0')} @p2 @ui-data-creation`);
       lines.push(`  Scenario: Create ${entity} record via UI`);
-      lines.push(`    Given I am logged in as a "Accelerant - System administrator" user`);
-      lines.push(`    When I navigate to the ${entity} object list`);
-      lines.push(`    And I click New to create a ${entity}`);
-      lines.push(`    And I fill in required ${entity} fields`);
-      lines.push(`    And I save the record`);
-      lines.push(`    Then the ${entity} should be created successfully`);
+      
+      // Use application-specific navigation steps
+      const appType = this.detectApplicationType(data.key);
+      if (appType === 'dynamics') {
+        // Dynamics navigation pattern: Login -> App -> Entity
+        lines.push(`    Given I am logged in to Dynamics 365`);
+        lines.push(`    When I navigate to the Reference Data Management app`);
+        // Map entity to Dynamics entity name (e.g., Party -> Parties)
+        const dynamicsEntityName = this.getDynamicsEntityNameForUI(entity);
+        lines.push(`    And I select "${dynamicsEntityName}" from the left navigation pane`);
+        lines.push(`    And I click New to create a ${entity}`);
+        lines.push(`    And I fill in required ${entity} fields`);
+        lines.push(`    And I save the record`);
+        lines.push(`    Then the ${entity} should be created successfully`);
+      } else {
+        // Salesforce navigation pattern
+        lines.push(`    Given I am logged in as a "Accelerant - System administrator" user`);
+        lines.push(`    When I navigate to the ${entity} object list`);
+        lines.push(`    And I click New to create a ${entity}`);
+        lines.push(`    And I fill in required ${entity} fields`);
+        lines.push(`    And I save the record`);
+        lines.push(`    Then the ${entity} should be created successfully`);
+      }
       lines.push(`    And I take a screenshot as evidence`);
       lines.push('');
       logger.info(`✅ Added UI data creation scenario for ${entity}`);
@@ -4037,6 +4136,14 @@ export class FeatureGenerator {
 
   private getFeatureTags(data: JiraData): string {
     const tags: string[] = [];
+    const appType = this.detectApplicationType(data.key);
+    
+    // Application-specific tag
+    if (appType === 'dynamics') {
+      tags.push('@dynamics', '@d365');
+    } else {
+      tags.push('@salesforce');
+    }
     
     switch (data.featureType) {
       case 'auto-population':
@@ -4061,6 +4168,96 @@ export class FeatureGenerator {
     }
 
     return tags.join(' ');
+  }
+
+  /**
+   * Get application-specific entity name
+   * For Dynamics, convert to entity set name (e.g., Account -> accounts)
+   * For Salesforce, keep as-is
+   */
+  private getEntityNameForStep(entity: string, appType: ApplicationType): string {
+    if (appType === 'dynamics') {
+      // Convert to Dynamics entity set name (plural, lowercase)
+      // Common mappings
+      const mappings: Record<string, string> = {
+        'Account': 'accounts',
+        'Contact': 'contacts',
+        'Lead': 'leads',
+        'Opportunity': 'opportunities',
+        'Party': 'accelins_parties', // Custom entity
+      };
+      
+      if (mappings[entity]) {
+        return mappings[entity];
+      }
+      
+      // Default: lowercase and pluralize
+      return entity.toLowerCase() + 's';
+    }
+    
+    return entity;
+  }
+
+  /**
+   * Generate application-specific step for describing object fields
+   */
+  private getDescribeObjectStep(entity: string, appType: ApplicationType): string {
+    if (appType === 'dynamics') {
+      const entitySetName = this.getEntityNameForStep(entity, appType);
+      return `When I call the Dynamics API to describe ${entitySetName} entity`;
+    }
+    
+    return `When I describe the ${entity} object fields`;
+  }
+
+  /**
+   * Generate application-specific step for creating records
+   */
+  private getCreateRecordStep(entity: string, appType: ApplicationType): string {
+    if (appType === 'dynamics') {
+      const entitySetName = this.getEntityNameForStep(entity, appType);
+      return `When I create a Dynamics ${entitySetName} record via API with:`;
+    }
+    
+    return `When I create a new ${entity} via POST with:`;
+  }
+
+  /**
+   * Generate application-specific step for querying records
+   */
+  private getQueryRecordStep(entity: string, appType: ApplicationType): string {
+    if (appType === 'dynamics') {
+      const entitySetName = this.getEntityNameForStep(entity, appType);
+      return `When I query Dynamics ${entitySetName} records via API`;
+    }
+    
+    return `When I query the ${entity} record via API`;
+  }
+
+  /**
+   * Get Dynamics entity name for UI navigation
+   * Maps entity names to their display names in Dynamics left navigation
+   */
+  private getDynamicsEntityNameForUI(entity: string): string {
+    // Common mappings for Reference Data Management entities
+    const mappings: Record<string, string> = {
+      'Account': 'Accounts',
+      'Party': 'Parties',
+      'Contact': 'Contacts',
+      'Lead': 'Leads',
+      'Opportunity': 'Opportunities',
+      'Record': 'Records', // Generic fallback
+      'TPA Mapping': 'TPA Maps',
+      'TPAMapping': 'TPA Maps',
+    };
+    
+    // Check if we have a mapping
+    if (mappings[entity]) {
+      return mappings[entity];
+    }
+    
+    // Default: capitalize first letter and pluralize if needed
+    return entity.charAt(0).toUpperCase() + entity.slice(1) + (entity.endsWith('s') ? '' : 's');
   }
 
   // ==========================================================================
@@ -4823,12 +5020,20 @@ export class FeatureGenerator {
     lines.push('');
 
     // ========== FEATURE ==========
+    const appType = this.detectApplicationType(data.key);
     const featureTags = this.getFeatureTags(data);
-    lines.push(`@api @salesforce @${data.key} @${data.priority.toLowerCase()} ${featureTags}`);
+    const appTag = appType === 'dynamics' ? '@dynamics' : '@salesforce';
+    lines.push(`@api ${appTag} @${data.key} @${data.priority.toLowerCase()} ${featureTags}`);
     lines.push(`Feature: API - ${featureKey} - ${data.summary}`);
     lines.push('');
     lines.push('  Background:');
-    lines.push('    Given I have a valid Salesforce API token');
+    
+    // Use application-specific authentication step (appType already declared above)
+    if (appType === 'dynamics') {
+      lines.push('    Given I have a valid Dynamics 365 API token');
+    } else {
+      lines.push('    Given I have a valid Salesforce API token');
+    }
     lines.push('');
 
     let count = 0;
@@ -4911,7 +5116,8 @@ export class FeatureGenerator {
         count++;
         lines.push(`  @${data.key} @${featureKey}-API-${String(count).padStart(3, '0')} @smoke @p1 @field-removal`);
         lines.push(`  Scenario: API - Verify ${fieldApiName} field does NOT exist on ${entity}`);
-        lines.push(`    When I describe the ${entity} object fields`);
+        const appType = this.detectApplicationType(data.key);
+        lines.push(`    ${this.getDescribeObjectStep(entity, appType)}`);
         lines.push(`    Then the "${fieldApiName}" field should not exist`);
         lines.push('');
       }
@@ -4926,7 +5132,8 @@ export class FeatureGenerator {
         count++;
         lines.push(`  @${data.key} @${featureKey}-API-${String(count).padStart(3, '0')} @smoke @p1 @field-exists`);
         lines.push(`  Scenario: API - Verify ${fieldApiName} field exists on ${entity}`);
-        lines.push(`    When I describe the ${entity} object fields`);
+        const appType = this.detectApplicationType(data.key);
+        lines.push(`    ${this.getDescribeObjectStep(entity, appType)}`);
         lines.push(`    Then the "${fieldApiName}" field should exist`);
         lines.push('');
 
@@ -4935,7 +5142,8 @@ export class FeatureGenerator {
           count++;
           lines.push(`  @${data.key} @${featureKey}-API-${String(count).padStart(3, '0')} @p1 @field-exists`);
           lines.push(`  Scenario: API - Verify ${fieldApiName} field exists on ${data.secondaryEntity}`);
-          lines.push(`    When I describe the ${data.secondaryEntity} object fields`);
+          const appType = this.detectApplicationType(data.key);
+          lines.push(`    ${this.getDescribeObjectStep(data.secondaryEntity, appType)}`);
           lines.push(`    Then the "${fieldApiName}" field should exist`);
           lines.push('');
         }
@@ -5584,7 +5792,8 @@ export class FeatureGenerator {
     count++;
     lines.push(`  @${data.key} @${featureKey}-API-${String(count).padStart(3, '0')} @p1 @read-only`);
     lines.push(`  Scenario: API - Verify ${apiField} field is marked as not updateable`);
-    lines.push(`    When I describe the ${entity} object fields`);
+    const appType = this.detectApplicationType(data.key);
+    lines.push(`    ${this.getDescribeObjectStep(entity, appType)}`);
     lines.push(`    Then the "${apiField}" field should exist`);
     lines.push(`    And the "${apiField}" field should be marked as not updateable`);
     lines.push('');
@@ -5617,12 +5826,12 @@ export class FeatureGenerator {
     if (entity === 'AccountContactRelation') {
       lines.push(`    Given I have an existing Account record`);
       lines.push(`    And I have an existing Contact record`);
-      lines.push(`    When I create a new ${entity} via POST with:`);
+      lines.push(`    ${this.getCreateRecordStep(entity, this.detectApplicationType(data.key))}`);
       lines.push(`      | field     | value                |`);
       lines.push(`      | AccountId | {existingAccountId}  |`);
       lines.push(`      | ContactId | {existingContactId}  |`);
     } else {
-      lines.push(`    When I create a new ${entity} via POST with:`);
+      lines.push(`    ${this.getCreateRecordStep(entity, this.detectApplicationType(data.key))}`);
       lines.push(`      | field | value |`);
       lines.push(`      | Name  | API Test ${entity} |`);
     }
@@ -5681,7 +5890,7 @@ export class FeatureGenerator {
     count++;
     lines.push(`  @${data.key} @${featureKey}-API-${String(count).padStart(3, '0')} @p1 @api-create`);
     lines.push(`  Scenario: API - Create ${entity} with ${primaryField.name}`);
-    lines.push(`    When I create a new ${entity} via POST with:`);
+    lines.push(`    ${this.getCreateRecordStep(entity, this.detectApplicationType(data.key))}`);
     lines.push('      | field | value |');
     lines.push(`      | Name  | API Test ${entity} |`);
     if (data.fieldValues.length > 0) {
@@ -5722,7 +5931,7 @@ export class FeatureGenerator {
       count++;
       lines.push(`  @${data.key} @${featureKey}-API-${String(count).padStart(3, '0')} @p2 @data-driven`);
       lines.push(`  Scenario Outline: API - Create ${entity} with each valid ${primaryField.name}`);
-      lines.push(`    When I create a new ${entity} via POST with:`);
+      lines.push(`    ${this.getCreateRecordStep(entity, this.detectApplicationType(data.key))}`);
       lines.push('      | field | value |');
       lines.push(`      | Name  | API Test <value> |`);
       lines.push(`      | ${primaryApiField} | <value> |`);
@@ -5764,7 +5973,7 @@ export class FeatureGenerator {
     count++;
     lines.push(`  @${data.key} @${featureKey}-API-${String(count).padStart(3, '0')} @p2 @negative @invalid-value`);
     lines.push(`  Scenario: API - Reject invalid ${primaryApiField} value`);
-    lines.push(`    When I create a new ${entity} via POST with:`);
+    lines.push(`    ${this.getCreateRecordStep(entity, this.detectApplicationType(data.key))}`);
     lines.push('      | field | value |');
     lines.push(`      | Name  | Invalid Test |`);
     lines.push(`      | ${primaryApiField} | INVALID_VALUE_### |`);
@@ -5777,7 +5986,7 @@ export class FeatureGenerator {
     lines.push(`  @${data.key} @${featureKey}-API-${String(count).padStart(3, '0')} @p2 @negative @null-value`);
     lines.push(`  Scenario: API - Handle null ${primaryApiField} value`);
     lines.push(`    Given I have a test ${entity} created via API without ${primaryApiField.replace('__c', '')}`);
-    lines.push(`    When I query the ${entity} record via API`);
+    lines.push(`    ${this.getQueryRecordStep(entity, this.detectApplicationType(data.key))}`);
     lines.push(`    Then the "${primaryApiField}" should be null or empty`);
     lines.push('');
 

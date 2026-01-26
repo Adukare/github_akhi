@@ -1,112 +1,164 @@
 # ══════════════════════════════════════════════════════════════════════════════
-# JIRA: ST-242 - Salesforce Mastered Contact (External)
+# JIRA: ST-242 - Salesforce Mastered Contact (External) - API Tests
 # Type: Story | Status: QA | Priority: Medium
-# Feature Type: general
-# Generated: 2026-01-16T16:31:54.350Z (FeatureGenerator v3.1)
-# ══════════════════════════════════════════════════════════════════════════════
-#
-# ═══════════════════════════════════════════════════════════════════════════
-# GENERATION MODE
-# ═══════════════════════════════════════════════════════════════════════════
-# Mode: 3
-# Description: Generator Only - Full automatic generation from Jira data (current behavior)
-#
-# ═══════════════════════════════════════════════════════════════════════════
-# SUMMARY OF UNDERSTANDING
-# ═══════════════════════════════════════════════════════════════════════════
-#
-# Overview: Salesforce Mastered Contact (External)
-# Primary Entity: Contact
-#
-# ═══════════════════════════════════════════════════════════════════════════
-#
-# API TESTS - Comprehensive Coverage
-#
-# NEGATIVE/BOUNDARY:
-#   - Invalid values rejected
-#   - Null/blank handling
-#   - Field-level security
-#
+# Purpose: Validate Salesforce Mastered External Contact API operations (create/update) 
+#         are published one-way into Dynamics Dataverse in near-real time via MuleSoft
+# Flow: API Create/Update Contact → Platform Event → MuleSoft → Dynamics
+# Dependency: Parent Account must have Dataverse_ID__c populated
+# Reference: Excel "I contacts -> externalcontact" tab
+# Integration Document: Contact & Account section
 # ══════════════════════════════════════════════════════════════════════════════
 
-@api @salesforce @ST-242 @medium @contact
-Feature: API - ST-242 - Salesforce Mastered Contact (External)
+@api @integration @mulesoft @salesforce @dynamics @ST-242 @entity_contact @external_contact @sf_to_d365 @salesforce_mastered
+Feature: API - ST-242 - Salesforce Mastered Contact (External) Integration
+  As a Product Owner
+  I want to validate Salesforce Mastered Contact (External) API operations (create/update) 
+  and verify they are published one-way into Dynamics Dataverse in near-real time via MuleSoft
+  So that mastered external contact changes in Dynamics Dataverse are always consistent
 
   Background:
-    Given I have a valid Salesforce API token
+    Given I have valid API access to both Dynamics CRM and Salesforce
+    # Note: Field mappings are configured as per "I contacts -> externalcontact" Excel tab
+    # Note: Contact can only sync if parent Account has Dataverse_ID__c populated
+    # Note: MuleSoft uses Account.Dataverse_ID__c to link Contact to Party in Dataverse
 
-  # ══════════════════════════════════════════════════════════════════════════
-  # FIELD EXISTENCE VERIFICATION
-  # ══════════════════════════════════════════════════════════════════════════
+  # ═══════════════════════════════════════════════════════════════════════════
+  # API CREATE SYNC (SF → D365) - DATAVERSE ID GATE
+  # ═══════════════════════════════════════════════════════════════════════════
 
-  @ST-242 @ST-242-API-001 @smoke @p1 @field-exists
-  Scenario: API - Verify Salesforce_Mastered_(External)__c field exists on Contact
-    When I describe the Contact object fields
-    Then the "Salesforce_Mastered_(External)__c" field should exist
+  @ST-242 @ST-242-API-001 @smoke @positive @integration @sf_to_d365 @api @external_contact @create
+  Scenario: API - Create external contact when parent Account has Dataverse ID
+    Given I have a parent Account in Salesforce with Status "Active" and Dataverse_ID__c populated
+    And I have captured the Account SalesforceID and Dataverse_ID__c
+    And the Account has all available fields populated for Dataverse sync:
+      | Data_Source_Claims__c | Platform |
+      | Data_Source_Written__c | Platform |
+      | Claims_Production_Period_Effective_From__c | 2026-01-21 |
+      | Written_Accounting_Period_Effective_From__c | 2026-01-21 |
+      | Phone | 555-123-4567 |
+      | Email__c | account.st242.api@test.com |
+      | Website | https://www.testaccount-st242-api.com |
+      | BillingStreet | 123 Test Street |
+      | BillingCity | Test City |
+      | BillingState | Test State |
+      | BillingPostalCode | 12345 |
+      | BillingCountry | United States |
+      | Functional_Currency__c | USD |
+      | Affiliate_Non_Affiliate__c | AFL |
+      | Region__c | EU |
+    And I subscribe to Contact Platform Events
+    When I create an External Contact in Salesforce via API with:
+      | FirstName | API Test |
+      | LastName | External Contact ST-242-001 |
+      | Email | api.external.st242001@test.com |
+      | Phone | 555-111-2222 |
+      | MobilePhone | 555-111-2223 |
+      | HomePhone | 555-111-2224 |
+      | Title | API Test Contact Title |
+      | Department | API Test Department |
+      | MailingStreet | 789 Contact Street |
+      | MailingCity | Contact City |
+      | MailingState | Contact State |
+      | MailingPostalCode | 67890 |
+      | MailingCountry | United States |
+      | Contact_Status__c | Active |
+      | AccountId | <parentAccountId> |
+    Then the Contact should be created with a SalesforceID
+    Then a Contact Platform Event is published
+    And I wait 3 seconds for MuleSoft processing
+    Then the Contact should have Dataverse_ID__c populated
+    And I retrieve the Contact from Dynamics using Party MasterId
+    And the Contact should exist in Dynamics with matching Party MasterId
+    And all mapped fields should match Salesforce values for "I Contacts -> External Contacts"
+    Given I unsubscribe from Contact Platform Events
 
-  # ══════════════════════════════════════════════════════════════════════════
-  # GENERAL API OPERATIONS
-  # ══════════════════════════════════════════════════════════════════════════
+  @ST-242 @ST-242-API-002 @negative @integration @api @external_contact @dataverse_id_gate
+  Scenario: API - Do not create external contact when parent Account has no Dataverse ID
+    Given I have a parent Account in Salesforce with Status "New" and Dataverse_ID__c as null
+    And I have captured the Account SalesforceID
+    When I create an External Contact in Salesforce via API with:
+      | FirstName | API Test |
+      | LastName | External Contact No Sync ST-242 |
+      | Email | api.external.nosync.st242@test.com |
+      | AccountId | <parentAccountId> |
+    Then the Contact should be created with a SalesforceID
+    And I wait 3 seconds for MuleSoft processing
+    Then the Contact should still have Dataverse_ID__c as null
+    Then the Contact should not exist in Dynamics for this Party MasterId
 
-  @ST-242 @ST-242-API-002 @p1 @api-create
-  Scenario: API - Create Contact with Salesforce Mastered  (External)
-    When I create a new Contact via POST with:
-      | field | value |
-      | Name  | API Test Contact |
-    Then the API should return status code 201
-    And the response should contain the new Contact ID
+  # ═══════════════════════════════════════════════════════════════════════════
+  # API UPDATE SYNC (SF → D365)
+  # ═══════════════════════════════════════════════════════════════════════════
 
-  @ST-242 @ST-242-API-003 @p1 @api-update
-  Scenario: API - Update Salesforce_Mastered_(External)__c on Contact
-    Given I have an existing Contact record
-    When I update the Contact field "Salesforce_Mastered_(External)__c" to "Updated Value" via API
-    Then the API should return status code 204
+  @ST-242 @ST-242-API-003 @positive @integration @sf_to_d365 @api @external_contact @update
+  Scenario: API - Update external contact in Salesforce and publish updates to Dynamics
+    Given I have an existing External Contact in Salesforce with Dataverse_ID__c populated
+    And the corresponding External Contact record exists in Dynamics RDM
+    And I have captured the Contact SalesforceID
+    And I subscribe to Contact Platform Events
+    When I update the External Contact in Salesforce via API with:
+      | Email | api.updated.external.st242@test.com |
+      | Phone | 555-999-8888 |
+      | MobilePhone | 555-999-8889 |
+      | Title | API Updated Contact Title |
+      | Department | API Updated Department |
+      | MailingStreet | 999 Updated Street |
+      | MailingCity | Updated City |
+      | MailingState | Updated State |
+      | MailingPostalCode | 99999 |
+    Then a Contact Platform Event is published
+    And I wait 3 seconds for MuleSoft processing
+    Then the corresponding External Contact record in Dynamics RDM is updated
+    And I retrieve the Contact from Dynamics using Party MasterId
+    And all mapped fields should match Salesforce values for "I Contacts -> External Contacts"
+    Given I unsubscribe from Contact Platform Events
 
-  @ST-242 @ST-242-API-004 @p2 @api-query
-  Scenario: API - Query Contact by Salesforce Mastered  (External)
-    Given I have an existing Contact record
-    When I query all Contact records via API
-    Then the API should return status code 200
+  # ═══════════════════════════════════════════════════════════════════════════
+  # API FIELD MAPPING & DATA INTEGRITY
+  # ═══════════════════════════════════════════════════════════════════════════
 
-  # ══════════════════════════════════════════════════════════════════════════
-  # NEGATIVE / BOUNDARY API SCENARIOS
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @ST-242 @ST-242-API-005 @p2 @negative @invalid-value
-  Scenario: API - Reject invalid Salesforce_Mastered_(External)__c value
-    When I create a new Contact via POST with:
-      | field | value |
-      | Name  | Invalid Test |
-      | Salesforce_Mastered_(External)__c | INVALID_VALUE_### |
-    Then the API should return an error
-    And the error response should mention "Salesforce_Mastered_(External)"
-
-  @ST-242 @ST-242-API-006 @p2 @negative @null-value
-  Scenario: API - Handle null Salesforce_Mastered_(External)__c value
-    Given I have a test Contact created via API without Salesforce_Mastered_(External)
-    When I query the Contact record via API
-    Then the "Salesforce_Mastered_(External)__c" should be null or empty
-
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # V3.0 COVERAGE ANALYSIS (Based on Summary of Understanding)
-  # ══════════════════════════════════════════════════════════════════════════
-  # Total Requirements: 0
-  # Covered Requirements: 0
-  # Coverage: 100%
-
-  # ✅ All requirements covered!
-
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # V3.0 STEP DEFINITION ANALYSIS
-  # ══════════════════════════════════════════════════════════════════════════
-  # Total Steps Analyzed: 17
-  # Existing Steps Used: 17
-  # Missing Steps: 0
-
-  # ✅ All steps use existing step definitions!
-
-  # Step Reuse Statistics:
-  #   - Common Steps Used: 17/17 (100%)
-  #   - Feature-Specific Steps Used: 0
+  @ST-242 @ST-242-API-004 @positive @integration @sf_to_d365 @api @external_contact @field_mapping @data_integrity
+  Scenario: API - Verify all required external contact fields are mapped correctly
+    Given I have a parent Account in Salesforce with Status "Active" and Dataverse_ID__c populated
+    And I have captured the Account SalesforceID and Dataverse_ID__c
+    And the Account has all available fields populated for Dataverse sync:
+      | Data_Source_Claims__c | Platform |
+      | Data_Source_Written__c | Platform |
+      | Claims_Production_Period_Effective_From__c | 2026-01-21 |
+      | Written_Accounting_Period_Effective_From__c | 2026-01-21 |
+      | Phone | 555-123-4567 |
+      | Email__c | account.st242.api.fieldmapping@test.com |
+      | Website | https://www.testaccount-st242-api-fm.com |
+      | BillingStreet | 456 Field Mapping Street |
+      | BillingCity | Field Mapping City |
+      | BillingState | FM State |
+      | BillingPostalCode | 54321 |
+      | BillingCountry | United States |
+      | Functional_Currency__c | USD |
+      | Affiliate_Non_Affiliate__c | AFL |
+      | Region__c | EU |
+    And I subscribe to Contact Platform Events
+    When I create the External Contact in Salesforce via API with:
+      | FirstName | API Test |
+      | LastName | External Contact Full Field Mapping ST-242 |
+      | Email | api.external.fullmapping@test.com |
+      | Phone | 555-111-2222 |
+      | MobilePhone | 555-111-2223 |
+      | HomePhone | 555-111-2224 |
+      | Title | API Full Mapping Contact Title |
+      | Department | API Full Mapping Department |
+      | MailingStreet | 123 Test Street |
+      | MailingCity | Test City |
+      | MailingState | Test State |
+      | MailingPostalCode | 12345 |
+      | MailingCountry | United States |
+      | Contact_Status__c | Active |
+      | AccountId | <parentAccountId> |
+    Then the Contact should be created with a SalesforceID
+    Then a Contact Platform Event is published
+    And I wait 3 seconds for MuleSoft processing
+    Then the Contact should have Dataverse_ID__c populated
+    Then the corresponding External Contact record exists in Dynamics RDM
+    And I retrieve the Contact from Dynamics using Party MasterId
+    And each required field mapped in "I contacts -> externalcontact" matches exactly between Salesforce and Dynamics
+    Given I unsubscribe from Contact Platform Events

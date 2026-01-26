@@ -28,6 +28,7 @@ import axios, { AxiosInstance } from 'axios';
 import * as https from 'https';
 import { config } from '../../config/config';
 import { logger } from '../../utils/logger';
+import { extractProjectPrefix } from '../../utils/helpers';
 
 export interface ZephyrTestCase {
   key?: string;
@@ -173,6 +174,10 @@ class ZephyrClient {
   async createTestCase(testCase: ZephyrTestCase): Promise<ZephyrTestCase> {
     logger.info(`Creating Zephyr test case: ${testCase.name}`);
 
+    // Use projectKey from testCase (extracted from Jira key) instead of client's default
+    // Define outside try block so it's accessible in catch block for retry
+    const projectKey = testCase.projectKey || this.projectKey;
+
     try {
       const isZephyrScaleCloud = (this as any).isZephyrScaleCloud;
       const endpoint = isZephyrScaleCloud ? '/testcases' : '/testcase';
@@ -182,7 +187,7 @@ class ZephyrClient {
       if (isZephyrScaleCloud) {
         payload = {
           name: testCase.name,
-          projectKey: this.projectKey,
+          projectKey: projectKey,
           objective: testCase.objective,
           precondition: testCase.precondition,
           labels: testCase.labels || [],
@@ -206,7 +211,7 @@ class ZephyrClient {
       } else {
         payload = {
           ...testCase,
-          projectKey: this.projectKey,
+          projectKey: projectKey,
         };
       }
 
@@ -288,7 +293,7 @@ class ZephyrClient {
           if (isZephyrScaleCloud) {
             retryPayload = {
               name: testCase.name,
-              projectKey: this.projectKey,
+              projectKey: projectKey, // Use projectKey from testCase, not client default
               objective: testCase.objective,
               precondition: testCase.precondition,
               labels: testCase.labels || [],
@@ -302,7 +307,7 @@ class ZephyrClient {
             const { customFields, ...rest } = testCase;
             retryPayload = {
               ...rest,
-              projectKey: this.projectKey,
+              projectKey: projectKey, // Use projectKey from testCase, not client default
             };
           }
 
@@ -1016,6 +1021,91 @@ class ZephyrClient {
   // ═══════════════════════════════════════════════════════════════════════════
 
   /**
+   * Add a test case to a test cycle (creates execution with "Not Executed" status)
+   * This allows test cases to be visible in the cycle before test execution
+   * 
+   * @param testCaseKey - Zephyr test case key (e.g., SF-T199)
+   * @param testCycleKey - Zephyr test cycle key (e.g., SF-C123)
+   * @param projectKey - Optional project key (extracted from testCaseKey if not provided)
+   * @returns Created execution object
+   */
+  async addTestCaseToCycle(
+    testCaseKey: string,
+    testCycleKey: string,
+    projectKey?: string
+  ): Promise<any> {
+    logger.info(`Adding test case ${testCaseKey} to cycle ${testCycleKey}`);
+
+    try {
+      const isZephyrScaleCloud = (this as any).isZephyrScaleCloud;
+      
+      // Extract project key from test case key if not provided
+      const extractedProjectKey = extractProjectPrefix(testCaseKey);
+      const finalProjectKey = projectKey || extractedProjectKey || this.projectKey;
+      
+      if (extractedProjectKey && !projectKey) {
+        logger.debug(`📋 Using project key "${finalProjectKey}" extracted from test case key "${testCaseKey}"`);
+      } else if (projectKey) {
+        logger.debug(`📋 Using provided project key: "${finalProjectKey}"`);
+      } else {
+        logger.debug(`⚠️  Could not extract project key from test case key "${testCaseKey}". Using client default: ${finalProjectKey}`);
+      }
+      
+      // Create execution with "Not Executed" status
+      const execution: ZephyrTestExecutionResult = {
+        testCaseKey: testCaseKey,
+        testCycleKey: testCycleKey,
+        statusName: 'Not Executed',
+        comment: 'Test case added to cycle before execution',
+        actualStartDate: new Date().toISOString(),
+      };
+
+      if (isZephyrScaleCloud) {
+        // Zephyr Scale Cloud uses /testexecutions endpoint
+        const payload = {
+          projectKey: finalProjectKey,
+          testCaseKey: execution.testCaseKey,
+          testCycleKey: execution.testCycleKey,
+          statusName: execution.statusName,
+          comment: execution.comment,
+          actualStartDate: execution.actualStartDate,
+        };
+
+        logger.debug(`Adding test case to cycle with payload: ${JSON.stringify(payload)}`);
+        const { data } = await this.client.post('/testexecutions', payload);
+        logger.info(`✅ Test case added to cycle: ${testCaseKey}`);
+        return data;
+      } else {
+        // Zephyr for JIRA
+        const { data } = await this.client.post('/testrun', {
+          projectKey: finalProjectKey,
+          testCycleKey: execution.testCycleKey,
+          testCases: [{
+            testCaseKey: execution.testCaseKey,
+            status: execution.statusName,
+            comment: execution.comment,
+          }],
+        });
+        logger.info(`✅ Test case added to cycle: ${testCaseKey}`);
+        return data;
+      }
+    } catch (error: any) {
+      // If execution already exists, that's okay - just log it
+      if (error.response && (error.response.status === 400 || error.response.status === 409)) {
+        logger.debug(`Test case ${testCaseKey} may already be in cycle ${testCycleKey}: ${error.message}`);
+        // Return a mock response to indicate it's already there
+        return { key: 'existing', testCaseKey, testCycleKey, alreadyExists: true };
+      }
+      logger.error(`Failed to add test case to cycle: ${error.message}`);
+      if (error.response) {
+        logger.debug(`Response status: ${error.response.status}`);
+        logger.debug(`Response data: ${JSON.stringify(error.response.data)}`);
+      }
+      throw error;
+    }
+  }
+
+  /**
    * Create a test execution result in a test cycle
    */
   async createTestExecutionResult(execution: ZephyrTestExecutionResult): Promise<any> {
@@ -1024,10 +1114,21 @@ class ZephyrClient {
     try {
       const isZephyrScaleCloud = (this as any).isZephyrScaleCloud;
       
+      // Extract project key from test case key (e.g., ST-T76 -> ST, SF-T199 -> SF)
+      // This ensures we use the correct project for the test case
+      const extractedProjectKey = extractProjectPrefix(execution.testCaseKey);
+      const projectKey = extractedProjectKey || this.projectKey;
+      
+      if (extractedProjectKey) {
+        logger.debug(`📋 Using project key "${projectKey}" extracted from test case key "${execution.testCaseKey}"`);
+      } else {
+        logger.debug(`⚠️  Could not extract project key from test case key "${execution.testCaseKey}". Using client default: ${projectKey}`);
+      }
+      
       if (isZephyrScaleCloud) {
         // Zephyr Scale Cloud uses /testexecutions endpoint
         const payload = {
-          projectKey: this.projectKey,
+          projectKey: projectKey,
           testCaseKey: execution.testCaseKey,
           testCycleKey: execution.testCycleKey,
           statusName: execution.statusName,
@@ -1046,7 +1147,7 @@ class ZephyrClient {
       } else {
         // Zephyr for JIRA
         const { data } = await this.client.post('/testrun', {
-          projectKey: this.projectKey,
+          projectKey: projectKey,
           testCycleKey: execution.testCycleKey,
           testCases: [{
             testCaseKey: execution.testCaseKey,

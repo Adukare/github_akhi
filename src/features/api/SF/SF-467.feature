@@ -160,15 +160,59 @@ Feature: API - SF-467 - Account Page Layout/Fields Updates
   # Classification Rationale: Scenario tests business rules, validations, or data integrity via API
   # Status: READY
 
-  @SF-467 @SF-467-API-001 @p2
-  Scenario: API - Universal fields are visible for any Account Type
+  @SF-467 @SF-467-API-001 @universal @positive @p2
+  Scenario Outline: API - Universal fields are visible for any Account Type
     Given I am creating an Account with Type "<AccountType>"
     When The Account page layout renders
     Then The following fields are visible:
-    Then "Account Name" is marked mandatory
-    Then "Type" is marked mandatory
-    Then "Ownership" is marked mandatory
-    Then "Billing Address" is visible
+      | Field                                      |
+      | Account Name                               |
+      | Phone                                      |
+      | Website                                    |
+      | Ticker Symbol                              |
+      | Type                                       |
+      | Account_Status__c                          |
+      | Ownership                                  |
+      | NumberOfEmployees                          |
+      | Billing Address                            |
+      | PTY_Code__c                                |
+      | Party_Code__c                              |
+      | Primary_Contact__c                         |
+      | Member_Previously_Known_As_Name__c         |
+      | Description__c                             |
+      | Region__c                                  |
+      | Distribution_Region__c                     |
+      | Data_Source_Written__c                     |
+      | Data_Source_Claims__c                      |
+      | Written_Accounting_Period_Effective_From__c|
+      | Claims_Production_Period_Effective_From__c |
+      | Admission_Status__c                        |
+      | Functional_Currency__c                     |
+      | Affiliate_Non_Affiliate__c                 |
+    And "Account Name" is marked mandatory
+    And "Type" is marked mandatory
+    And "Ownership" is marked mandatory
+    And "Billing Address" is visible
+
+    Examples:
+      | AccountType              |
+      | Acquisition Company      |
+      | Agency                   |
+      | Agency Branch            |
+      | Distribution Partner     |
+      | Group                    |
+      | Insurer                  |
+      | Insurer Branch           |
+      | Legal Entity             |
+      | Member                   |
+      | Non-Member MGA           |
+      | Placing Broker           |
+      | Reinsurance Broker       |
+      | Reinsurer                |
+      | Reinsurer Branch         |
+      | Service Company          |
+      | Third Party Administrator (TPA) |
+      | TPA Group                |
 
   # Scenario Source: user
   # Generation Mode: 1
@@ -176,15 +220,25 @@ Feature: API - SF-467 - Account Page Layout/Fields Updates
   # Classification Rationale: Scenario tests business rules, validations, or data integrity via API
   # Status: READY
 
-  @SF-467 @SF-467-API-002 @p2
-  Scenario: API - Universal mandatory fields block save when missing
+  @SF-467 @SF-467-API-002 @universal @negative @p2
+  Scenario Outline: API - Universal mandatory fields block save when missing
     Given I am creating an Account with Type "<AccountType>"
-    Given I leave "Account Name" blank
-    Given I leave "Type" blank
-    Given I leave "Ownership" blank
+    And I leave "Account Name" blank
+    And I leave "Type" blank
+    And I leave "Ownership" blank
     When I attempt to save the Account
     Then The save is blocked
-    Then I see validation messages indicating the missing mandatory fields:
+    And I see validation messages indicating the missing mandatory fields:
+      | Field        |
+      | Account Name |
+      | Type         |
+      | Ownership    |
+
+    Examples:
+      | AccountType |
+      | Member      |
+      | Insurer     |
+      | Third Party Administrator (TPA) |
 
   # Scenario Source: user
   # Generation Mode: 1
@@ -200,6 +254,8 @@ Feature: API - SF-467 - Account Page Layout/Fields Updates
     When I attempt to save the Account
     Then The save is blocked
     Then I see a validation message that Billing Country is mandatory
+
+  
 
   # Scenario Source: user
   # Generation Mode: 1
@@ -287,11 +343,18 @@ Feature: API - SF-467 - Account Page Layout/Fields Updates
   # Classification Rationale: Scenario can be tested via API or UI; defaulting to API for efficiency. Consider adding 1-2 P0 UI smoke tests.
   # Status: READY
 
-  @SF-467 @SF-467-API-010 @p2
-  Scenario: API - Users cannot modify Admission_Status__c for non-Insurer accounts if it is hidden/system-managed
+  @SF-467 @SF-467-API-010 @admission-status @negative @p2
+  Scenario Outline: API - Users cannot modify Admission_Status__c for non-Insurer accounts if it is hidden/system-managed
     Given I have an existing Account of Type "<AccountType>" with Admission_Status__c = "Not Applicable"
     When I attempt to update Admission_Status__c via UI or inline edit
     Then The UI does not allow the field to be edited or it remains unchanged after save
+
+    Examples:
+      | AccountType              |
+      | Member                   |
+      | Agency                   |
+      | Group                    |
+      | Third Party Administrator (TPA) |
 
   # Scenario Source: user
   # Generation Mode: 1
@@ -331,13 +394,20 @@ Feature: API - SF-467 - Account Page Layout/Fields Updates
   # Classification Rationale: Scenario tests business rules, validations, or data integrity via API
   # Status: READY
 
-  @SF-467 @SF-467-API-013 @p2
-  Scenario: API - Changing Account Type updates field visibility and requirements dynamically
+  @SF-467 @SF-467-API-013 @layout @regression @p2
+  Scenario Outline: API - Changing Account Type updates field visibility and requirements dynamically
     Given I am creating an Account with Type "<InitialType>"
     When I change the Account Type to "<NewType>"
     Then The page layout updates to the dedicated layout for "<NewType>"
-    Then Fields specific to "<InitialType>" are hidden if not applicable to "<NewType>"
-    Then Fields specific to "<NewType>" become visible and required as per rules
+    And Fields specific to "<InitialType>" are hidden if not applicable to "<NewType>"
+    And Fields specific to "<NewType>" become visible and required as per rules
+
+    Examples:
+      | InitialType | NewType                |
+      | Member      | Agency                 |
+      | Agency      | Insurer                |
+      | Insurer     | Member                 |
+      | Third Party Administrator (TPA) | TPA Group              |
 
   # Scenario Source: user
   # Generation Mode: 1
@@ -374,13 +444,384 @@ Feature: API - SF-467 - Account Page Layout/Fields Updates
   # Classification Rationale: Scenario can be tested via API or UI; defaulting to API for efficiency. Consider adding 1-2 P0 UI smoke tests.
   # Status: READY
 
-  @SF-467 @SF-467-API-016 @p2
+  @SF-467 @SF-467-API-016 @corner @negative @p2
   Scenario: API - Switching from Insurer to non-Insurer hides Admission Status and sets default
     Given I am editing an existing Account with Type "Insurer"
-    Given "Admission_Status__c" is populated
+    And "Admission_Status__c" is populated
     When I change the Account Type to "Agency"
     Then "Admission_Status__c" is hidden
-    Then Upon save "Admission_Status__c" is set to "Not Applicable" (per defaulting rules) if system-managed
+    And Upon save "Admission_Status__c" is set to "Not Applicable" (per defaulting rules) if system-managed
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # HIDDEN FIELDS - Comprehensive List
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-API-017 @hidden @layout @p2
+  Scenario Outline: API - Globally hidden fields do not appear on any Account page layout
+    Given I am creating or editing an Account with Type "<AccountType>"
+    When The Account page layout renders
+    Then None of the following fields are visible anywhere on the page:
+      | Field                          |
+      | Rating                         |
+      | Email Address                  |
+      | Fax                            |
+      | AccountNumber                  |
+      | Site                           |
+      | Industry                       |
+      | SIC                            |
+      | Shipping Address               |
+      | Number_of_Locations__c         |
+      | Investment_Status__c           |
+      | Account_Team_Roles__c          |
+      | AccountSource                  |
+      | Annual_GWP_Estimate_Year_1__c  |
+      | Referring_Contact__c           |
+      | POS_FSCS_Exposure__c           |
+      | SicDesc                        |
+      | Estimated_Onboarding_Date_c   |
+      | First_Written_Premium_Date_c   |
+      | Reinsurance_Arrangements_c    |
+      | FOS_FSCS_Exposure_c            |
+      | CurrencyIsoCode                |
+      | ParentID                       |
+
+    Examples:
+      | AccountType        |
+      | Member             |
+      | Insurer            |
+      | Third Party Administrator (TPA) |
+
+  @SF-467 @SF-467-API-018 @layout @negative @p2
+  Scenario: API - Hidden fields are not used by validation logic
+    Given I am creating an Account with Type "Member"
+    And I provide values for all required visible fields
+    When I attempt to save the Account
+    Then The save is not blocked by any validation referencing a globally hidden field
+    And No error message mentions any globally hidden field name
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # MEMBER-ONLY FIELDS
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-API-019 @member-only @visibility @positive @p2
+  Scenario Outline: API - Member-only fields are visible for Member and Non-Member MGA account types
+    Given I am creating an Account with Type "<AccountType>"
+    When The Account page layout renders
+    Then The following fields are visible:
+      | Field                                |
+      | AnnualRevenue                        |
+      | Upsell_Opportunity__c                |
+      | Current_Program_Expiration_Date__c   |
+      | Onboarded_Date__c                    |
+      | Binding_Authority_Limited__c         |
+      | Binding_Authority_Limitation_Reason__c |
+      | Runoff__c                            |
+      | Runoff_Effective_Date__c             |
+      | Closeout_Date__c                     |
+      | Runoff_TPA_Date__c                   |
+      | Broker_Sourced__c                    |
+      | Broker_Sourced_Name__c               |
+      | Incumbent_Carrier__c                 |
+      | Initiate_Offboarding__c              |
+      | Initiate_Runoff__c                   |
+      | Proposed_Effective_Date__c           |
+      | Target_Insured_Industry_Size__c      |
+      | Discontinued_Date__c                 |
+
+    Examples:
+      | AccountType    |
+      | Member         |
+      | Non-Member MGA |
+
+  @SF-467 @SF-467-API-020 @member-only @visibility @negative @p2
+  Scenario Outline: API - Member-only fields are hidden for non-Member account types
+    Given I am creating an Account with Type "<AccountType>"
+    When The Account page layout renders
+    Then None of the Member-only fields are visible on the page
+
+    Examples:
+      | AccountType              |
+      | Insurer                  |
+      | Agency                   |
+      | Group                    |
+      | Third Party Administrator (TPA) |
+
+  @SF-467 @SF-467-API-021 @corner @negative @p2
+  Scenario: API - Member-only fields are cleared or ignored when switching away from Member types
+    Given I am editing an existing Account of Type "Member"
+    And The Account has values in Member-only fields
+    When I change the Account Type to "Agency"
+    Then Member-only fields are no longer visible
+    And They are not required for save
+    And Any downstream validation does not reference Member-only fields for the new type
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # FUNCTIONAL CURRENCY
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-API-022 @functional-currency @positive @p2
+  Scenario Outline: API - Functional_Currency__c is mandatory for specific account types
+    Given I am creating an Account with Type "<AccountType>"
+    When The Account page layout renders
+    Then "Functional_Currency__c" is visible
+    And "Functional_Currency__c" is marked mandatory
+
+    Examples:
+      | AccountType      |
+      | Insurer          |
+      | Insurer Branch   |
+      | Reinsurer        |
+
+  @SF-467 @SF-467-API-023 @functional-currency @negative @p2
+  Scenario Outline: API - Save is blocked when Functional_Currency__c is missing for mandatory types
+    Given I am creating an Account with Type "<AccountType>"
+    And I provide all other mandatory fields
+    And I leave "Functional_Currency__c" blank
+    When I attempt to save the Account
+    Then The save is blocked
+    And I see a validation message that "Functional_Currency__c" is required
+
+    Examples:
+      | AccountType      |
+      | Insurer          |
+      | Insurer Branch   |
+      | Reinsurer        |
+
+  @SF-467 @SF-467-API-024 @functional-currency @positive @p2
+  Scenario Outline: API - Functional_Currency__c is optional but visible for other account types
+    Given I am creating an Account with Type "<AccountType>"
+    When The Account page layout renders
+    Then "Functional_Currency__c" is visible
+    And "Functional_Currency__c" is not marked mandatory
+
+    Examples:
+      | AccountType          |
+      | Member               |
+      | Agency               |
+      | Reinsurer Branch     |
+      | Third Party Administrator (TPA) |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # ADMISSION STATUS
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-API-025 @admission-status @positive @p2
+  Scenario: API - Admission_Status__c is visible and mandatory for Insurer accounts
+    Given I am creating an Account with Type "Insurer"
+    When The Account page layout renders
+    Then "Admission_Status__c" is visible
+    And "Admission_Status__c" is marked mandatory
+
+  @SF-467 @SF-467-API-026 @admission-status @negative @p2
+  Scenario: API - Save is blocked when Admission_Status__c is missing for Insurer accounts
+    Given I am creating an Account with Type "Insurer"
+    And I provide all other mandatory fields
+    And I leave "Admission_Status__c" blank
+    When I attempt to save the Account
+    Then The save is blocked
+    And I see a validation message that "Admission_Status__c" is required
+
+  @SF-467 @SF-467-API-027 @admission-status @positive @p2
+  Scenario Outline: API - Admission_Status__c is hidden but populated as "Not Applicable" for non-Insurer accounts
+    Given I am creating an Account with Type "<AccountType>"
+    When The Account page layout renders
+    Then "Admission_Status__c" is not visible on the page
+    When I save the Account successfully
+    Then "Admission_Status__c" is populated with the default value "Not Applicable"
+
+    Examples:
+      | AccountType              |
+      | Member                   |
+      | Agency                   |
+      | Reinsurer                |
+      | Third Party Administrator (TPA) |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # AFFILIATE NON-AFFILIATE
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-API-028 @affiliate @positive @p2
+  Scenario Outline: API - Affiliate_Non_Affiliate__c is mandatory for selected account types
+    Given I am creating an Account with Type "<AccountType>"
+    When The Account page layout renders
+    Then "Affiliate_Non_Affiliate__c" is visible
+    And "Affiliate_Non_Affiliate__c" is marked mandatory
+
+    Examples:
+      | AccountType      |
+      | Member           |
+      | Insurer          |
+      | Insurer Branch   |
+      | Group            |
+      | Reinsurer        |
+
+  @SF-467 @SF-467-API-029 @affiliate @negative @p2
+  Scenario Outline: API - Save is blocked when Affiliate_Non_Affiliate__c is missing for mandatory types
+    Given I am creating an Account with Type "<AccountType>"
+    And I provide all other mandatory fields
+    And I leave "Affiliate_Non_Affiliate__c" blank
+    When I attempt to save the Account
+    Then The save is blocked
+    And I see a validation message that "Affiliate_Non_Affiliate__c" is required
+
+    Examples:
+      | AccountType      |
+      | Member           |
+      | Insurer          |
+      | Group            |
+
+  @SF-467 @SF-467-API-030 @affiliate @positive @p2
+  Scenario Outline: API - Affiliate_Non_Affiliate__c is optional for other account types
+    Given I am creating an Account with Type "<AccountType>"
+    When The Account page layout renders
+    Then "Affiliate_Non_Affiliate__c" is visible
+    And "Affiliate_Non_Affiliate__c" is not marked mandatory
+
+    Examples:
+      | AccountType          |
+      | Agency               |
+      | Placing Broker       |
+      | Legal Entity         |
+      | Reinsurer Branch     |
+      | Service Company      |
+      | Third Party Administrator (TPA) |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # DATA SOURCE AND EFFECTIVE-FROM FIELDS
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-API-031 @data-source @positive @p2
+  Scenario: API - Data_Source_Written__c is required when Account Type is Member and Status is Onboarding
+    Given I am creating an Account with Type "Member"
+    And I set "Account_Status__c" to "Onboarding"
+    When The Account page layout renders
+    Then "Data_Source_Written__c" is visible
+    And "Data_Source_Written__c" is marked mandatory
+
+  @SF-467 @SF-467-API-032 @data-source @positive @p2
+  Scenario: API - Data_Source_Claims__c is required when Account Type is TPA and Status is Onboarding
+    Given I am creating an Account with Type "Third Party Administrator (TPA)"
+    And I set "Account_Status__c" to "Onboarding"
+    When The Account page layout renders
+    Then "Data_Source_Claims__c" is visible
+    And "Data_Source_Claims__c" is marked mandatory
+
+  @SF-467 @SF-467-API-033 @effective-from @positive @p2
+  Scenario Outline: API - Effective-From fields are required when Data Source is Platform
+    Given I am creating an Account with Type "<AccountType>"
+    And I set "<DataSourceField>" to "Platform"
+    When The Account page layout renders
+    Then "<EffectiveFromField>" is visible
+    And "<EffectiveFromField>" is marked mandatory
+
+    Examples:
+      | AccountType              | DataSourceField         | EffectiveFromField                          |
+      | Member                   | Data_Source_Written__c  | Written_Accounting_Period_Effective_From__c |
+      | Third Party Administrator (TPA) | Data_Source_Claims__c   | Claims_Production_Period_Effective_From__c  |
+
+  @SF-467 @SF-467-API-034 @effective-from @negative @p2
+  Scenario Outline: API - Save is blocked when Platform is selected and Effective-From date is missing
+    Given I am creating an Account with Type "<AccountType>"
+    And I set "<DataSourceField>" to "Platform"
+    And I provide all other mandatory fields
+    And I leave "<EffectiveFromField>" blank
+    When I attempt to save the Account
+    Then The save is blocked
+    And I see a validation message that "<EffectiveFromField>" is required when "<DataSourceField>" is Platform
+
+    Examples:
+      | AccountType              | DataSourceField         | EffectiveFromField                          |
+      | Member                   | Data_Source_Written__c  | Written_Accounting_Period_Effective_From__c |
+      | Third Party Administrator (TPA) | Data_Source_Claims__c   | Claims_Production_Period_Effective_From__c  |
+
+  @SF-467 @SF-467-API-035 @effective-from @corner @p2
+  Scenario Outline: API - Effective-From date must be a valid date and not an invalid format
+    Given I am creating an Account with Type "<AccountType>"
+    And I set "<DataSourceField>" to "Platform"
+    And I enter "<InvalidDate>" into "<EffectiveFromField>"
+    When I attempt to save the Account
+    Then The save is blocked
+    And I see a validation message indicating the date is invalid
+
+    Examples:
+      | AccountType | DataSourceField        | EffectiveFromField                          | InvalidDate |
+      | Member      | Data_Source_Written__c | Written_Accounting_Period_Effective_From__c | 99/99/9999  |
+      | Third Party Administrator (TPA)         | Data_Source_Claims__c  | Claims_Production_Period_Effective_From__c  | abc         |
+
+  @SF-467 @SF-467-API-036 @effective-from @corner @p2
+  Scenario Outline: API - Changing Data Source away from Platform removes Effective-From requirement
+    Given I am editing an existing Account with Type "<AccountType>"
+    And "<DataSourceField>" is currently "Platform"
+    And "<EffectiveFromField>" is required
+    When I change "<DataSourceField>" to "<NonPlatformSource>"
+    Then "<EffectiveFromField>" is no longer mandatory
+    And I can save without "<EffectiveFromField>" populated (if no other rule requires it)
+
+    Examples:
+      | AccountType | DataSourceField         | EffectiveFromField                          | NonPlatformSource |
+      | Member      | Data_Source_Written__c  | Written_Accounting_Period_Effective_From__c | Carrier           |
+      | Third Party Administrator (TPA)         | Data_Source_Claims__c   | Claims_Production_Period_Effective_From__c  | TPA System        |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # PAGE LAYOUT
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-API-037 @layout @positive @p2
+  Scenario Outline: API - Each Account Type has a dedicated page layout and only shows allowed fields
+    Given I am creating an Account with Type "<AccountType>"
+    When The Account page layout renders
+    Then The layout displayed is the dedicated layout for "<AccountType>"
+    And It shows only fields that are defined as visible for "<AccountType>"
+    And It hides all globally hidden fields
+    And It applies conditional visibility rules (Member-only, Insurer-only, etc.)
+
+    Examples:
+      | AccountType              |
+      | Member                   |
+      | Non-Member MGA           |
+      | Insurer                  |
+      | Reinsurer Branch         |
+      | Third Party Administrator (TPA) |
+      | TPA Group                |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # PICKLIST INTEGRITY
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-API-038 @picklist @positive @p2
+  Scenario: API - Account Type approved values include all required account types
+    Given I am creating an Account
+    When I open the "Type" picklist
+    Then It contains the following values:
+      | Value                          |
+      | Acquisition Company            |
+      | Agency                         |
+      | Agency Branch                  |
+      | Distribution Partner           |
+      | Group                          |
+      | Insurer                        |
+      | Insurer Branch                 |
+      | Legal Entity                   |
+      | Member                         |
+      | Non-Member MGA                 |
+      | Placing Broker                 |
+      | Reinsurance Broker             |
+      | Reinsurer                      |
+      | Reinsurer Branch               |
+      | Service Company                |
+      | Third Party Administrator (TPA)|
+      | TPA Group                      |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # PARENTID
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-API-039 @parentid @regression @p2
+  Scenario: API - ParentID remains hidden and does not influence validation in SF-467
+    Given I am creating an Account with Type "Third Party Administrator (TPA)"
+    When The Account page layout renders
+    Then "ParentID" is not visible
+    And I can save without any validation mentioning "ParentID"
 
 
   # ══════════════════════════════════════════════════════════════════════════

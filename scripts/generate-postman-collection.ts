@@ -95,15 +95,24 @@ class PostmanCollectionGenerator {
   }
 
   /**
-   * Find API feature file for a work item
+   * Find feature file for a work item (searches both API and UI directories)
    */
   findFeatureFile(workItemId: string): string | null {
-    const featureDir = path.join(process.cwd(), 'src', 'features', 'api');
+    // Search in API features first
+    const apiFeatureDir = path.join(process.cwd(), 'src', 'features', 'api');
     const pattern = `**/${workItemId}.feature`;
-    const files = globSync(pattern, { cwd: featureDir });
+    let files = globSync(pattern, { cwd: apiFeatureDir });
     
     if (files.length > 0) {
-      return path.join(featureDir, files[0]);
+      return path.join(apiFeatureDir, files[0]);
+    }
+    
+    // If not found, search in UI features
+    const uiFeatureDir = path.join(process.cwd(), 'src', 'features', 'ui');
+    files = globSync(pattern, { cwd: uiFeatureDir });
+    
+    if (files.length > 0) {
+      return path.join(uiFeatureDir, files[0]);
     }
     
     return null;
@@ -549,17 +558,140 @@ class PostmanCollectionGenerator {
   }
 
   /**
+   * Create Auth Token Generator request
+   */
+  createAuthTokenGenerator(workItem: WorkItem): PostmanRequest | null {
+    const isDynamics = workItem.id.startsWith('PP-') || workItem.id.startsWith('Dynamics-');
+    const isSalesforce = workItem.id.startsWith('SF-') || workItem.id.startsWith('Salesforce-');
+
+    if (isDynamics) {
+      // Dynamics 365 OAuth2 Client Credentials flow
+      return {
+        name: '🔐 Get Dynamics 365 Access Token',
+        event: [{
+          listen: 'test',
+          script: {
+            exec: [
+              'pm.test("Status code is 200", function () {',
+              '    pm.response.to.have.status(200);',
+              '});',
+              '',
+              'pm.test("Response contains access_token", function () {',
+              '    var jsonData = pm.response.json();',
+              '    pm.expect(jsonData).to.have.property("access_token");',
+              '    pm.expect(jsonData.access_token).to.not.be.empty;',
+              '    ',
+              '    // Save token to collection variable',
+              '    pm.collectionVariables.set("d365_access_token", jsonData.access_token);',
+              '    pm.collectionVariables.set("d365_token_type", jsonData.token_type || "Bearer");',
+              '    ',
+              '    console.log("✅ Access token saved to collection variable: d365_access_token");',
+              '});',
+            ],
+            type: 'text/javascript',
+          },
+        }],
+        request: {
+          method: 'POST',
+          header: [
+            { key: 'Content-Type', value: 'application/x-www-form-urlencoded' },
+          ],
+          body: {
+            mode: 'urlencoded',
+            urlencoded: [
+              { key: 'client_id', value: '{{d365_client_id}}', type: 'text' },
+              { key: 'client_secret', value: '{{d365_client_secret}}', type: 'text' },
+              { key: 'scope', value: '{{d365_scope}}', type: 'text' },
+              { key: 'grant_type', value: 'client_credentials', type: 'text' },
+            ],
+          },
+          url: {
+            raw: 'https://login.microsoftonline.com/{{d365_tenant_id}}/oauth2/v2.0/token',
+            host: ['login.microsoftonline.com'],
+            path: ['{{d365_tenant_id}}', 'oauth2', 'v2.0', 'token'],
+          },
+          description: 'Obtains a Dynamics 365 access token using OAuth2 Client Credentials flow.\n\n**Required Environment Variables:**\n- `d365_tenant_id`: Your Azure AD Tenant ID\n- `d365_client_id`: Your Azure AD App Registration Client ID\n- `d365_client_secret`: Your Azure AD App Registration Client Secret\n- `d365_scope`: API scope (e.g., https://yourorg.crm.dynamics.com/.default)\n\n**Response:**\nReturns `access_token`, `token_type`, and `expires_in`. The access token is automatically saved to the `d365_access_token` collection variable for use in subsequent requests.',
+        },
+        response: [],
+      };
+    } else if (isSalesforce) {
+      // Salesforce OAuth2 Username/Password flow
+      return {
+        name: '🔐 Get Salesforce Access Token',
+        event: [{
+          listen: 'test',
+          script: {
+            exec: [
+              'pm.test("Status code is 200", function () {',
+              '    pm.response.to.have.status(200);',
+              '});',
+              '',
+              'pm.test("Response contains access_token", function () {',
+              '    var jsonData = pm.response.json();',
+              '    pm.expect(jsonData).to.have.property("access_token");',
+              '    pm.expect(jsonData.access_token).to.not.be.empty;',
+              '    pm.expect(jsonData).to.have.property("instance_url");',
+              '    ',
+              '    // Save token and instance URL to collection variables',
+              '    pm.collectionVariables.set("sf_access_token", jsonData.access_token);',
+              '    pm.collectionVariables.set("sf_instance_url", jsonData.instance_url);',
+              '    pm.collectionVariables.set("sf_base_url", jsonData.instance_url);',
+              '    ',
+              '    console.log("✅ Access token saved to collection variable: sf_access_token");',
+              '    console.log("✅ Instance URL saved: " + jsonData.instance_url);',
+              '});',
+            ],
+            type: 'text/javascript',
+          },
+        }],
+        request: {
+          method: 'POST',
+          header: [
+            { key: 'Content-Type', value: 'application/x-www-form-urlencoded' },
+          ],
+          body: {
+            mode: 'urlencoded',
+            urlencoded: [
+              { key: 'grant_type', value: 'password', type: 'text' },
+              { key: 'client_id', value: '{{sf_client_id}}', type: 'text' },
+              { key: 'client_secret', value: '{{sf_client_secret}}', type: 'text' },
+              { key: 'username', value: '{{sf_username}}', type: 'text' },
+              { key: 'password', value: '{{sf_password}}{{sf_security_token}}', type: 'text' },
+            ],
+          },
+          url: {
+            raw: '{{sf_login_url}}/services/oauth2/token',
+            host: ['{{sf_login_url}}'],
+            path: ['services', 'oauth2', 'token'],
+          },
+          description: 'Obtains a Salesforce access token using OAuth2 Username/Password flow.\n\n**Required Environment Variables:**\n- `sf_client_id`: Your Connected App Consumer Key\n- `sf_client_secret`: Your Connected App Consumer Secret\n- `sf_username`: Your Salesforce username\n- `sf_password`: Your Salesforce password\n- `sf_security_token`: Your Salesforce security token (appended to password)\n- `sf_login_url`: Your Salesforce login URL (e.g., https://login.salesforce.com or https://test.salesforce.com)\n\n**Response:**\nReturns `access_token`, `instance_url`, and other OAuth details. The access token and instance URL are automatically saved to collection variables for use in subsequent requests.',
+        },
+        response: [],
+      };
+    }
+
+    return null;
+  }
+
+  /**
    * Generate Postman collection
    */
   generateCollection(workItem: WorkItem): PostmanCollection {
     const requests: PostmanRequest[] = [];
+
+    // Add Auth Token Generator at the beginning
+    const authTokenRequest = this.createAuthTokenGenerator(workItem);
+    if (authTokenRequest) {
+      requests.push(authTokenRequest);
+    }
 
     for (const scenario of workItem.scenarios) {
       const scenarioRequests = this.scenarioToPostmanRequests(workItem, scenario);
       requests.push(...scenarioRequests);
     }
 
-    if (requests.length === 0) {
+    if (requests.length === 1 && authTokenRequest) {
+      // Only auth token generator, add a sample request
       requests.push({
         name: 'Query Records',
         request: {
@@ -577,38 +709,85 @@ class PostmanCollectionGenerator {
       });
     }
 
-    const collection: PostmanCollection = {
-      info: {
-        _postman_id: `work-item-${workItem.id.toLowerCase()}`,
-        name: `${workItem.id} - API Tests`,
-        description: `${workItem.name}\n\n${workItem.description || ''}\n\nGenerated from: ${workItem.featurePath}\n\n## Setup Instructions:\n1. Import this collection into Postman\n2. Create a new environment (or use existing Salesforce QA environment)\n3. Set the following environment variables:\n   - \`sf_base_url\`: https://arx--qa.sandbox.my.salesforce.com\n   - \`sf_api_version\`: v60.0\n   - \`sf_access_token\`: Your Salesforce access token (get via OAuth or JWT)\n   - \`sf_instance_url\`: Your Salesforce instance URL\n\n## Authentication:\nThis collection uses Bearer Token authentication. Obtain an access token via:\n- OAuth 2.0 flow\n- JWT Bearer Token flow\n- Username/Password flow`,
-        schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
-      },
-      auth: {
+    // Detect system type
+    const isDynamics = workItem.id.startsWith('PP-') || workItem.id.startsWith('Dynamics-');
+    const isSalesforce = workItem.id.startsWith('SF-') || workItem.id.startsWith('Salesforce-');
+
+    // Build collection info and variables based on system type
+    let collectionName = `${workItem.id} - API Tests`;
+    let description = `${workItem.name}\n\n${workItem.description || ''}\n\nGenerated from: ${workItem.featurePath}\n\n`;
+    let authConfig: any;
+    let variables: Array<{ key: string; value: string; type: string }> = [];
+
+    if (isDynamics) {
+      collectionName = `${workItem.id} - Dynamics 365 API Tests`;
+      description += `## Setup Instructions:\n1. Import this collection into Postman\n2. Create a new environment (or use existing Dynamics QA environment)\n3. Set the following environment variables:\n   - \`d365_tenant_id\`: Your Azure AD Tenant ID\n   - \`d365_client_id\`: Your Azure AD App Registration Client ID\n   - \`d365_client_secret\`: Your Azure AD App Registration Client Secret\n   - \`d365_scope\`: API scope (e.g., https://yourorg.crm.dynamics.com/.default)\n   - \`d365_base_url\`: Your Dynamics 365 instance URL (e.g., https://yourorg.crm.dynamics.com)\n   - \`d365_api_version\`: API version (e.g., v9.2)\n\n## Authentication:\n1. Run the "🔐 Get Dynamics 365 Access Token" request first\n2. The access token will be automatically saved to the \`d365_access_token\` collection variable\n3. All subsequent requests will use this token via Bearer authentication`;
+      
+      authConfig = {
+        type: 'bearer',
+        bearer: [{
+          key: 'token',
+          value: '{{d365_access_token}}',
+          type: 'string',
+        }],
+      };
+
+      variables = [
+        { key: 'd365_access_token', value: '', type: 'string' },
+        { key: 'd365_token_type', value: 'Bearer', type: 'string' },
+        { key: 'base_url', value: '{{d365_base_url}}', type: 'string' },
+        { key: 'api_version', value: '{{d365_api_version}}', type: 'string' },
+        { key: 'record_id', value: '', type: 'string' },
+      ];
+    } else if (isSalesforce) {
+      collectionName = `${workItem.id} - Salesforce API Tests`;
+      description += `## Setup Instructions:\n1. Import this collection into Postman\n2. Create a new environment (or use existing Salesforce QA environment)\n3. Set the following environment variables:\n   - \`sf_client_id\`: Your Connected App Consumer Key\n   - \`sf_client_secret\`: Your Connected App Consumer Secret\n   - \`sf_username\`: Your Salesforce username\n   - \`sf_password\`: Your Salesforce password\n   - \`sf_security_token\`: Your Salesforce security token\n   - \`sf_login_url\`: Your Salesforce login URL (e.g., https://login.salesforce.com or https://test.salesforce.com)\n   - \`sf_api_version\`: API version (e.g., v60.0)\n\n## Authentication:\n1. Run the "🔐 Get Salesforce Access Token" request first\n2. The access token and instance URL will be automatically saved to collection variables\n3. All subsequent requests will use this token via Bearer authentication`;
+      
+      authConfig = {
         type: 'bearer',
         bearer: [{
           key: 'token',
           value: '{{sf_access_token}}',
           type: 'string',
         }],
+      };
+
+      variables = [
+        { key: 'sf_access_token', value: '', type: 'string' },
+        { key: 'sf_instance_url', value: '', type: 'string' },
+        { key: 'base_url', value: '{{sf_instance_url}}', type: 'string' },
+        { key: 'api_version', value: '{{sf_api_version}}', type: 'string' },
+        { key: 'record_id', value: '', type: 'string' },
+      ];
+    } else {
+      // Default to Salesforce for backward compatibility
+      description += `## Setup Instructions:\n1. Import this collection into Postman\n2. Create a new environment\n3. Set the required environment variables\n\n## Authentication:\nRun the "🔐 Get Access Token" request first to obtain an access token.`;
+      
+      authConfig = {
+        type: 'bearer',
+        bearer: [{
+          key: 'token',
+          value: '{{access_token}}',
+          type: 'string',
+        }],
+      };
+
+      variables = [
+        { key: 'base_url', value: '{{base_url}}', type: 'string' },
+        { key: 'api_version', value: '{{api_version}}', type: 'string' },
+        { key: 'record_id', value: '', type: 'string' },
+      ];
+    }
+
+    const collection: PostmanCollection = {
+      info: {
+        _postman_id: `work-item-${workItem.id.toLowerCase()}`,
+        name: collectionName,
+        description: description,
+        schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
       },
-      variable: [
-        {
-          key: 'base_url',
-          value: '{{sf_base_url}}',
-          type: 'string',
-        },
-        {
-          key: 'api_version',
-          value: '{{sf_api_version}}',
-          type: 'string',
-        },
-        {
-          key: 'record_id',
-          value: '',
-          type: 'string',
-        },
-      ],
+      auth: authConfig,
+      variable: variables,
       item: requests,
     };
 
@@ -719,6 +898,7 @@ Examples:
     if (!featureFile) {
       console.error(`❌ Feature file not found for ${workItemId}`);
       console.log(`   Searched in: src/features/api/**/${workItemId}.feature`);
+      console.log(`   Searched in: src/features/ui/**/${workItemId}.feature`);
       process.exit(1);
     }
 

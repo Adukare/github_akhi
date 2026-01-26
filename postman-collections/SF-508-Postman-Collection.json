@@ -60,7 +60,34 @@
                   "pm.test(\"Win_reason_details__c field exists on Opportunity\", function () {",
                   "    var jsonData = pm.response.json();",
                   "    var fields = jsonData.fields;",
+                  "    ",
+                  "    // Debug: Log all field names to help identify the correct field name",
+                  "    var fieldNames = fields.map(function(f) { return f.name; });",
+                  "    var winReasonFields = fieldNames.filter(function(name) { return name.toLowerCase().includes('win') && name.toLowerCase().includes('reason'); });",
+                  "    ",
+                  "    if (winReasonFields.length > 0) {",
+                  "        console.log('⚠️ Found similar fields: ' + winReasonFields.join(', '));",
+                  "    }",
+                  "    ",
                   "    var field = fields.find(function(f) { return f.name === 'Win_reason_details__c'; });",
+                  "    ",
+                  "    if (!field) {",
+                  "        // Try alternative field names",
+                  "        field = fields.find(function(f) { return f.name === 'Win_Reason_Details__c'; });",
+                  "    }",
+                  "    if (!field) {",
+                  "        field = fields.find(function(f) { return f.name.toLowerCase() === 'win_reason_details__c'; });",
+                  "    }",
+                  "    ",
+                  "    if (!field) {",
+                  "        console.error('❌ Field Win_reason_details__c not found');",
+                  "        console.error('Total fields in Opportunity: ' + fields.length);",
+                  "        console.error('Sample field names (first 20): ' + fieldNames.slice(0, 20).join(', '));",
+                  "        if (winReasonFields.length > 0) {",
+                  "            console.error('Similar fields found: ' + winReasonFields.join(', '));",
+                  "        }",
+                  "    }",
+                  "    ",
                   "    pm.expect(field).to.not.be.undefined;",
                   "    pm.expect(field.name).to.equal('Win_reason_details__c');",
                   "    console.log('✅ Win_reason_details__c field found');",
@@ -344,7 +371,7 @@
           "response": []
         },
         {
-          "name": "SF-508-API-004 - Query Opportunity by Win reason details",
+          "name": "SF-508-API-004 - Query Opportunity by ID",
           "event": [
             {
               "listen": "test",
@@ -354,12 +381,79 @@
                   "    pm.response.to.have.status(200);",
                   "});",
                   "",
-                  "pm.test(\"Query returns records\", function () {",
+                  "pm.test(\"Opportunity has Win_reason_details__c\", function () {",
                   "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.Win_reason_details__c).to.not.be.undefined;",
+                  "    console.log('✅ Opportunity Win_reason_details__c: ' + jsonData.Win_reason_details__c);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var oppId = pm.collectionVariables.get('opportunity_id');",
+                  "if (!oppId) {",
+                  "    throw new Error('opportunity_id variable is not set. Please run the Create Opportunity request first.');",
+                  "}",
+                  "console.log('Querying Opportunity: ' + oppId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/{{opportunity_id}}?fields=Id,Name,Win_reason_details__c",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Opportunity",
+                "{{opportunity_id}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "Id,Name,Win_reason_details__c"
+                }
+              ]
+            },
+            "description": "Query Opportunity by ID to verify Win_reason_details__c\n\n**Test:** SF-508-API-004 (Verification)\n**Query Format:** GET /sobjects/{object}/{id}?fields=..."
+          },
+          "response": []
+        },
+        {
+          "name": "SF-508-API-004 - SOQL Query Opportunities with Win_reason_details__c",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Query returned results\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.records).to.be.an('array');",
                   "    pm.expect(jsonData.totalSize).to.be.at.least(0);",
                   "    console.log('✅ Query successful. Total records: ' + jsonData.totalSize);",
                   "    if (jsonData.records && jsonData.records.length > 0) {",
                   "        console.log('Sample record Win_reason_details__c: ' + jsonData.records[0].Win_reason_details__c);",
+                  "        ",
+                  "        // Verify all returned records have Win_reason_details__c populated",
+                  "        jsonData.records.forEach(function(record) {",
+                  "            pm.expect(record.Win_reason_details__c).to.not.be.null;",
+                  "        });",
                   "    }",
                   "});"
                 ],
@@ -371,7 +465,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/services/data/{{api_version}}/query/?q=SELECT Id, Name, Win_reason_details__c FROM Opportunity WHERE Win_reason_details__c != null LIMIT 10",
+              "raw": "{{base_url}}/services/data/{{api_version}}/query?q=SELECT Id,Name,Win_reason_details__c FROM Opportunity WHERE Win_reason_details__c != null LIMIT 10",
               "host": [
                 "{{base_url}}"
               ],
@@ -384,11 +478,66 @@
               "query": [
                 {
                   "key": "q",
-                  "value": "SELECT Id, Name, Win_reason_details__c FROM Opportunity WHERE Win_reason_details__c != null LIMIT 10"
+                  "value": "SELECT Id,Name,Win_reason_details__c FROM Opportunity WHERE Win_reason_details__c != null LIMIT 10",
+                  "description": "SOQL query - URL encoded automatically by Postman"
                 }
               ]
             },
-            "description": "Query Opportunity records with Win_reason_details__c populated\n\n**Test:** SF-508-API-004\n**SOQL Query:** SELECT Id, Name, Win_reason_details__c FROM Opportunity WHERE Win_reason_details__c != null LIMIT 10"
+            "description": "SOQL Query to find Opportunities with Win_reason_details__c populated\n\n**Test:** SF-508-API-004 (SOQL Query)\n**Query Format:** GET /query?q=SELECT... (SOQL)\n**Purpose:** Demonstrate proper SOQL query format\n**SOQL:** SELECT Id,Name,Win_reason_details__c FROM Opportunity WHERE Win_reason_details__c != null LIMIT 10"
+          },
+          "response": []
+        },
+        {
+          "name": "SF-508-API-004 - SOQL Query All Opportunities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Query returned results\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.records).to.be.an('array');",
+                  "    pm.expect(jsonData.totalSize).to.be.at.least(0);",
+                  "    console.log('✅ Query successful. Total records: ' + jsonData.totalSize);",
+                  "    ",
+                  "    // Count records with and without Win_reason_details__c",
+                  "    var withDetails = jsonData.records.filter(function(r) { return r.Win_reason_details__c != null && r.Win_reason_details__c != ''; }).length;",
+                  "    var withoutDetails = jsonData.records.length - withDetails;",
+                  "    console.log('Records with Win_reason_details__c: ' + withDetails);",
+                  "    console.log('Records without Win_reason_details__c: ' + withoutDetails);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/query?q=SELECT Id,Name,Win_reason_details__c FROM Opportunity LIMIT 10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "query"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "SELECT Id,Name,Win_reason_details__c FROM Opportunity LIMIT 10",
+                  "description": "SOQL query - URL encoded automatically by Postman"
+                }
+              ]
+            },
+            "description": "SOQL Query to get all Opportunities (with and without Win_reason_details__c)\n\n**Test:** SF-508-API-004 (All Opportunities)\n**Query Format:** GET /query?q=SELECT... (SOQL)\n**Purpose:** Query all Opportunity records as per feature file requirement\n**SOQL:** SELECT Id,Name,Win_reason_details__c FROM Opportunity LIMIT 10"
           },
           "response": []
         }

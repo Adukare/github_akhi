@@ -43,11 +43,15 @@
     "generate:steps": "ts-node scripts/generate-step-definitions.ts",
     "zephyr:UploadTestCase": "ts-node src/integrations/zephyr/sync.ts",
     "zephyr:UploadResult": "ts-node src/integrations/zephyr/upload-results.ts",
+    "zephyr:SyncToCycle": "ts-node scripts/sync-test-cases-to-cycle.ts",
     "zephyr:UploadWithAttachments": "ts-node src/integrations/zephyr/upload-with-attachments.ts",
     "zephyr:update": "ts-node src/integrations/zephyr/update-execution.ts",
     "zephyr:LinkToJira": "ts-node src/integrations/zephyr/link-to-jira.ts",
     "zephyr:UploadAndLink": "ts-node src/integrations/zephyr/upload-and-link.ts",
     "test:regression": "ts-node scripts/run-zephyr-cycle-tests.ts",
+    "workflow:check": "powershell -ExecutionPolicy Bypass -File scripts/check-workflow-status.ps1",
+    "workflow:logs": "powershell -ExecutionPolicy Bypass -File scripts/get-workflow-logs.ps1",
+    "workflow:cancel": "powershell -ExecutionPolicy Bypass -File scripts/cancel-workflow-runs.ps1",
     "postman:generate": "ts-node scripts/generate-postman-collection.ts",
     "postman:verify": "ts-node scripts/generate-postman-collection.ts --verify",
     "transform:party-csv": "ts-node scripts/transform-party-csv-for-workbench.ts",
@@ -122,7 +126,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@cucumber/cucumber": "^10.3.1",
+    "@cucumber/cucumber": "^12.5.0",
     "@playwright/test": "^1.40.0",
     "axios": "^1.6.2",
     "dotenv": "^16.3.1",
@@ -140,7 +144,7 @@
     "@typescript-eslint/eslint-plugin": "^6.13.1",
     "@typescript-eslint/parser": "^6.13.1",
     "allure-commandline": "^2.24.1",
-    "allure-cucumberjs": "^2.9.2",
+    "allure-cucumberjs": "^3.4.5",
     "cross-env": "^7.0.3",
     "eslint": "^8.54.0",
     "multiple-cucumber-html-reporter": "^3.5.0",
@@ -148,7 +152,6 @@
     "rimraf": "^5.0.5",
     "ts-node": "^10.9.2",
     "typescript": "^5.3.2",
-    "vitest": "^4.0.14",
-    "xlsx": "^0.18.5"
+    "vitest": "^4.0.14"
   }
 }

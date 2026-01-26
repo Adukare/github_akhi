@@ -265,7 +265,11 @@ export class AccountPage extends BasePage {
           if (isEnabled) {
             await button.scrollIntoViewIfNeeded();
             await button.click({ timeout: 5000 });
-            await this.page.waitForTimeout(2000); // Wait for form to appear
+            
+            // Wait for form to appear after clicking New
+            logger.info('Waiting for Account creation form to load...');
+            await this.waitForAccountFormToLoad();
+            
             clicked = true;
             logger.info(`✅ Clicked "New" button using selector: ${selector}`);
             break;
@@ -293,7 +297,11 @@ export class AccountPage extends BasePage {
         if (await newButton.isVisible({ timeout: 10000 }).catch(() => false)) {
           await newButton.scrollIntoViewIfNeeded();
           await newButton.click();
-          await this.page.waitForTimeout(2000);
+          
+          // Wait for form to appear after clicking New
+          logger.info('Waiting for Account creation form to load...');
+          await this.waitForAccountFormToLoad();
+          
           logger.info('✅ Clicked "New" button after selecting "All Accounts"');
           clicked = true;
         }
@@ -309,8 +317,87 @@ export class AccountPage extends BasePage {
       throw new Error(`Could not find or click "New" button. Current URL: ${currentUrl}. Last error: ${lastError}`);
     }
     
-    await this.waitForNavigation();
-    logger.info('✅ Successfully clicked "New" button');
+    // Ensure form is loaded (in case it wasn't waited for in the retry path)
+    if (clicked) {
+      try {
+        await this.waitForAccountFormToLoad();
+      } catch (error: any) {
+        logger.warn(`Form wait failed but button was clicked: ${error.message}`);
+      }
+    }
+    
+    logger.info('✅ Successfully clicked "New" button and form is loaded');
+  }
+
+  /**
+   * Wait for Account creation form to load after clicking New button
+   */
+  async waitForAccountFormToLoad(): Promise<void> {
+    logger.info('Waiting for Account creation form to appear...');
+    
+    // Wait for page navigation to complete
+    await this.page.waitForLoadState('domcontentloaded');
+    await this.page.waitForTimeout(1000); // Allow Lightning to initialize
+    
+    // Wait for form element to appear
+    const formSelectors = [
+      'lightning-record-edit-form',
+      'lightning-record-form',
+      'form[data-aura-class*="RecordEditForm"]',
+      '[data-aura-class*="forceRecordEdit"]',
+    ];
+    
+    let formFound = false;
+    for (const selector of formSelectors) {
+      try {
+        const form = this.page.locator(selector).first();
+        if (await form.isVisible({ timeout: 10000 }).catch(() => false)) {
+          formFound = true;
+          logger.info(`✅ Account form detected: ${selector}`);
+          break;
+        }
+      } catch {
+        // Continue to next selector
+      }
+    }
+    
+    // If form element not found, check for Account Name field
+    if (!formFound) {
+      logger.info('Form element not found, checking for Account Name field...');
+      const accountNameSelectors = [
+        'label:has-text("Account Name")',
+        'input[aria-label*="Account Name"]',
+        'lightning-input[label*="Account Name"]',
+        'lightning-input[label*="Name"]',
+      ];
+      
+      for (const selector of accountNameSelectors) {
+        try {
+          const field = this.page.locator(selector).first();
+          if (await field.isVisible({ timeout: 10000 }).catch(() => false)) {
+            formFound = true;
+            logger.info(`✅ Account Name field detected: ${selector}`);
+            break;
+          }
+        } catch {
+          // Continue
+        }
+      }
+    }
+    
+    if (!formFound) {
+      // Take screenshot for debugging
+      const screenshotPath = `reports/screenshots/form-not-loaded-${Date.now()}.png`;
+      await this.page.screenshot({ path: screenshotPath, fullPage: true });
+      logger.error(`❌ Account creation form did not load after clicking New button`);
+      logger.error(`   Screenshot saved: ${screenshotPath}`);
+      logger.error(`   Current URL: ${this.page.url()}`);
+      throw new Error('Account creation form did not load. The page may have navigated incorrectly or the form is taking too long to appear.');
+    }
+    
+    // Additional wait for form to be fully interactive
+    await this.page.waitForTimeout(1000);
+    logger.info('✅ Account creation form is ready');
   }
 
   /**
@@ -1040,18 +1127,27 @@ export class AccountPage extends BasePage {
   /**
    * Check if field is visible
    * Enhanced to check Member Details section and use FieldRegistry
+   * IMPROVED: Better field name mapping, scrolling, and multiple detection strategies
    */
   async isFieldVisible(fieldName: string): Promise<boolean> {
     logger.debug(`Checking if field "${fieldName}" is visible`);
     
     // Wait for page to be ready
     await this.page.waitForLoadState('domcontentloaded');
+    await this.page.waitForTimeout(1000); // Allow Lightning to fully render
     
     // Use FieldRegistry to get field config (for API name mapping)
     const { FieldRegistry } = await import('./fields/FieldRegistry');
     const registry = new FieldRegistry(this.page);
     const fieldConfig = registry.getFieldConfig(fieldName);
     const apiName = fieldConfig?.apiName;
+    const uiLabel = fieldConfig?.label || fieldName;
+    
+    // Try both the provided fieldName and the UI label from FieldRegistry
+    const fieldNamesToCheck = [fieldName, uiLabel];
+    if (apiName && apiName !== fieldName && apiName !== uiLabel) {
+      fieldNamesToCheck.push(apiName);
+    }
     
     // Strategy 1: Look for field in Member Details section (for Broker Sourced fields)
     if (fieldName.includes('Broker Sourced') || apiName?.includes('Broker_Sourced')) {
@@ -1098,14 +1194,56 @@ export class AccountPage extends BasePage {
     }
     
     // Strategy 2: Look for the field label text directly on the page (all sections)
-    try {
-      const fieldLabel = this.page.locator(`span:has-text("${fieldName}"), dt:has-text("${fieldName}"), label:has-text("${fieldName}")`);
-      if (await fieldLabel.first().isVisible({ timeout: 3000 }).catch(() => false)) {
-        logger.debug(`Found field "${fieldName}" via label text`);
-        return true;
+    // Try all possible field name variations
+    for (const nameToCheck of fieldNamesToCheck) {
+      try {
+        // Scroll to top first to ensure we can find fields
+        await this.page.evaluate(() => window.scrollTo(0, 0));
+        await this.page.waitForTimeout(500);
+        
+        // Try multiple label selectors with partial matching
+        const labelSelectors = [
+          `span:has-text("${nameToCheck}")`,
+          `dt:has-text("${nameToCheck}")`,
+          `label:has-text("${nameToCheck}")`,
+          `div:has-text("${nameToCheck}")`,
+          `td:has-text("${nameToCheck}")`,
+          // Partial match for fields with underscores converted to spaces
+          nameToCheck.includes('_') ? `span:has-text("${nameToCheck.replace(/_/g, ' ')}")` : '',
+          nameToCheck.includes('_') ? `label:has-text("${nameToCheck.replace(/_/g, ' ')}")` : '',
+        ].filter(Boolean);
+        
+        for (const selector of labelSelectors) {
+          const fieldLabel = this.page.locator(selector).first();
+          if (await fieldLabel.isVisible({ timeout: 2000 }).catch(() => false)) {
+            // Scroll element into view to ensure it's actually visible
+            await fieldLabel.scrollIntoViewIfNeeded();
+            await this.page.waitForTimeout(300);
+            if (await fieldLabel.isVisible({ timeout: 1000 }).catch(() => false)) {
+              logger.debug(`Found field "${nameToCheck}" via label text (selector: ${selector})`);
+              return true;
+            }
+          }
+        }
+        
+        // Also try scrolling through the page to find the field
+        const pageHeight = await this.page.evaluate(() => document.body.scrollHeight);
+        const viewportHeight = await this.page.evaluate(() => window.innerHeight);
+        const scrollSteps = Math.ceil(pageHeight / viewportHeight);
+        
+        for (let step = 0; step < Math.min(scrollSteps, 5); step++) {
+          await this.page.evaluate((y) => window.scrollTo(0, y), step * viewportHeight);
+          await this.page.waitForTimeout(300);
+          
+          const fieldLabel = this.page.locator(`span:has-text("${nameToCheck}"), dt:has-text("${nameToCheck}"), label:has-text("${nameToCheck}")`).first();
+          if (await fieldLabel.isVisible({ timeout: 1000 }).catch(() => false)) {
+            logger.debug(`Found field "${nameToCheck}" via scrolling (step ${step})`);
+            return true;
+          }
+        }
+      } catch {
+        // Continue to next name variation
       }
-    } catch {
-      // Continue
     }
     
     // Strategy 3: Look for the field in flexipage-field containers
@@ -1120,48 +1258,70 @@ export class AccountPage extends BasePage {
     }
     
     // Strategy 4: Look for records-record-layout-item with field label or API name
-    const selectors = [
-      `records-record-layout-item[field-label="${fieldName}"]`,
-      apiName ? `records-record-layout-item[field-name="${apiName}"]` : '',
-      `lightning-input-field[data-field="${fieldName}"]`,
-      apiName ? `lightning-input-field[data-field="${apiName}"]` : '',
-      `lightning-combobox[data-field="${fieldName}"]`,
-      apiName ? `lightning-combobox[data-field="${apiName}"]` : '',
-      `[data-field="${fieldName}"]`,
-      apiName ? `[data-field="${apiName}"]` : '',
-    ].filter(Boolean);
+    // Try all field name variations
+    const selectors: string[] = [];
+    for (const nameToCheck of fieldNamesToCheck) {
+      selectors.push(
+        `records-record-layout-item[field-label="${nameToCheck}"]`,
+        `lightning-input-field[data-field="${nameToCheck}"]`,
+        `lightning-combobox[data-field="${nameToCheck}"]`,
+        `[data-field="${nameToCheck}"]`,
+      );
+    }
+    if (apiName) {
+      selectors.push(
+        `records-record-layout-item[field-name="${apiName}"]`,
+        `lightning-input-field[data-field="${apiName}"]`,
+        `lightning-combobox[data-field="${apiName}"]`,
+        `[data-field="${apiName}"]`,
+      );
+    }
     
-    for (const selector of selectors) {
-      if (await this.page.locator(selector).isVisible({ timeout: 1000 }).catch(() => false)) {
-        logger.debug(`Found field "${fieldName}" via selector: ${selector}`);
-        return true;
+    // Remove duplicates
+    const uniqueSelectors = [...new Set(selectors.filter(Boolean))];
+    
+    for (const selector of uniqueSelectors) {
+      const element = this.page.locator(selector).first();
+      if (await element.isVisible({ timeout: 2000 }).catch(() => false)) {
+        await element.scrollIntoViewIfNeeded();
+        await this.page.waitForTimeout(300);
+        if (await element.isVisible({ timeout: 1000 }).catch(() => false)) {
+          logger.debug(`Found field "${fieldName}" via selector: ${selector}`);
+          return true;
+        }
       }
     }
     
     // Strategy 5: Check if the field name appears in the page content
-    try {
-      const pageText = await this.page.textContent('body') || '';
-      if (pageText.includes(fieldName)) {
-        // Additional verification - look for it in a form element context
-        const formElement = this.page.locator(`.slds-form-element:has-text("${fieldName}")`);
-        if (await formElement.first().isVisible({ timeout: 1000 }).catch(() => false)) {
-          logger.debug(`Found field "${fieldName}" in form element`);
-          return true;
+    // Try all field name variations
+    for (const nameToCheck of fieldNamesToCheck) {
+      try {
+        const pageText = await this.page.textContent('body') || '';
+        if (pageText.includes(nameToCheck)) {
+          // Additional verification - look for it in a form element context
+          const formElement = this.page.locator(`.slds-form-element:has-text("${nameToCheck}")`);
+          if (await formElement.first().isVisible({ timeout: 2000 }).catch(() => false)) {
+            logger.debug(`Found field "${nameToCheck}" in form element`);
+            return true;
+          }
+          
+          // Check if it's in the record detail area
+          const recordDetail = this.page.locator('records-lwc-highlights-panel, records-record-layout-section');
+          const count = await recordDetail.count();
+          for (let i = 0; i < count; i++) {
+            const detailText = await recordDetail.nth(i).textContent().catch(() => '') || '';
+            if (detailText.includes(nameToCheck)) {
+              logger.debug(`Found field "${nameToCheck}" in record detail area (section ${i})`);
+              return true;
+            }
+          }
         }
-        
-        // Check if it's in the record detail area
-        const recordDetail = this.page.locator('records-lwc-highlights-panel, records-record-layout-section');
-        const detailText = await recordDetail.first().textContent().catch(() => '') || '';
-        if (detailText.includes(fieldName)) {
-          logger.debug(`Found field "${fieldName}" in record detail area`);
-          return true;
-        }
+      } catch {
+        // Continue to next name variation
       }
-    } catch {
-      // Continue
     }
     
-    logger.debug(`Field "${fieldName}" not found`);
+    logger.debug(`Field "${fieldName}" (checked variations: ${fieldNamesToCheck.join(', ')}) not found`);
     return false;
   }
 
@@ -1180,6 +1340,70 @@ export class AccountPage extends BasePage {
         return true;
       }
     }
+    return false;
+  }
+
+  /**
+   * Check if field is marked as required (mandatory)
+   * Looks for asterisk (*) or required indicator
+   */
+  async isFieldRequired(fieldName: string): Promise<boolean> {
+    logger.debug(`Checking if field "${fieldName}" is marked as required`);
+    
+    // Wait for page to be ready
+    await this.page.waitForLoadState('domcontentloaded');
+    
+    // Strategy 1: Look for asterisk (*) next to field label
+    const asteriskSelectors = [
+      `label:has-text("${fieldName}") + span:has-text("*")`,
+      `span:has-text("${fieldName}") + span:has-text("*")`,
+      `dt:has-text("${fieldName}") + span:has-text("*")`,
+      `.slds-form-element__label:has-text("${fieldName}") .slds-required`,
+      `label:has-text("${fieldName}") .slds-required`,
+      `span:has-text("${fieldName}") ~ .slds-required`,
+    ];
+    
+    for (const selector of asteriskSelectors) {
+      if (await this.page.locator(selector).isVisible({ timeout: 1000 }).catch(() => false)) {
+        logger.debug(`Found required indicator for "${fieldName}" via selector: ${selector}`);
+        return true;
+      }
+    }
+    
+    // Strategy 2: Look for field container with required class
+    const requiredContainerSelectors = [
+      `.slds-form-element:has-text("${fieldName}") .slds-required`,
+      `lightning-input-field[data-field="${fieldName}"] .slds-required`,
+      `lightning-combobox[data-field="${fieldName}"] .slds-required`,
+      `records-record-layout-item:has-text("${fieldName}") .slds-required`,
+    ];
+    
+    for (const selector of requiredContainerSelectors) {
+      if (await this.page.locator(selector).isVisible({ timeout: 1000 }).catch(() => false)) {
+        logger.debug(`Found required indicator for "${fieldName}" in container`);
+        return true;
+      }
+    }
+    
+    // Strategy 3: Check if field has required attribute
+    const fieldSelectors = [
+      `lightning-input-field[data-field="${fieldName}"][required]`,
+      `lightning-combobox[data-field="${fieldName}"][required]`,
+      `input[name="${fieldName}"][required]`,
+    ];
+    
+    for (const selector of fieldSelectors) {
+      const element = this.page.locator(selector).first();
+      if (await element.isVisible({ timeout: 1000 }).catch(() => false)) {
+        const isRequired = await element.getAttribute('required').catch(() => null);
+        if (isRequired !== null) {
+          logger.debug(`Found required attribute for "${fieldName}"`);
+          return true;
+        }
+      }
+    }
+    
+    logger.debug(`Field "${fieldName}" is not marked as required`);
     return false;
   }
 

@@ -169,6 +169,46 @@ jobs:
         continue-on-error: true
         shell: bash
       
+      - name: Sync test cases to Automation cycle
+        if: always()
+        env:
+          ENV: ${{ github.event.inputs.environment || 'qa' }}
+          ATLASSIAN_EMAIL: ${{ secrets.ATLASSIAN_EMAIL }}
+          ATLASSIAN_API_TOKEN: ${{ secrets.ATLASSIAN_API_TOKEN }}
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          ZEPHYR_BASE_URL: ${{ secrets.ZEPHYR_BASE_URL }}
+          ZEPHYR_PROJECT_KEY: ${{ secrets.ZEPHYR_PROJECT_KEY }}
+          ZEPHYR_API_TOKEN: ${{ secrets.ZEPHYR_API_TOKEN }}
+        run: |
+          CYCLE_NAME="Automation"
+          
+          echo "🔄 Syncing test cases to cycle: ${CYCLE_NAME}"
+          
+          # Sync test cases based on input type
+          if [ -n "${{ github.event.inputs.work_item }}" ]; then
+            echo "   Syncing test cases for work item: ${{ github.event.inputs.work_item }}"
+            npm run zephyr:SyncToCycle -- \
+              --work-item "${{ github.event.inputs.work_item }}" \
+              --cycle "${CYCLE_NAME}" \
+              --environment "${ENV}" || echo "⚠️  Sync failed, continuing with test execution"
+          elif [ -n "${{ github.event.inputs.tags }}" ]; then
+            echo "   Syncing test cases for tags: ${{ github.event.inputs.tags }}"
+            npm run zephyr:SyncToCycle -- \
+              --tags "${{ github.event.inputs.tags }}" \
+              --cycle "${CYCLE_NAME}" \
+              --environment "${ENV}" || echo "⚠️  Sync failed, continuing with test execution"
+          elif [ -n "${{ github.event.inputs.feature_file }}" ]; then
+            echo "   Syncing test cases for feature file: ${{ github.event.inputs.feature_file }}"
+            npm run zephyr:SyncToCycle -- \
+              --feature "${{ github.event.inputs.feature_file }}" \
+              --cycle "${CYCLE_NAME}" \
+              --environment "${ENV}" || echo "⚠️  Sync failed, continuing with test execution"
+          else
+            echo "⚠️  No work item, tags, or feature file specified. Skipping cycle sync."
+            echo "   Test cases will be added when results are uploaded."
+          fi
+        continue-on-error: true
+
       - name: Run tests
         env:
           ENV: ${{ github.event.inputs.environment || 'qa' }}
@@ -236,23 +276,12 @@ jobs:
           ATLASSIAN_API_TOKEN: ${{ secrets.ATLASSIAN_API_TOKEN }}
           ZEPHYR_BASE_URL: ${{ secrets.ZEPHYR_BASE_URL }}
           ZEPHYR_PROJECT_KEY: ${{ secrets.ZEPHYR_PROJECT_KEY }}
+          ZEPHYR_API_TOKEN: ${{ secrets.ZEPHYR_API_TOKEN }}
         run: |
-          # Generate cycle name if not provided
-          if [ -n "${{ github.event.inputs.cycle_name }}" ]; then
-            CYCLE_NAME="${{ github.event.inputs.cycle_name }}"
-          elif [ -n "${{ github.event.inputs.work_item }}" ]; then
-            # Auto-generate: WorkItem-Environment-Date (e.g., SF-491-QA-2026-01-15)
-            ENV_UPPER=$(echo "${{ github.event.inputs.environment || 'qa' }}" | tr '[:lower:]' '[:upper:]')
-            DATE=$(date +%Y-%m-%d)
-            CYCLE_NAME="${{ github.event.inputs.work_item }}-${ENV_UPPER}-${DATE}"
-          else
-            # Auto-generate: Environment-Date-RunNumber (e.g., QA-2026-01-15-Run123)
-            ENV_UPPER=$(echo "${{ github.event.inputs.environment || 'qa' }}" | tr '[:lower:]' '[:upper:]')
-            DATE=$(date +%Y-%m-%d)
-            CYCLE_NAME="${ENV_UPPER}-${DATE}-Run${{ github.run_number }}"
-          fi
+          # Always use "Automation" cycle for E2E tests
+          CYCLE_NAME="Automation"
           
-          echo "📊 Using test cycle: ${CYCLE_NAME}"
+          echo "📊 Uploading results to cycle: ${CYCLE_NAME}"
           
           # Upload results with cycle name
           if [ -n "${{ github.event.inputs.work_item }}" ]; then

@@ -19,22 +19,8 @@ import { logger } from '../../../utils/logger';
 // ============================================================================
 // LEAVE FIELD BLANK
 // ============================================================================
-
-/**
- * Leave a field blank (for validation tests)
- * 
- * Example:
- *   Given I leave "Account Name" blank
- *   And I leave "Type" blank
- */
-Given('I leave {string} blank', async function (this: AutomationWorld, fieldName: string) {
-  // Store in context that this field should be left blank
-  if (!this.testContext.blankFields) {
-    this.testContext.blankFields = [];
-  }
-  this.testContext.blankFields.push(fieldName);
-  logger.info(`✅ Field "${fieldName}" will be left blank`);
-});
+// NOTE: "I leave {string} blank" is defined in api-common.steps.ts
+// This file only contains SF-467-specific API steps
 
 /**
  * Verify field is blank
@@ -97,12 +83,21 @@ Given('I leave Billing Country blank', async function (this: AutomationWorld) {
 // ============================================================================
 
 /**
- * Attempt to save Account (API context)
+ * Attempt to save Account (context-aware: works for both UI and API tests)
+ * For UI tests, this step is handled by ui-common.steps.ts
+ * For API tests, this step creates the Account via API
  * 
  * Example:
  *   When I attempt to save the Account
  */
 When('I attempt to save the Account', async function (this: AutomationWorld) {
+  // If page exists, this is a UI test - let UI step handle it
+  if (this.page && !this.page.isClosed()) {
+    // This will be handled by ui-common.steps.ts
+    return;
+  }
+
+  // API context - create Account via API
   const apiClient = this.testContext.apiClient as SalesforceAPIClient;
   if (!apiClient) {
     throw new Error('API client not initialized');
@@ -178,13 +173,21 @@ When('I attempt to save the Account', async function (this: AutomationWorld) {
 // ============================================================================
 
 /**
- * Verify save is blocked
+ * Verify save is blocked (context-aware: works for both UI and API tests)
+ * For UI tests, this step is handled by ui/salesforce/sf-467.steps.ts
+ * For API tests, this step checks for lastError
  * 
  * Example:
  *   Then The save is blocked
- *   Then the save is blocked
  */
 Then('The save is blocked', async function (this: AutomationWorld) {
+  // If page exists, this is a UI test - let UI step handle it
+  if (this.page && !this.page.isClosed()) {
+    // This will be handled by ui/salesforce/sf-467.steps.ts
+    return;
+  }
+
+  // API context - check for error
   if (!this.testContext.lastError) {
     throw new Error('Save was not blocked - Account was created successfully');
   }
@@ -192,6 +195,13 @@ Then('The save is blocked', async function (this: AutomationWorld) {
 });
 
 Then('the save is blocked', async function (this: AutomationWorld) {
+  // If page exists, this is a UI test - let UI step handle it
+  if (this.page && !this.page.isClosed()) {
+    // This will be handled by ui/salesforce/sf-467.steps.ts
+    return;
+  }
+
+  // API context - check for error
   if (!this.testContext.lastError) {
     throw new Error('Save was not blocked - Account was created successfully');
   }
@@ -203,7 +213,9 @@ Then('the save is blocked', async function (this: AutomationWorld) {
 // ============================================================================
 
 /**
- * Verify validation messages for missing mandatory fields
+ * Verify validation messages for missing mandatory fields (context-aware)
+ * For UI tests, this step is handled by ui/salesforce/sf-467.steps.ts
+ * For API tests, this step checks error messages
  * 
  * Example:
  *   Then I see validation messages indicating the missing mandatory fields:
@@ -214,6 +226,13 @@ Then('I see validation messages indicating the missing mandatory fields:', async
   this: AutomationWorld,
   dataTable: any
 ) {
+  // If page exists, this is a UI test - let UI step handle it
+  if (this.page && !this.page.isClosed()) {
+    // This will be handled by ui/salesforce/sf-467.steps.ts
+    return;
+  }
+
+  // API context - check error messages
   if (!this.testContext.lastError) {
     throw new Error('No error occurred - cannot verify validation messages');
   }

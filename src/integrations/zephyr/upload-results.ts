@@ -22,6 +22,7 @@ import { globSync } from 'glob';
 import { zephyrClient, ZephyrTestExecutionResult, ZephyrTestCycle } from './client';
 import { confluenceClient } from '../confluence/client';
 import { logger } from '../../utils/logger';
+import { extractProjectPrefix } from '../../utils/helpers';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // INTERFACES
@@ -363,8 +364,18 @@ class UploadManager {
    * Find a test case in Zephyr by ID
    */
   async findTestCase(testCaseId: string): Promise<{ key: string; name: string } | null> {
+    // Extract project key from test case ID (e.g., ST-241-UI-001 -> ST, SF-520-UI-001 -> SF)
+    const extractedProjectKey = extractProjectPrefix(testCaseId);
+    const projectKey = extractedProjectKey || (zephyrClient as any).projectKey || process.env.ZEPHYR_PROJECT_KEY || 'SF';
+    
+    if (extractedProjectKey) {
+      logger.debug(`📋 Using project key "${projectKey}" extracted from test case ID "${testCaseId}"`);
+    } else {
+      logger.warn(`⚠️  Could not extract project key from test case ID "${testCaseId}". Using default: ${projectKey}`);
+    }
+    
     // Search by label (test case ID) - this also searches by name pattern
-    const testCases = await zephyrClient.searchTestCasesByTestCaseId(testCaseId);
+    const testCases = await zephyrClient.searchTestCasesByTestCaseId(testCaseId, projectKey);
     
     if (testCases.length > 0) {
       const tc = testCases[0];
@@ -377,7 +388,6 @@ class UploadManager {
     logger.debug(`Fallback: Searching for test case by name pattern "${testCaseId}:" with pagination`);
     try {
       const isZephyrScaleCloud = (zephyrClient as any).isZephyrScaleCloud;
-      const projectKey = (zephyrClient as any).projectKey || process.env.ZEPHYR_PROJECT_KEY || 'SF';
       
       if (isZephyrScaleCloud) {
         // Use pagination to search through all test cases (not just first 1000)

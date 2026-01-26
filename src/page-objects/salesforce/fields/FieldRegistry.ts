@@ -219,6 +219,84 @@ export const FIELD_CONFIG: Record<string, FieldConfig> = {
     type: 'text',
   },
   
+  'PTY Code': {
+    label: 'PTY Code',
+    apiName: 'PTY_Code__c',
+    type: 'text',
+  },
+  
+  'PTY_Code__c': {
+    label: 'PTY Code',
+    apiName: 'PTY_Code__c',
+    type: 'text',
+  },
+  
+  'Primary Contact': {
+    label: 'Primary Contact',
+    apiName: 'Primary_Contact__c',
+    type: 'lookup',
+  },
+  
+  'Primary_Contact__c': {
+    label: 'Primary Contact',
+    apiName: 'Primary_Contact__c',
+    type: 'lookup',
+  },
+  
+  'Member Previously Known As Name': {
+    label: 'Member Previously Known As Name',
+    apiName: 'Member_Previously_Known_As_Name__c',
+    type: 'text',
+  },
+  
+  'Member_Previously_Known_As_Name__c': {
+    label: 'Member Previously Known As Name',
+    apiName: 'Member_Previously_Known_As_Name__c',
+    type: 'text',
+  },
+  
+  'Distribution Region': {
+    label: 'Distribution Region',
+    apiName: 'Distribution_Region__c',
+    type: 'combobox',
+  },
+  
+  'Distribution_Region__c': {
+    label: 'Distribution Region',
+    apiName: 'Distribution_Region__c',
+    type: 'combobox',
+  },
+  
+  'Written Accounting Period Effective From': {
+    label: 'Written Accounting Period Effective From',
+    apiName: 'Written_Accounting_Period_Effective_From__c',
+    type: 'date',
+  },
+  
+  'Written_Accounting_Period_Effective_From__c': {
+    label: 'Written Accounting Period Effective From',
+    apiName: 'Written_Accounting_Period_Effective_From__c',
+    type: 'date',
+  },
+  
+  'Claims Production Period Effective From': {
+    label: 'Claims Production Period Effective From',
+    apiName: 'Claims_Production_Period_Effective_From__c',
+    type: 'date',
+  },
+  
+  'Claims_Production_Period_Effective_From__c': {
+    label: 'Claims Production Period Effective From',
+    apiName: 'Claims_Production_Period_Effective_From__c',
+    type: 'date',
+  },
+  
+  'NumberOfEmployees': {
+    label: 'Employees',
+    apiName: 'NumberOfEmployees',
+    type: 'number',
+  },
+  
   // ════════════════════════════════════════════════════════════════════════════
   // ACCOUNT FIELDS - CONTACT INFORMATION
   // ════════════════════════════════════════════════════════════════════════════

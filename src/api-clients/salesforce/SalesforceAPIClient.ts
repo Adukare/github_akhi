@@ -40,7 +40,10 @@ export class SalesforceAPIClient extends BaseAPIClient {
       const authResult = await SalesforceJWTAuth.authenticate();
       
       this.setAccessToken(authResult.accessToken);
-      this.baseURL = authResult.instanceUrl;
+      // Ensure baseURL doesn't have trailing slash
+      this.baseURL = authResult.instanceUrl.replace(/\/$/, '');
+      logger.info(`Using Salesforce instance URL: ${this.baseURL}`);
+      logger.info(`API Version: ${this.apiVersion}`);
 
       logger.info('JWT authentication successful');
       return authResult.accessToken;
@@ -57,10 +60,41 @@ export class SalesforceAPIClient extends BaseAPIClient {
    * Get API endpoint URL
    */
   private getAPIEndpoint(path: string): string {
-    // Strip 'v' prefix from API version if present (e.g., "v60.0" -> "60.0")
-    const apiVersion = this.apiVersion.startsWith('v') ? this.apiVersion.substring(1) : this.apiVersion;
+    // Keep 'v' prefix if present (Salesforce accepts both v60.0 and 60.0, but v60.0 is more standard)
+    const apiVersion = this.apiVersion.startsWith('v') ? this.apiVersion : `v${this.apiVersion}`;
     return `/services/data/${apiVersion}${path}`;
   }
+
+  /**
+   * Try alternative API versions if the default fails
+   */
+  private async tryAlternativeApiVersions(endpointPath: string): Promise<any> {
+    const alternativeVersions = ['58.0', '59.0', '57.0', '56.0'];
+    const currentVersion = this.apiVersion.startsWith('v') ? this.apiVersion.substring(1) : this.apiVersion;
+    
+    // Try alternatives (skip current since it already failed)
+    const versionsToTry = alternativeVersions.filter(v => v !== currentVersion);
+    
+    for (const version of versionsToTry) {
+      try {
+        const testEndpoint = `/services/data/${version}${endpointPath}`;
+        logger.debug(`Trying API version ${version}...`);
+        const response = await this.get(testEndpoint);
+        if (this.isSuccess(response)) {
+          logger.info(`✅ API version ${version} works! Using this version for future calls.`);
+          // Update API version for future calls
+          this.apiVersion = `v${version}`;
+          return await this.parseJSON<SalesforceResponse>(response);
+        }
+      } catch (error: any) {
+        logger.debug(`API version ${version} failed: ${error.message}`);
+        continue;
+      }
+    }
+    
+    throw new Error(`All API versions failed. Tried: ${currentVersion}, ${versionsToTry.join(', ')}`);
+  }
+
 
   /**
    * Create a record
@@ -100,15 +134,30 @@ export class SalesforceAPIClient extends BaseAPIClient {
   async getRecord(sobjectType: string, recordId: string): Promise<SalesforceResponse> {
     const endpoint = this.getAPIEndpoint(`/sobjects/${sobjectType}/${recordId}`);
     logger.info(`Getting ${sobjectType} record: ${recordId}`);
+    logger.debug(`Full URL will be: ${this.baseURL}${endpoint}`);
 
-    const response = await this.get(endpoint);
+    try {
+      const response = await this.get(endpoint);
 
-    if (!this.isSuccess(response)) {
-      const errorText = await response.text();
-      throw new Error(`Failed to get record: ${errorText}`);
+      if (!this.isSuccess(response)) {
+        // If 404, try alternative API versions
+        if (response.status() === 404) {
+          logger.warn(`API version ${this.apiVersion} returned 404, trying alternative versions...`);
+          return await this.tryAlternativeApiVersions(`/sobjects/${sobjectType}/${recordId}`);
+        }
+        const errorText = await response.text();
+        throw new Error(`Failed to get record: ${errorText}`);
+      }
+
+      return await this.parseJSON<SalesforceResponse>(response);
+    } catch (error: any) {
+      // If error contains NOT_FOUND, try alternative API versions
+      if (error.message.includes('NOT_FOUND') || error.message.includes('404')) {
+        logger.warn(`getRecord failed with 404, trying alternative API versions...`);
+        return await this.tryAlternativeApiVersions(`/sobjects/${sobjectType}/${recordId}`);
+      }
+      throw error;
     }
-
-    return await this.parseJSON<SalesforceResponse>(response);
   }
 
   /**
@@ -149,22 +198,36 @@ export class SalesforceAPIClient extends BaseAPIClient {
    * Query records using SOQL
    */
   async query(soql: string): Promise<SalesforceResponse> {
-    const endpoint = this.getAPIEndpoint(`/query/`);
     logger.info(`Executing SOQL query: ${soql.replace(/\s+/g, ' ').trim()}`);
 
     // URL encode the SOQL query properly
     const encodedSoql = encodeURIComponent(soql.replace(/\s+/g, ' ').trim());
+    
+    // Build full URL with query parameter (like test script does)
+    const endpoint = `${this.getAPIEndpoint(`/query/`)}?q=${encodedSoql}`;
 
-    const response = await this.get(endpoint, {
-      params: { q: encodedSoql },
-    });
+    try {
+      const response = await this.get(endpoint);
 
-    if (!this.isSuccess(response)) {
-      const errorText = await response.text();
-      throw new Error(`Query failed: ${errorText}`);
+      if (!this.isSuccess(response)) {
+        // If 404, try alternative API versions
+        if (response.status() === 404) {
+          logger.warn(`API version ${this.apiVersion} returned 404, trying alternative versions...`);
+          return await this.tryAlternativeApiVersions(`/query/?q=${encodedSoql}`);
+        }
+        const errorText = await response.text();
+        throw new Error(`Query failed: ${errorText}`);
+      }
+
+      return await this.parseJSON<SalesforceResponse>(response);
+    } catch (error: any) {
+      // If error contains NOT_FOUND, try alternative API versions
+      if (error.message.includes('NOT_FOUND') || error.message.includes('404')) {
+        logger.warn(`Query failed with 404, trying alternative API versions...`);
+        return await this.tryAlternativeApiVersions(`/query/?q=${encodedSoql}`);
+      }
+      throw error;
     }
-
-    return await this.parseJSON<SalesforceResponse>(response);
   }
 
   /**

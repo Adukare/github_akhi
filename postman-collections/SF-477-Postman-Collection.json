@@ -267,6 +267,82 @@
           "response": []
         },
         {
+          "name": "SF-477-API-003 - Verify Lead Before Conversion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Lead exists and is not converted\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.Id).to.not.be.undefined;",
+                  "    ",
+                  "    if (jsonData.IsConverted === true) {",
+                  "        console.error('❌ Lead is already converted! Cannot convert again.');",
+                  "        pm.expect.fail('Lead is already converted. IsConverted = true');",
+                  "        return;",
+                  "    }",
+                  "    ",
+                  "    console.log('✅ Lead verified:');",
+                  "    console.log('  Lead ID: ' + jsonData.Id);",
+                  "    console.log('  Status: ' + jsonData.Status);",
+                  "    console.log('  IsConverted: ' + jsonData.IsConverted);",
+                  "    console.log('  Company: ' + (jsonData.Company || 'N/A'));",
+                  "    ",
+                  "    if (!jsonData.Id) {",
+                  "        pm.expect.fail('Lead ID is missing');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var leadId = pm.collectionVariables.get('lead_id_eu');",
+                  "if (!leadId) {",
+                  "    throw new Error('lead_id_eu variable is not set. Please run the Create Lead with Annual_GWP_Estimate_Year_1__c (EU) request first.');",
+                  "}",
+                  "console.log('Verifying Lead before conversion: ' + leadId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Lead/{{lead_id_eu}}?fields=Id,Status,IsConverted,Company,FirstName,LastName",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "data",
+                "{{api_version}}",
+                "sobjects",
+                "Lead",
+                "{{lead_id_eu}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "Id,Status,IsConverted,Company,FirstName,LastName"
+                }
+              ]
+            },
+            "description": "Verify Lead exists and is not already converted before attempting conversion\n\n**Test:** SF-477-API-003 (Diagnostic)\n**Purpose:** Check Lead status before conversion to diagnose 404 errors\n**Checks:**\n- Lead ID exists\n- Lead is not already converted (IsConverted = false)\n- Lead Status is valid"
+          },
+          "response": []
+        },
+        {
           "name": "SF-477-API-003 - Convert Lead to Opportunity",
           "event": [
             {
@@ -274,6 +350,42 @@
               "script": {
                 "exec": [
                   "pm.test(\"Status code is 200\", function () {",
+                  "    if (pm.response.code !== 200) {",
+                  "        console.error('❌ Request failed with status: ' + pm.response.code);",
+                  "        console.error('Response: ' + pm.response.text());",
+                  "        ",
+                  "        if (pm.response.code === 404) {",
+                  "            console.error('');",
+                  "            console.error('═══════════════════════════════════════════════════════════');",
+                  "            console.error('404 ERROR - TROUBLESHOOTING GUIDE:');",
+                  "            console.error('═══════════════════════════════════════════════════════════');",
+                  "            console.error('');",
+                  "            console.error('Possible causes:');",
+                  "            console.error('1. Lead ID does not exist or is invalid');",
+                  "            console.error('   → Check if lead_id_eu variable is set correctly');",
+                  "            console.error('   → Run \"Verify Lead Before Conversion\" request first');",
+                  "            console.error('');",
+                  "            console.error('2. API user lacks \"Convert Leads\" permission');",
+                  "            console.error('   → Setup → Users → [Your API User] → Permission Sets');",
+                  "            console.error('   → Ensure \"Convert Leads\" permission is granted');",
+                  "            console.error('');",
+                  "            console.error('3. Lead conversion via API is disabled in org');",
+                  "            console.error('   → Setup → Lead Settings → Check API conversion settings');",
+                  "            console.error('');",
+                  "            console.error('4. Lead is already converted');",
+                  "            console.error('   → Check IsConverted field (should be false)');",
+                  "            console.error('   → Run \"Verify Lead Before Conversion\" request');",
+                  "            console.error('');",
+                  "            console.error('5. API version issue');",
+                  "            console.error('   → Currently using v58.0');",
+                  "            console.error('   → Try v60.0 or check org API version support');",
+                  "            console.error('');",
+                  "            console.error('═══════════════════════════════════════════════════════════');",
+                  "        }",
+                  "        ",
+                  "        pm.expect.fail('Expected status 200, got ' + pm.response.code);",
+                  "        return;",
+                  "    }",
                   "    pm.response.to.have.status(200);",
                   "});",
                   "",
@@ -302,7 +414,8 @@
                   "if (!leadId) {",
                   "    throw new Error('lead_id_eu variable is not set. Please run the Create Lead with Annual_GWP_Estimate_Year_1__c (EU) request first.');",
                   "}",
-                  "console.log('Converting Lead: ' + leadId);"
+                  "console.log('Converting Lead: ' + leadId);",
+                  "console.log('Using endpoint: /services/data/v58.0/sobjects/Lead/' + leadId + '/convert');"
                 ],
                 "type": "text/javascript"
               }
@@ -318,24 +431,24 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"leadId\": \"{{lead_id_eu}}\",\n  \"convertedStatus\": \"Qualified\",\n  \"doNotCreateOpportunity\": false,\n  \"opportunityName\": \"SF-477 Test Opportunity EU\"\n}"
+              "raw": "{\n  \"convertedStatus\": \"Qualified\",\n  \"doNotCreateOpportunity\": false,\n  \"opportunityName\": \"SF-477 Test Opportunity EU\",\n  \"overwriteLeadSource\": false\n}"
             },
             "url": {
-              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Lead/{{lead_id_eu}}/convert",
+              "raw": "{{base_url}}/services/data/v58.0/sobjects/Lead/{{lead_id_eu}}/convert",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "services",
                 "data",
-                "{{api_version}}",
+                "v58.0",
                 "sobjects",
                 "Lead",
                 "{{lead_id_eu}}",
                 "convert"
               ]
             },
-            "description": "Convert Lead to Opportunity\n\n**Test:** SF-477-API-003\n**Purpose:** Convert Lead and verify Annual_GWP_Estimate_Year_1__c maps to Opportunity\n**Expected:** Opportunity should have Annual_GWP_Estimate_Year_1__c populated from Lead"
+            "description": "Convert Lead to Opportunity\n\n**Test:** SF-477-API-003\n**Purpose:** Convert Lead and verify Annual_GWP_Estimate_Year_1__c maps to Opportunity\n**Expected:** Opportunity should have Annual_GWP_Estimate_Year_1__c populated from Lead\n\n**Note:** Using API version v58.0 for Lead conversion (as per SalesforceAPIClient implementation). The leadId is in the URL path, not in the request body."
           },
           "response": []
         },
@@ -575,17 +688,17 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"leadId\": \"{{lead_id_owned}}\",\n  \"convertedStatus\": \"Qualified\",\n  \"doNotCreateOpportunity\": false,\n  \"opportunityName\": \"SF-477 Test Opportunity Owned\"\n}"
+              "raw": "{\n  \"convertedStatus\": \"Qualified\",\n  \"doNotCreateOpportunity\": false,\n  \"opportunityName\": \"SF-477 Test Opportunity Owned\",\n  \"overwriteLeadSource\": false\n}"
             },
             "url": {
-              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Lead/{{lead_id_owned}}/convert",
+              "raw": "{{base_url}}/services/data/v58.0/sobjects/Lead/{{lead_id_owned}}/convert",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "services",
                 "data",
-                "{{api_version}}",
+                "v58.0",
                 "sobjects",
                 "Lead",
                 "{{lead_id_owned}}",
@@ -692,17 +805,17 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"leadId\": \"{{lead_id_mission}}\",\n  \"convertedStatus\": \"Qualified\",\n  \"doNotCreateOpportunity\": false,\n  \"opportunityName\": \"SF-477 Test Opportunity Mission\"\n}"
+              "raw": "{\n  \"convertedStatus\": \"Qualified\",\n  \"doNotCreateOpportunity\": false,\n  \"opportunityName\": \"SF-477 Test Opportunity Mission\",\n  \"overwriteLeadSource\": false\n}"
             },
             "url": {
-              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Lead/{{lead_id_mission}}/convert",
+              "raw": "{{base_url}}/services/data/v58.0/sobjects/Lead/{{lead_id_mission}}/convert",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "services",
                 "data",
-                "{{api_version}}",
+                "v58.0",
                 "sobjects",
                 "Lead",
                 "{{lead_id_mission}}",
@@ -817,17 +930,17 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"leadId\": \"{{lead_id_for_sync}}\",\n  \"convertedStatus\": \"Qualified\",\n  \"doNotCreateOpportunity\": false,\n  \"opportunityName\": \"SF-477 Test Opportunity Sync\"\n}"
+              "raw": "{\n  \"convertedStatus\": \"Qualified\",\n  \"doNotCreateOpportunity\": false,\n  \"opportunityName\": \"SF-477 Test Opportunity Sync\",\n  \"overwriteLeadSource\": false\n}"
             },
             "url": {
-              "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Lead/{{lead_id_for_sync}}/convert",
+              "raw": "{{base_url}}/services/data/v58.0/sobjects/Lead/{{lead_id_for_sync}}/convert",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "services",
                 "data",
-                "{{api_version}}",
+                "v58.0",
                 "sobjects",
                 "Lead",
                 "{{lead_id_for_sync}}",

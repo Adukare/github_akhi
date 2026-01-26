@@ -421,6 +421,76 @@ Then('the event action is populated', async function (this: AutomationWorld) {
  * Generic step to verify no Platform Event is published
  * Usage: Then no {eventType} Platform Event is published
  */
+/**
+ * Generic step to verify a Platform Event is published
+ * Usage: Then a/an {eventType} Platform Event is published
+ * Matches both "a Account" and "an Account" patterns
+ */
+Then(/^(?:a|an) (.+) Platform Event is published$/, async function (this: AutomationWorld, eventType: string) {
+  // Use events already received via Streaming API (if available)
+  let events = this.testContext.platformEvents || [];
+  let latestEvent = this.testContext.latestPlatformEvent;
+
+  // If no events from previous step, and we have a streaming client, try waiting for event
+  if (events.length === 0 && this.testContext.streamingClient) {
+    const streamingClient = this.testContext.streamingClient as SalesforceStreamingClient;
+    
+    // Get record ID from context (could be accountId, contactId, accountTeamMemberId, etc.)
+    const recordId = this.testContext.accountId || 
+                     this.testContext.contactId || 
+                     this.testContext.accountTeamMemberId ||
+                     this.testContext.countryId ||
+                     this.testContext.recordId;
+    
+    if (recordId) {
+      try {
+        logger.info(`⏳ Waiting for ${eventType} Platform Event via Streaming API (timeout: 10s)...`);
+        const event = await streamingClient.waitForEvent(
+          { recordId: recordId },
+          10000 // 10 seconds
+        );
+
+        // Convert to PlatformEvent format
+        const platformEvent: PlatformEvent = {
+          Id: event.event.EventUuid,
+          CreatedDate: event.payload.CreatedDate,
+          CreatedById: event.payload.CreatedById,
+          RecordId__c: event.payload.RecordId__c,
+          Identifier__c: event.payload.Identifier__c,
+          EventUuid: event.event.EventUuid,
+          ReplayId: event.event.replayId.toString(),
+          EventApiName: event.event.EventApiName,
+        };
+
+        events = [platformEvent];
+        latestEvent = platformEvent;
+        this.testContext.platformEvents = events;
+        this.testContext.latestPlatformEvent = latestEvent;
+      } catch (streamingError: any) {
+        logger.warn(`⚠️  Streaming API failed: ${streamingError.message}`);
+      }
+    }
+  }
+
+  if (events.length === 0) {
+    // Streaming API is the only way to verify events in this environment
+    logger.warn(`⚠️  No ${eventType} Platform Events found via Streaming API.`);
+    logger.warn(`   To verify events, subscribe to Streaming API BEFORE the event is published.`);
+    throw new Error(
+      `No ${eventType} Platform Event found. Platform Events must be verified via Streaming API ` +
+      '(subscribe BEFORE the event is published).'
+    );
+  }
+
+  logger.info(`✅ ${eventType} Platform Event is published (${events.length} event(s) found)`);
+  if (latestEvent) {
+    logger.info(`   Event ID: ${latestEvent.Id}`);
+    logger.info(`   RecordId__c: ${latestEvent.RecordId__c}`);
+    logger.info(`   Identifier__c: ${latestEvent.Identifier__c}`);
+    logger.info(`   CreatedDate: ${latestEvent.CreatedDate}`);
+  }
+});
+
 Then(/^no (.+) Platform Event is published$/, async function (this: AutomationWorld, eventType: string) {
   const events = this.testContext.platformEvents || [];
   if (events.length > 0) {

@@ -123,19 +123,21 @@ export class JiraClient {
   /**
    * Search issues using JQL
    */
-  async searchIssues(jql: string): Promise<JiraIssue[]> {
-    logger.info(`Searching Jira issues with JQL: ${jql}`);
+  async searchIssues(jql: string, startAt: number = 0, maxResults: number = 1000): Promise<{ issues: JiraIssue[]; total?: number; startAt?: number; maxResults?: number }> {
+    logger.info(`Searching Jira issues with JQL: ${jql} (startAt: ${startAt}, maxResults: ${maxResults})`);
 
     try {
-      // Use the new /rest/api/3/search/jql endpoint (migrated from /rest/api/3/search)
-      const { data } = await this.client.post<{ issues: JiraIssue[] }>('search/jql', {
+      // Use /rest/api/3/search/jql endpoint (required migration from /search)
+      // The endpoint accepts: { jql: string, fields?: string[], startAt?: number, maxResults?: number }
+      const { data } = await this.client.post<{ issues: JiraIssue[]; total?: number; startAt?: number; maxResults?: number }>('search/jql', {
         jql,
-        fields: ['summary', 'description', 'issuetype', 'status', 'labels'],
-        maxResults: 1000,
+        fields: ['summary', 'description', 'issuetype', 'status', 'labels', 'updated', 'resolutiondate', 'issuelinks'],
+        ...(startAt > 0 && { startAt }),
+        ...(maxResults !== 1000 && { maxResults }),
       });
 
-      logger.info(`Found ${data.issues.length} issues`);
-      return data.issues;
+      logger.info(`Found ${data.issues.length} issues${data.total ? ` (total: ${data.total})` : ''}`);
+      return data;
     } catch (error: any) {
       logger.error(`JQL search failed: ${error.message}`);
       if (error.response?.data) {

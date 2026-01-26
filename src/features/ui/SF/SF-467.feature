@@ -255,6 +255,405 @@ Feature: SF-467 - Account Page Layout/Fields Updates
     Then the Account should be created successfully
     And I take a screenshot as evidence
 
+  # ══════════════════════════════════════════════════════════════════════════
+  # UNIVERSAL FIELDS VISIBILITY
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-UI-007 @universal @positive @p1
+  Scenario Outline: Universal fields are visible for any Account Type
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    When The Account page layout renders
+    Then The following fields are visible:
+      | Field                                      |
+      | Account Name                               |
+      | Phone                                      |
+      | Website                                    |
+      | Ticker Symbol                              |
+      | Type                                       |
+      | Account_Status__c                          |
+      | Ownership                                  |
+      | NumberOfEmployees                          |
+      | Billing Address                            |
+      | PTY_Code__c                                |
+      | Party_Code__c                              |
+      | Primary_Contact__c                         |
+      | Member_Previously_Known_As_Name__c         |
+      | Description__c                             |
+      | Region__c                                  |
+      | Distribution_Region__c                     |
+      | Data_Source_Written__c                     |
+      | Data_Source_Claims__c                      |
+      | Written_Accounting_Period_Effective_From__c|
+      | Claims_Production_Period_Effective_From__c |
+      | Admission_Status__c                        |
+      | Functional_Currency__c                     |
+      | Affiliate_Non_Affiliate__c                 |
+    And "Account Name" is marked mandatory
+    And "Type" is marked mandatory
+    And "Ownership" is marked mandatory
+    And "Billing Address" is visible
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType              |
+      | Acquisition Company      |
+      | Agency                   |
+      | Agency Branch            |
+      | Distribution Partner     |
+      | Group                    |
+      | Insurer                  |
+      | Insurer Branch           |
+      | Legal Entity             |
+      | Member                   |
+      | Non-Member MGA           |
+      | Placing Broker           |
+      | Reinsurance Broker       |
+      | Reinsurer                |
+      | Reinsurer Branch         |
+      | Service Company          |
+      | Third Party Administrator (TPA) |
+      | TPA Group                |
+
+  @SF-467 @SF-467-UI-008 @universal @negative @p1
+  Scenario Outline: Universal mandatory fields block save when missing
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    And I leave "Account Name" blank
+    And I leave "Type" blank
+    And I leave "Ownership" blank
+    When I attempt to save the Account
+    Then The save is blocked
+    And I see validation messages indicating the missing mandatory fields:
+      | Field        |
+      | Account Name |
+      | Type         |
+      | Ownership    |
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType |
+      | Member      |
+      | Insurer     |
+      | Third Party Administrator (TPA) |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # HIDDEN FIELDS
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-UI-009 @hidden @layout @p2
+  Scenario Outline: Globally hidden fields do not appear on any Account page layout
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    When The Account page layout renders
+    Then None of the following fields are visible anywhere on the page:
+      | Field                          |
+      | Rating                         |
+      | Email Address                  |
+      | Fax                            |
+      | AccountNumber                  |
+      | Site                           |
+      | Industry                       |
+      | SIC                            |
+      | Shipping Address               |
+      | Number_of_Locations__c         |
+      | Investment_Status__c           |
+      | Account_Team_Roles__c          |
+      | AccountSource                  |
+      | Annual_GWP_Estimate_Year_1__c  |
+      | Referring_Contact__c           |
+      | POS_FSCS_Exposure__c           |
+      | SicDesc                        |
+      | Estimated_Onboarding_Date_c    |
+      | First_Written_Premium_Date_c   |
+      | Reinsurance_Arrangements_c     |
+      | FOS_FSCS_Exposure_c            |
+      | CurrencyIsoCode                |
+      | ParentID                       |
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType        |
+      | Member             |
+      | Insurer            |
+      | Third Party Administrator (TPA) |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # MEMBER-ONLY FIELDS
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-UI-010 @member-only @visibility @positive @p2
+  Scenario Outline: Member-only fields are visible for Member and Non-Member MGA account types
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    When The Account page layout renders
+    Then The following fields are visible:
+      | Field                                |
+      | AnnualRevenue                        |
+      | Upsell_Opportunity__c                |
+      | Current_Program_Expiration_Date__c   |
+      | Onboarded_Date__c                    |
+      | Binding_Authority_Limited__c         |
+      | Binding_Authority_Limitation_Reason__c |
+      | Runoff__c                            |
+      | Runoff_Effective_Date__c             |
+      | Closeout_Date__c                     |
+      | Runoff_TPA_Date__c                   |
+      | Broker_Sourced__c                    |
+      | Broker_Sourced_Name__c               |
+      | Incumbent_Carrier__c                 |
+      | Initiate_Offboarding__c              |
+      | Initiate_Runoff__c                   |
+      | Proposed_Effective_Date__c           |
+      | Target_Insured_Industry_Size__c      |
+      | Discontinued_Date__c                 |
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType    |
+      | Member         |
+      | Non-Member MGA |
+
+  @SF-467 @SF-467-UI-011 @member-only @visibility @negative @p2
+  Scenario Outline: Member-only fields are hidden for non-Member account types
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    When The Account page layout renders
+    Then None of the Member-only fields are visible on the page
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType              |
+      | Insurer                  |
+      | Agency                   |
+      | Group                    |
+      | Third Party Administrator (TPA) |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # FUNCTIONAL CURRENCY
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-UI-012 @functional-currency @positive @p1
+  Scenario Outline: Functional_Currency__c is mandatory for specific account types
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    When The Account page layout renders
+    Then "Functional_Currency__c" is visible
+    And "Functional_Currency__c" is marked mandatory
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType      |
+      | Insurer          |
+      | Insurer Branch   |
+      | Reinsurer        |
+
+  @SF-467 @SF-467-UI-013 @functional-currency @negative @p1
+  Scenario Outline: Save is blocked when Functional_Currency__c is missing for mandatory types
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    And I provide all other mandatory fields
+    And I leave "Functional_Currency__c" blank
+    When I attempt to save the Account
+    Then The save is blocked
+    And I see a validation message that "Functional_Currency__c" is required
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType      |
+      | Insurer          |
+      | Insurer Branch   |
+      | Reinsurer        |
+
+  @SF-467 @SF-467-UI-014 @functional-currency @positive @p2
+  Scenario Outline: Functional_Currency__c is optional but visible for other account types
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    When The Account page layout renders
+    Then "Functional_Currency__c" is visible
+    And "Functional_Currency__c" is not marked mandatory
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType          |
+      | Member               |
+      | Agency               |
+      | Reinsurer Branch     |
+      | Third Party Administrator (TPA) |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # ADMISSION STATUS
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-UI-015 @admission-status @negative @p2
+  Scenario: Save is blocked when Admission_Status__c is missing for Insurer accounts
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "Insurer"
+    And I provide all other mandatory fields
+    And I leave "Admission_Status__c" blank
+    When I attempt to save the Account
+    Then The save is blocked
+    And I see a validation message that "Admission_Status__c" is required
+    And I take a screenshot as evidence
+
+  @SF-467 @SF-467-UI-016 @admission-status @positive @p2
+  Scenario Outline: Admission_Status__c is hidden but populated as "Not Applicable" for non-Insurer accounts
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    When The Account page layout renders
+    Then "Admission_Status__c" is not visible on the page
+    When I save the Account successfully
+    Then "Admission_Status__c" is populated with the default value "Not Applicable"
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType              |
+      | Member                   |
+      | Agency                   |
+      | Reinsurer                |
+      | Third Party Administrator (TPA) |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # AFFILIATE NON-AFFILIATE
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-UI-017 @affiliate @positive @p1
+  Scenario Outline: Affiliate_Non_Affiliate__c is mandatory for selected account types
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    When The Account page layout renders
+    Then "Affiliate_Non_Affiliate__c" is visible
+    And "Affiliate_Non_Affiliate__c" is marked mandatory
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType      |
+      | Member           |
+      | Insurer          |
+      | Insurer Branch   |
+      | Group            |
+      | Reinsurer        |
+
+  @SF-467 @SF-467-UI-018 @affiliate @negative @p1
+  Scenario Outline: Save is blocked when Affiliate_Non_Affiliate__c is missing for mandatory types
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    And I provide all other mandatory fields
+    And I leave "Affiliate_Non_Affiliate__c" blank
+    When I attempt to save the Account
+    Then The save is blocked
+    And I see a validation message that "Affiliate_Non_Affiliate__c" is required
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType      |
+      | Member           |
+      | Insurer          |
+      | Group            |
+
+  @SF-467 @SF-467-UI-019 @affiliate @positive @p2
+  Scenario Outline: Affiliate_Non_Affiliate__c is optional for other account types
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    When The Account page layout renders
+    Then "Affiliate_Non_Affiliate__c" is visible
+    And "Affiliate_Non_Affiliate__c" is not marked mandatory
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType          |
+      | Agency               |
+      | Placing Broker       |
+      | Legal Entity         |
+      | Reinsurer Branch     |
+      | Service Company      |
+      | Third Party Administrator (TPA) |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # DATA SOURCE AND EFFECTIVE-FROM FIELDS
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-UI-020 @data-source @positive @p1
+  Scenario: Data_Source_Written__c is required when Account Type is Member and Status is Onboarding
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "Member"
+    And I set "Account_Status__c" to "Onboarding"
+    When The Account page layout renders
+    Then "Data_Source_Written__c" is visible
+    And "Data_Source_Written__c" is marked mandatory
+    And I take a screenshot as evidence
+
+  @SF-467 @SF-467-UI-021 @effective-from @positive @p2
+  Scenario Outline: Effective-From fields are required when Data Source is Platform
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    And I set "<DataSourceField>" to "Platform"
+    When The Account page layout renders
+    Then "<EffectiveFromField>" is visible
+    And "<EffectiveFromField>" is marked mandatory
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType              | DataSourceField         | EffectiveFromField                          |
+      | Member                   | Data_Source_Written__c  | Written_Accounting_Period_Effective_From__c |
+      | Third Party Administrator (TPA) | Data_Source_Claims__c   | Claims_Production_Period_Effective_From__c  |
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # PAGE LAYOUT
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-467 @SF-467-UI-022 @layout @positive @p2
+  Scenario Outline: Each Account Type has a dedicated page layout and only shows allowed fields
+    Given I am logged in as a "Accelerant - System administrator" user
+    And I navigate to the Account object list
+    And I click New to create a Account
+    And I select Account Type "<AccountType>"
+    When The Account page layout renders
+    Then The layout displayed is the dedicated layout for "<AccountType>"
+    And It shows only fields that are defined as visible for "<AccountType>"
+    And It hides all globally hidden fields
+    And It applies conditional visibility rules (Member-only, Insurer-only, etc.)
+    And I take a screenshot as evidence
+
+    Examples:
+      | AccountType              |
+      | Member                   |
+      | Non-Member MGA           |
+      | Insurer                  |
+      | Reinsurer Branch         |
+      | Third Party Administrator (TPA) |
+      | TPA Group                |
+
 
   # ══════════════════════════════════════════════════════════════════════════
   # V3.0 COVERAGE ANALYSIS (Based on Summary of Understanding)

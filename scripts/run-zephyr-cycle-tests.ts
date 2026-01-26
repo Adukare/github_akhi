@@ -390,6 +390,35 @@ async function main() {
 
     // Step 4/5: Upload results to Zephyr
     const uploadStepNum = options.cycleName ? '5' : '4';
+    
+    // Check if report exists before attempting upload
+    const fs = require('fs');
+    const path = require('path');
+    const possibleReportPaths = [
+      path.join(process.cwd(), 'reports', 'json', 'cucumber-report.json'),
+      path.join(process.cwd(), 'reports', 'cucumber-report.json'),
+      path.join(process.cwd(), 'cucumber-report.json')
+    ];
+    
+    let reportFound = false;
+    let reportPath = '';
+    for (const reportFile of possibleReportPaths) {
+      if (fs.existsSync(reportFile)) {
+        reportFound = true;
+        reportPath = reportFile;
+        console.log(`\n✅ Found test report: ${reportPath}`);
+        break;
+      }
+    }
+    
+    if (!reportFound) {
+      console.error(`\n❌ Error: No test report found. Cannot upload to Zephyr Scale.`);
+      console.error(`   Checked locations:`);
+      possibleReportPaths.forEach(p => console.error(`   - ${p}`));
+      console.error(`   Please ensure tests completed and generated a report.`);
+      process.exit(1);
+    }
+    
     if (options.cycleName) {
       console.log(`\n📤 Step ${uploadStepNum}: Uploading results to Zephyr Scale cycle "${options.cycleName}"...`);
       let uploadCommand: string;
@@ -408,9 +437,11 @@ async function main() {
         });
         console.log(`\n✅ Results uploaded to cycle "${options.cycleName}"`);
       } catch (error: any) {
-        console.error(`\n⚠️  Warning: Failed to upload results to Zephyr Scale`);
+        console.error(`\n❌ Error: Failed to upload results to Zephyr Scale`);
+        console.error(`   Error: ${error.message}`);
         console.error(`   You can manually upload results using:`);
         console.error(`   ${uploadCommand}`);
+        process.exit(1);
       }
     } else if (options.workItem) {
       console.log(`\n📤 Step ${uploadStepNum}: Uploading results to Zephyr Scale...`);
@@ -425,9 +456,11 @@ async function main() {
         });
         console.log(`\n✅ Results uploaded for work item "${options.workItem}"`);
       } catch (error: any) {
-        console.error(`\n⚠️  Warning: Failed to upload results to Zephyr Scale`);
+        console.error(`\n❌ Error: Failed to upload results to Zephyr Scale`);
+        console.error(`   Error: ${error.message}`);
         console.error(`   You can manually upload results using:`);
         console.error(`   ${uploadCommand}`);
+        process.exit(1);
       }
     }
 

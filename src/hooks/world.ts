@@ -439,6 +439,27 @@ export class AutomationWorld extends World {
     
     this.apiContext = this.context.request;
 
+    // CRITICAL FIX: Authenticate browser session for API tests
+    // API tests need browser context for APIRequestContext, but if UI steps are used,
+    // the browser must be authenticated to avoid getting stuck on login page
+    if (this.context && !this.testContext.browserAuthenticated) {
+      try {
+        // Ensure page exists (create if needed)
+        if (!this.page) {
+          this.page = await this.context.newPage();
+        }
+        
+        logger.info('Authenticating browser session for API test (to support UI steps if needed)...');
+        const { SalesforceUIAuth } = await import('../utils/salesforce-auth');
+        await SalesforceUIAuth.authenticateWithJWT(this.page);
+        this.testContext.browserAuthenticated = true;
+        logger.info('Browser session authenticated for API test');
+      } catch (error: any) {
+        logger.warn(`Browser authentication for API test failed (may not be needed): ${error.message}`);
+        // Don't throw - API tests can work without browser auth if they only use API steps
+      }
+    }
+
     logger.info('API context initialized successfully');
   }
 

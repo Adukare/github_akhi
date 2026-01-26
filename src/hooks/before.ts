@@ -119,10 +119,11 @@ Before(async function (this: AutomationWorld, scenario: any) {
     }
   }
   
-  // Initialize API context for API tests
-  if (tagNames.includes('@api')) {
+  // Initialize API context for API tests and integration tests
+  // Integration tests need API access to both Salesforce and Dynamics
+  if (tagNames.includes('@api') || tagNames.includes('@integration')) {
     if (!this.apiContext) {
-      logger.info('Initializing API context...');
+      logger.info('Initializing API context for API/Integration test...');
       await this.initAPI();
     }
   }

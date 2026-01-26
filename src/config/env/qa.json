@@ -21,6 +21,10 @@
       "enableArithAbort": true
     }
   },
+  "mulesoft": {
+    "baseUrl": "https://eu1.anypoint.mulesoft.com",
+    "apiBaseUrl": "https://eu1.anypoint.mulesoft.com/amc/application-manager/api/v2"
+  },
   "jira": {
     "baseUrl": "https://accelins.atlassian.net/",
     "projectKey": "SF"

@@ -85,8 +85,12 @@ export async function loadMappingsFromExcel(
       const sourceField = getCellValueAsString(row.getCell(sourceFieldCol + 1));
       const targetField = getCellValueAsString(row.getCell(targetFieldCol + 1));
 
-      // Skip empty rows or rows where Include in Migration is "N"
-      if (!sourceField || !targetField) {
+      // Skip empty rows or rows with invalid field names
+      const invalidFieldNames = ['N/A', 'None', 'NONE', 'n/a', 'none', '', ' '];
+      if (!sourceField || !targetField || invalidFieldNames.includes(targetField.trim())) {
+        if (sourceField && invalidFieldNames.includes(targetField.trim())) {
+          logger.debug(`Skipping ${sourceField} -> ${targetField} (invalid target field name)`);
+        }
         return;
       }
 

@@ -109,6 +109,15 @@ export interface SqlServerConfig {
   };
 }
 
+export interface MuleSoftConfig {
+  baseUrl?: string; // Optional, defaults to https://anypoint.mulesoft.com
+  apiBaseUrl?: string; // Optional, defaults to {baseUrl}/cloudhub/api/v2
+  organizationId?: string; // Can be overridden by env var
+  environmentId?: string; // Can be overridden by env var
+  clientId?: string; // Can be overridden by env var
+  clientSecret?: string; // Can be overridden by env var
+}
+
 export interface TimeoutsConfig {
   navigation: number;
   element: number;
@@ -121,6 +130,7 @@ export interface EnvironmentConfig {
   salesforce: SalesforceConfig;
   dynamics?: DynamicsConfig; // Optional - only included if Dynamics is configured
   sqlserver?: SqlServerConfig; // Optional - only included if SQL Server is configured
+  mulesoft?: MuleSoftConfig; // Optional - only included if MuleSoft is configured
   jira: JiraConfig;
   zephyr: ZephyrConfig;
   azureDevOps?: AzureDevOpsConfig; // Optional - only included if Azure DevOps is configured
@@ -222,6 +232,28 @@ class ConfigManager {
       }
     }
     
+    // MuleSoft environment variable overrides
+    if (config.mulesoft) {
+      if (process.env.MULESOFT_BASE_URL) {
+        config.mulesoft.baseUrl = process.env.MULESOFT_BASE_URL;
+      }
+      if (process.env.MULESOFT_API_BASE_URL) {
+        config.mulesoft.apiBaseUrl = process.env.MULESOFT_API_BASE_URL;
+      }
+      if (process.env.MULESOFT_ORGANIZATION_ID) {
+        config.mulesoft.organizationId = process.env.MULESOFT_ORGANIZATION_ID;
+      }
+      if (process.env.MULESOFT_ENVIRONMENT_ID) {
+        config.mulesoft.environmentId = process.env.MULESOFT_ENVIRONMENT_ID;
+      }
+      if (process.env.MULESOFT_CLIENT_ID) {
+        config.mulesoft.clientId = process.env.MULESOFT_CLIENT_ID;
+      }
+      if (process.env.MULESOFT_CLIENT_SECRET) {
+        config.mulesoft.clientSecret = process.env.MULESOFT_CLIENT_SECRET;
+      }
+    }
+    
     if (process.env.JIRA_BASE_URL) {
       config.jira.baseUrl = process.env.JIRA_BASE_URL;
     }
@@ -266,6 +298,13 @@ class ConfigManager {
       throw new Error('SQL Server configuration not found. Please add sqlserver config to environment JSON file.');
     }
     return this.config.sqlserver;
+  }
+
+  getMuleSoftConfig(): MuleSoftConfig {
+    if (!this.config.mulesoft) {
+      throw new Error('MuleSoft configuration not found. Please add mulesoft config to environment JSON file.');
+    }
+    return this.config.mulesoft;
   }
 
   getJiraConfig(): JiraConfig {
