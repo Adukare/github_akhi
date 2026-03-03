@@ -2,14 +2,15 @@
 # JIRA: SF-623 - Map Lead.Type__c to Account.Type
 # Type: Story | Status: In QA | Priority: Medium
 # Feature Type: auto-population
-# Generated: 2026-01-13T21:44:42.585Z (FeatureGenerator v3.1)
+# Generated: 2026-02-13T22:53:30.721Z (FeatureGenerator v3.1)
 # ══════════════════════════════════════════════════════════════════════════════
 #
 # ═══════════════════════════════════════════════════════════════════════════
 # GENERATION MODE
 # ═══════════════════════════════════════════════════════════════════════════
-# Mode: 3
-# Description: Generator Only - Full automatic generation from Jira data (current behavior)
+# Mode: 4
+# Description: Risk-Based Testing (RBT) - Focus on user story scenarios (UI comprehensive, API minimal 1-2 tests)
+# RBT Approach: UI tests focus on user story scenarios, API tests limited to 1-2 smoke tests
 #
 # ═══════════════════════════════════════════════════════════════════════════
 # SUMMARY OF UNDERSTANDING
@@ -20,6 +21,9 @@
 #
 # Fields Involved (1):
 #   • Type (Type__c) - modify
+#
+# Account Types Involved (1):
+#   • Member
 #
 # Test Requirements (2):
 #   REQ-1: Verify "Type" behavior on Lead
@@ -38,71 +42,20 @@
 #
 # ══════════════════════════════════════════════════════════════════════════════
 
-@api @salesforce @SF-623 @medium @auto-populate @field-mapping @lead
+@api @salesforce @SF-623 @medium @salesforce @auto-populate @field-mapping @lead
 Feature: API - SF-623 - Map Lead.Type__c to Account.Type
 
   Background:
     Given I have a valid Salesforce API token
 
   # ══════════════════════════════════════════════════════════════════════════
-  # FIELD EXISTENCE VERIFICATION
+  # API SMOKE TEST (Mode 4 - Field Existence)
   # ══════════════════════════════════════════════════════════════════════════
 
   @SF-623 @SF-623-API-001 @smoke @p1 @field-exists
   Scenario: API - Verify Type__c field exists on Lead
     When I describe the Lead object fields
     Then the "Type__c" field should exist
-
-  @SF-623 @SF-623-API-002 @p1 @field-exists
-  Scenario: API - Verify Type__c field exists on Account
-    When I describe the Account object fields
-    Then the "Type__c" field should exist
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # LEAD CONVERSION VIA API
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-623 @SF-623-API-003 @smoke @p1 @lead-conversion
-  Scenario: API - Verify Type__c maps from Lead to Opportunity during conversion
-    Given I have a test Lead created via API with Type "EU"
-    When I convert the Lead to Opportunity via API
-    Then the API should return status code 200
-    And the Opportunity should have Type "EU"
-
-  @SF-623 @SF-623-API-004 @p1 @lead-conversion @negative
-  Scenario: API - Verify Type__c does NOT map to Account during Lead conversion
-    Given I have a test Lead created via API with Type "UK"
-    When I convert the Lead to Opportunity via API
-    Then the API should return status code 200
-    And the Opportunity should have Type "UK"
-    And the Account should NOT have Type
-
-  @SF-623 @SF-623-API-005 @p2 @lead-conversion
-  Scenario: API - Verify Type__c value is preserved during Lead conversion
-    Given I have a test Lead created via API with Type "US"
-    When I convert the Lead to Opportunity via API
-    Then the API should return status code 200
-    And the Opportunity should have Type "US"
-    And the Type value should match exactly what was on the Lead
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # NEGATIVE / BOUNDARY API SCENARIOS
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-623 @SF-623-API-006 @p2 @negative @invalid-value
-  Scenario: API - Reject invalid Type__c value
-    When I create a new Lead via POST with:
-      | field | value |
-      | Name  | Invalid Test |
-      | Type__c | INVALID_VALUE_### |
-    Then the API should return an error
-    And the error response should mention "Type"
-
-  @SF-623 @SF-623-API-007 @p2 @negative @null-value
-  Scenario: API - Handle null Type__c value
-    Given I have a test Lead created via API without Type
-    When I query the Lead record via API
-    Then the "Type__c" should be null or empty
 
 
   # ══════════════════════════════════════════════════════════════════════════
@@ -122,12 +75,12 @@ Feature: API - SF-623 - Map Lead.Type__c to Account.Type
   # ══════════════════════════════════════════════════════════════════════════
   # V3.0 STEP DEFINITION ANALYSIS
   # ══════════════════════════════════════════════════════════════════════════
-  # Total Steps Analyzed: 24
-  # Existing Steps Used: 24
+  # Total Steps Analyzed: 2
+  # Existing Steps Used: 2
   # Missing Steps: 0
 
   # ✅ All steps use existing step definitions!
 
   # Step Reuse Statistics:
-  #   - Common Steps Used: 24/24 (100%)
+  #   - Common Steps Used: 2/2 (100%)
   #   - Feature-Specific Steps Used: 0

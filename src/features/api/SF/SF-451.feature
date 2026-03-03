@@ -1,9 +1,16 @@
 # ══════════════════════════════════════════════════════════════════════════════
 # JIRA: SF-451 - Validate Sharing, Security & Access Requirements
-# Type: Story | Status: Ready for QA | Priority: Medium
+# Type: Story | Status: In QA | Priority: Medium
 # Feature Type: auto-population
-# Generated: 2026-01-05T21:55:14.369Z (FeatureGenerator v3.1)
+# Generated: 2026-02-23T15:49:15.380Z (FeatureGenerator v3.1)
 # ══════════════════════════════════════════════════════════════════════════════
+#
+# ═══════════════════════════════════════════════════════════════════════════
+# GENERATION MODE
+# ═══════════════════════════════════════════════════════════════════════════
+# Mode: 4
+# Description: Risk-Based Testing (RBT) - UI test cases generated; API optional (minimal 1-2 or skip)
+# RBT: API optional - 1-2 minimal smoke scenarios only (skip API file if not needed).
 #
 # ═══════════════════════════════════════════════════════════════════════════
 # SUMMARY OF UNDERSTANDING
@@ -30,74 +37,22 @@
 #
 # ══════════════════════════════════════════════════════════════════════════════
 
-@api @salesforce @SF-451 @medium @auto-populate @field-mapping @order
+@api @salesforce @SF-451 @medium @salesforce @auto-populate @field-mapping @order
 Feature: API - SF-451 - Validate Sharing, Security & Access Requirements
 
   Background:
     Given I have a valid Salesforce API token
 
   # ══════════════════════════════════════════════════════════════════════════
-  # FIELD EXISTENCE VERIFICATION
+  # RBT (RISK-BASED TESTING) - API MINIMAL 1-2 TESTS
   # ══════════════════════════════════════════════════════════════════════════
+  # Mode 4 generates only minimal API smoke; define full risk-based API tests manually if needed.
+  #
 
-  @SF-451 @SF-451-API-001 @smoke @p1 @field-exists
-  Scenario: API - Verify Validate_Sharing,_Security_&_Access_Requirements__c field exists on Order
+  @SF-451 @SF-451-API-001 @smoke @p1 @rbt @field-exists
+  Scenario: API (RBT) - Verify critical field exists on Order
     When I describe the Order object fields
     Then the "Validate_Sharing,_Security_&_Access_Requirements__c" field should exist
-
-  @SF-451 @SF-451-API-002 @p1 @field-exists
-  Scenario: API - Verify Validate_Sharing,_Security_&_Access_Requirements__c field exists on Account
-    When I describe the Account object fields
-    Then the "Validate_Sharing,_Security_&_Access_Requirements__c" field should exist
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # AUTO-POPULATION VIA API
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-451 @SF-451-API-003 @smoke @p1 @auto-populate
-  Scenario: API - Verify Validate_Sharing,_Security_&_Access_Requirements__c is inherited from Account on Order creation
-    Given I have a test Account created via API with Validate_Sharing,_Security_&_Access_Requirements "EU"
-    When I create a Order for the Account via API
-    Then the API should return status code 201
-    And the Order should have Validate_Sharing,_Security_&_Access_Requirements "EU"
-
-  @SF-451 @SF-451-API-004 @p1 @auto-populate @data-driven
-  Scenario Outline: API - Verify Validate_Sharing,_Security_&_Access_Requirements__c mapping for all valid values
-    Given I have a test Account created via API with Validate_Sharing,_Security_&_Access_Requirements "<value>"
-    When I create a Order for the Account via API
-    Then the API should return status code 201
-    And the Order should have Validate_Sharing,_Security_&_Access_Requirements "<value>"
-
-    Examples:
-      | value |
-      | User Roles |
-
-  @SF-451 @SF-451-API-005 @p1 @read-only @negative
-  Scenario: API - Verify Validate_Sharing,_Security_&_Access_Requirements__c cannot be updated on Order after creation
-    Given I have a test Account created via API with Validate_Sharing,_Security_&_Access_Requirements "UK"
-    And I have a test Order created via API for the Account
-    When I try to update the Order Validate_Sharing,_Security_&_Access_Requirements to "US" via API
-    Then the API should reject the Validate_Sharing,_Security_&_Access_Requirements update
-    And the Order Validate_Sharing,_Security_&_Access_Requirements should still be "UK"
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # NEGATIVE / BOUNDARY API SCENARIOS
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-451 @SF-451-API-006 @p2 @negative @invalid-value
-  Scenario: API - Reject invalid Validate_Sharing,_Security_&_Access_Requirements__c value
-    When I create a new Order via POST with:
-      | field | value |
-      | Name  | Invalid Test |
-      | Validate_Sharing,_Security_&_Access_Requirements__c | INVALID_VALUE_### |
-    Then the API should return an error
-    And the error response should mention "Validate_Sharing,_Security_&_Access_Requirements"
-
-  @SF-451 @SF-451-API-007 @p2 @negative @null-value
-  Scenario: API - Handle null Validate_Sharing,_Security_&_Access_Requirements__c value
-    Given I have a test Order created via API without Validate_Sharing,_Security_&_Access_Requirements
-    When I query the Order record via API
-    Then the "Validate_Sharing,_Security_&_Access_Requirements__c" should be null or empty
 
 
   # ══════════════════════════════════════════════════════════════════════════
@@ -115,12 +70,12 @@ Feature: API - SF-451 - Validate Sharing, Security & Access Requirements
   # ══════════════════════════════════════════════════════════════════════════
   # V3.0 STEP DEFINITION ANALYSIS
   # ══════════════════════════════════════════════════════════════════════════
-  # Total Steps Analyzed: 19
-  # Existing Steps Used: 19
+  # Total Steps Analyzed: 2
+  # Existing Steps Used: 2
   # Missing Steps: 0
 
   # ✅ All steps use existing step definitions!
 
   # Step Reuse Statistics:
-  #   - Common Steps Used: 19/19 (100%)
+  #   - Common Steps Used: 2/2 (100%)
   #   - Feature-Specific Steps Used: 0

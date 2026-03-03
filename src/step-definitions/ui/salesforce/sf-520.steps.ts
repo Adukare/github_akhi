@@ -31,10 +31,16 @@ function getAccountPage(world: AutomationWorld): AccountPage {
 // This file only contains SF-520-specific field operations
 
 // Status field setter using POM
-When('I set the "Status" field to {string}', async function (this: AutomationWorld, value: string) {
+// NOTE: This is specific to Account Status. For Lead Status, use the generic step in sf-529.steps.ts
+// Made more specific to avoid ambiguity with generic "I set the {string} field to {string}" step
+When('I set the Account "Status" field to {string}', async function (this: AutomationWorld, value: string) {
   const accountPage = getAccountPage(this);
   await accountPage.setAccountStatus(value);
 });
+
+// NOTE: Generic step "I set the {string} field to {string}" in sf-529.steps.ts handles Status for both Account and Lead
+// Use "I set the Account Status field to {string}" for Account-specific Status
+// Use "I set the {string} field to {string}" for Lead Status or other objects
 
 // Update Status field - selects first available option
 When('I update the "Status" field', async function (this: AutomationWorld) {
@@ -81,10 +87,15 @@ When('I update the "{string}" field', async function (this: AutomationWorld, fie
 // VERIFICATION STEPS - Using Page Object Model
 // ============================================================================
 
-Then('the "Status" field should display {string}', async function (this: AutomationWorld, expectedValue: string) {
+// Account Status verification - made more specific
+Then('the Account "Status" field should display {string}', async function (this: AutomationWorld, expectedValue: string) {
   const accountPage = getAccountPage(this);
   await accountPage.verifyFieldValue('Account Status', expectedValue);
 });
+
+// NOTE: Generic step "the {string} field should display {string}" in sf-529.steps.ts handles Status for both Account and Lead
+// Use "the Account Status field should display {string}" for Account-specific Status
+// Use "the {string} field should display {string}" for Lead Status or other objects
 
 // Note: Field visibility step "the {string} field should be visible" is defined in common/ui-common.steps.ts
 // It handles both general visibility checks and FLS validation (when role is present)

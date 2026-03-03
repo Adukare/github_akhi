@@ -722,7 +722,12 @@ class ZephyrClient {
 
     try {
       const isZephyrScaleCloud = (this as any).isZephyrScaleCloud;
-      const searchProjectKey = projectKey || this.projectKey;
+      // SMOKE-XXX test cases are in SF project, not SMOKE project
+      let searchProjectKey = projectKey || this.projectKey;
+      if (testCaseId.startsWith('SMOKE-') && (!projectKey || projectKey === 'SMOKE')) {
+        searchProjectKey = this.projectKey || process.env.ZEPHYR_PROJECT_KEY || 'SF';
+        logger.debug(`SMOKE test case detected - using project key "${searchProjectKey}" instead of "${projectKey || 'SMOKE'}"`);
+      }
 
       if (isZephyrScaleCloud) {
         // Zephyr Scale Cloud - get all test cases and filter by label

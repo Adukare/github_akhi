@@ -1,0 +1,740 @@
+{
+  "key": "ENG-85",
+  "summary": "Prepare Dev03 for Captive Claims testing",
+  "description": "To assist Test team, achieve a quicker turn around for the upcoming captive claims testing, prepare the dev03 environment by running the premium load as per the prod/ UAT code base for the RepoID and UMR provided by the operations. UMR - ASICCAP01 ReporID - US-49021 Steps to be followed:",
+  "issuetype": "Epic",
+  "status": "In Progress",
+  "priority": "Medium",
+  "labels": [],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1060836",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1060836",
+    "key": "ENG-85",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p>To assist Test team, achieve a quicker turn around for the upcoming captive claims testing, prepare the dev03 environment by running the premium load as per the prod/ UAT code base for the RepoID and UMR provided by the operations.</p>\n\n<p><b>UMR - ASICCAP01</b></p>\n\n<p><b>ReporID - US-49021</b></p>\n\n\n<p><ins>Steps to be followed:</ins></p>\n\n<ol>\n\t<li>Deploy UAT1 code into Dev03</li>\n\t<li>Prepare base data -\n\t<ol>\n\t\t<li>copy Lloyds_Premium_RAW file from UAT1 into dev03</li>\n\t\t<li>Copy Uploads &amp; Uploaded Files for the required RepoID</li>\n\t\t<li>restore Reference DB</li>\n\t\t<li>Check the reporting period</li>\n\t</ol>\n\t</li>\n\t<li>Execute the SP_TDM_Written proc for ODS, VPT &amp; TDS</li>\n\t<li>Run Premium Load</li>\n\t<li>Compare the results with UAT run</li>\n</ol>\n",
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1060836/comment/2625374",
+            "id": "2625374",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A63422fdf-7f39-405c-aed3-3fae576b61a0",
+              "accountId": "712020:63422fdf-7f39-405c-aed3-3fae576b61a0",
+              "emailAddress": "varun.kakkar@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "24x24": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "16x16": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "32x32": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png"
+              },
+              "displayName": "Varun Kakkar",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><ins>Dev03 Testing steps</ins>:</p>\n\n<p> </p>\n\n<p>A) <b>Data copy From Prod to Dev03 (provided to DBA)</b> </p>\n\n<p><a href=\"https://support.accelerant247.com/accelerant?id=sc_request&amp;is_new_order=true&amp;table=sc_request&amp;sys_id=2c2a88252b07b2505ec3f1324291bf0b\" class=\"external-link\" rel=\"nofollow noreferrer\">Submitted Request - Accelerant Employee Center</a></p>\n\n<p> </p>\n\n<p>Entire Reference DB</p>\n\n<p> </p>\n\n<p>and </p>\n\n<p> </p>\n\n<p>--<span class=\"error\">&#91;VIPR-Warehouse&#93;</span><br/>\nSELECT *  FROM <span class=\"error\">&#91;VIPR-Warehouse&#93;</span>.Gen2.INTRALI_BORDEREAU_REPLICA__BORDEREAU_LLOYDSPREMIUM_Raw<br/>\nWHERE Binder_UMR = 'ASICCAP01' AND User_FileID IN ('49021')</p>\n\n<p> </p>\n\n<p>&#8211; Uploads<br/>\nSELECT * FROM Intrali.dbo.Uploads WHERE id IN (-100049021)</p>\n\n<p> </p>\n\n<p>--UploadedFiles<br/>\nSELECT * FROM Intrali.dbo.UploadedFiles WHERE <span class=\"error\">&#91;Id&#93;</span> IN (SELECT UploadedFileId FROM Intrali.dbo.Uploads WHERE id IN (-100049021))</p>\n\n<p> </p>\n\n<p> </p>\n\n<p>B) <b>EXEC <span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;sp_TDM&#93;</span> @BinderUMR = 'ASICCAP01', @RepoID = 'US-49021', @Test = 'ODS'</b></p>\n\n<p> </p>\n\n<p> </p>\n\n<p>C) <b>Run Premium Job from step 4</b></p>\n\n<p> </p>\n\n<p>Job succeeded in 21 mins</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A63422fdf-7f39-405c-aed3-3fae576b61a0",
+              "accountId": "712020:63422fdf-7f39-405c-aed3-3fae576b61a0",
+              "emailAddress": "varun.kakkar@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "24x24": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "16x16": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "32x32": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png"
+              },
+              "displayName": "Varun Kakkar",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "13/Feb/26 12:48 PM",
+            "updated": "13/Feb/26 12:48 PM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1060836/comment/2632458",
+            "id": "2632458",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A63422fdf-7f39-405c-aed3-3fae576b61a0\" class=\"user-hover\" rel=\"712020:63422fdf-7f39-405c-aed3-3fae576b61a0\" data-account-id=\"712020:63422fdf-7f39-405c-aed3-3fae576b61a0\" accountid=\"712020:63422fdf-7f39-405c-aed3-3fae576b61a0\" rel=\"noreferrer\">Varun Kakkar</a> - With Captives testing now officially in UAT, can we close this out?</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Yesterday 12:49 PM",
+            "updated": "Yesterday 12:49 PM",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1060836/comment",
+        "maxResults": 2,
+        "total": 2,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "Prepare Dev03 for Captive Claims testing",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+        "id": "10000",
+        "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+        "name": "Epic",
+        "subtask": false,
+        "hierarchyLevel": 1
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "To assist Test team, achieve a quicker turn around for the upcoming captive claims testing, prepare the dev03 environment by running the premium load as per the prod/ UAT code base for the RepoID and UMR provided by the operations."
+              },
+              {
+                "type": "hardBreak"
+              },
+              {
+                "type": "hardBreak"
+              },
+              {
+                "type": "text",
+                "text": "UMR - ASICCAP01",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "ReporID - US-49021",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "hardBreak"
+              },
+              {
+                "type": "text",
+                "text": "Steps to be followed:",
+                "marks": [
+                  {
+                    "type": "underline"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "orderedList",
+            "attrs": {
+              "order": 1
+            },
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Deploy UAT1 code into Dev03"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Prepare base data - "
+                      }
+                    ]
+                  },
+                  {
+                    "type": "orderedList",
+                    "attrs": {
+                      "order": 1
+                    },
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "copy Lloyds_Premium_RAW file from UAT1 into dev03"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Copy Uploads & Uploaded Files for the required RepoID"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "restore Reference DB"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Check the reporting period"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Execute the SP_TDM_Written proc for ODS, VPT & TDS"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Run Premium Load"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Compare the results with UAT run"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1060836/comment/2625374",
+            "id": "2625374",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A63422fdf-7f39-405c-aed3-3fae576b61a0",
+              "accountId": "712020:63422fdf-7f39-405c-aed3-3fae576b61a0",
+              "emailAddress": "varun.kakkar@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "24x24": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "16x16": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "32x32": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png"
+              },
+              "displayName": "Varun Kakkar",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Dev03 Testing steps",
+                      "marks": [
+                        {
+                          "type": "underline"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ":"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "A) "
+                    },
+                    {
+                      "type": "text",
+                      "text": "Data copy From Prod to Dev03 (provided to DBA) ",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Submitted Request - Accelerant Employee Center",
+                      "marks": [
+                        {
+                          "type": "link",
+                          "attrs": {
+                            "href": "https://support.accelerant247.com/accelerant?id=sc_request&is_new_order=true&table=sc_request&sys_id=2c2a88252b07b2505ec3f1324291bf0b"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Entire Reference DB"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "and "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "--[VIPR-Warehouse]"
+                    },
+                    {
+                      "type": "hardBreak"
+                    },
+                    {
+                      "type": "text",
+                      "text": "SELECT *  FROM [VIPR-Warehouse].Gen2.INTRALI_BORDEREAU_REPLICA__BORDEREAU_LLOYDSPREMIUM_Raw"
+                    },
+                    {
+                      "type": "hardBreak"
+                    },
+                    {
+                      "type": "text",
+                      "text": "WHERE Binder_UMR = 'ASICCAP01' AND User_FileID IN ('49021')"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "-- Uploads"
+                    },
+                    {
+                      "type": "hardBreak"
+                    },
+                    {
+                      "type": "text",
+                      "text": "SELECT * FROM Intrali.dbo.Uploads WHERE id IN (-100049021)"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "--UploadedFiles"
+                    },
+                    {
+                      "type": "hardBreak"
+                    },
+                    {
+                      "type": "text",
+                      "text": "SELECT * FROM Intrali.dbo.UploadedFiles WHERE [Id] IN (SELECT UploadedFileId FROM Intrali.dbo.Uploads WHERE id IN (-100049021))"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "B) "
+                    },
+                    {
+                      "type": "text",
+                      "text": "EXEC [dbo].[sp_TDM] @BinderUMR = 'ASICCAP01', @RepoID = 'US-49021', @Test = 'ODS'",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "C) "
+                    },
+                    {
+                      "type": "text",
+                      "text": "Run Premium Job from step 4",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Job succeeded in 21 mins"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A63422fdf-7f39-405c-aed3-3fae576b61a0",
+              "accountId": "712020:63422fdf-7f39-405c-aed3-3fae576b61a0",
+              "emailAddress": "varun.kakkar@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "24x24": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "16x16": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png",
+                "32x32": "https://secure.gravatar.com/avatar/26bd86c8915a1325f90a03e2570bb693?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVK-1.png"
+              },
+              "displayName": "Varun Kakkar",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-13T12:48:47.326+0000",
+            "updated": "2026-02-13T12:48:47.326+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1060836/comment/2632458",
+            "id": "2632458",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:63422fdf-7f39-405c-aed3-3fae576b61a0",
+                        "text": "@Varun Kakkar",
+                        "accessLevel": "",
+                        "localId": "29a3c4e6-5ffe-46de-bc69-f190ccc23fdd"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " - With Captives testing now officially in UAT, can we close this out?"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-24T12:49:13.009+0000",
+            "updated": "2026-02-24T12:49:13.009+0000",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1060836/comment",
+        "maxResults": 2,
+        "total": 2,
+        "startAt": 0
+      },
+      "issuelinks": [],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/3",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/medium_new.svg",
+        "name": "Medium",
+        "id": "3"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
+        "name": "In Progress",
+        "id": "3",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
+          "id": 4,
+          "key": "indeterminate",
+          "colorName": "yellow",
+          "name": "In Progress"
+        }
+      },
+      "labels": []
+    }
+  }
+}

@@ -32,9 +32,11 @@ export class ZephyrLinker {
   async linkTestCases(options: LinkOptions): Promise<LinkResult[]> {
     const { workItem, testCases, dryRun = false } = options;
     const results: LinkResult[] = [];
+    const workItemPrefix = (workItem || '').trim(); // e.g. SF-648
 
     try {
       // Step 1: Verify Jira work item exists
+      logger.info(`📋 Linking to Jira work item: ${workItemPrefix}`);
       logger.info(`📋 Verifying Jira work item exists...`);
       let jiraIssue;
       try {
@@ -98,12 +100,13 @@ export class ZephyrLinker {
         return results;
       }
 
-      logger.info(`\n🔗 Linking ${testCases.length} test case(s) to Jira work item...`);
+      logger.info(`\n🔗 Linking ${testCases.length} test case(s) to Jira work item: ${workItemPrefix}`);
       
       for (const testCase of testCases) {
         const tcAny = testCase as any;
         const testCaseKey = tcAny.key || tcAny.testCaseKey;
         const testCaseName = tcAny.name || 'Unnamed Test Case';
+        const labels: string[] = tcAny.labels || [];
         
         if (!testCaseKey) {
           logger.warn(`⚠️  Skipping test case without key: ${testCaseName}`);
@@ -112,6 +115,22 @@ export class ZephyrLinker {
             testCaseName,
             success: false,
             error: 'Test case key not found',
+            action: 'failed',
+          });
+          continue;
+        }
+
+        // Safeguard: ensure this test case belongs to the work item we're linking to
+        // (prevents linking to wrong Jira issue if wrong list is passed)
+        const nameOrLabelsMatch = testCaseName.startsWith(workItemPrefix) ||
+          labels.some((l: string) => l === workItemPrefix || l.startsWith(workItemPrefix + '-'));
+        if (!nameOrLabelsMatch) {
+          logger.warn(`⚠️  Skipping ${testCaseKey}: name/labels do not match work item "${workItemPrefix}" (avoid linking to wrong issue)`);
+          results.push({
+            testCaseKey,
+            testCaseName,
+            success: false,
+            error: `Test case does not belong to work item ${workItemPrefix}`,
             action: 'failed',
           });
           continue;

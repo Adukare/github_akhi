@@ -207,7 +207,7 @@ Feature: UI - MRD Field-Level Security on Account Object
     | Phone | +1-555-0100 |
     | Website | https://created.example.com |
     | Type | Member |
-    | Account_Status__c | New |
+    | Account_Status__c | Prospect |
     | Ownership | Private |
     | NumberOfEmployees | 50 |
     | BillingStreet | 789 Created Street |
@@ -295,7 +295,7 @@ Feature: UI - MRD Field-Level Security on Account Object
     And I set the "Name" field to "MRD Created Member Account"
     And I set the "Phone" field to "+1-555-0100"
     And I set the "Website" field to "https://member.example.com"
-    And I set the "Account_Status__c" field to "New"
+    And I set the "Account_Status__c" field to "Prospect"
     And I set the "Functional_Currency__c" field to "USD"
     And I set the "Region__c" field to "US"
     And I save the Account record
@@ -339,7 +339,7 @@ Feature: UI - MRD Field-Level Security on Account Object
     When I set the "Type" field to "Insurer"
     And I set the "Name" field to "MRD Created Insurer Account"
     And I set the "Phone" field to "+1-555-0200"
-    And I set the "Account_Status__c" field to "New"
+    And I set the "Account_Status__c" field to "Prospect"
     And I set the "Functional_Currency__c" field to "USD"
     And I set the "Region__c" field to "US"
     And I save the Account record
@@ -382,7 +382,7 @@ Feature: UI - MRD Field-Level Security on Account Object
     When I set the "Type" field to "Agency"
     And I set the "Name" field to "MRD Created Agency Account"
     And I set the "Phone" field to "+1-555-0300"
-    And I set the "Account_Status__c" field to "New"
+    And I set the "Account_Status__c" field to "Prospect"
     And I set the "Functional_Currency__c" field to "USD"
     And I set the "Region__c" field to "US"
     And I save the Account record
@@ -415,7 +415,7 @@ Feature: UI - MRD Field-Level Security on Account Object
     And the "Type" field should be editable
     When I set the "Type" field to "<account_type>"
     And I set the "Name" field to "MRD Created <account_type> Account"
-    And I set the "Account_Status__c" field to "New"
+    And I set the "Account_Status__c" field to "Prospect"
     And I set the "Functional_Currency__c" field to "USD"
     And I set the "Region__c" field to "US"
     And I save the Account record

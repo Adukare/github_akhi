@@ -5,10 +5,11 @@
   "lastUpdated": "2026-01-17T15:45:00Z",
   "Account": {
     "Account_Status__c": {
-      "validValues": ["New", "Prospect", "Onboarding", "Contracted", "Active", "Runoff", "Offboarded"],
-      "defaultValue": "New",
-      "lastUpdated": "2026-01-17T15:45:00Z",
-      "source": "salesforce-metadata"
+      "validValues": ["Prospect", "Onboarding", "Contracted", "Active", "Runoff", "Offboarded", "Invalid"],
+      "defaultValue": "Prospect",
+      "lastUpdated": "2026-02-21T00:00:00Z",
+      "source": "org-config",
+      "notes": "New is not a valid value. Region__c and Distribution_Region__c are calculated from BillingCountry (org-level)."
     },
     "Type": {
       "validValues": [
@@ -51,8 +52,9 @@
     "Region__c": {
       "validValues": ["US", "UK", "EU", "CA", "ROW"],
       "defaultValue": "US",
-      "lastUpdated": "2026-01-17T15:45:00Z",
-      "source": "salesforce-metadata"
+      "lastUpdated": "2026-02-21T00:00:00Z",
+      "source": "org-config",
+      "notes": "CALCULATED from BillingCountry (org-level). Do NOT set via API."
     },
     "Functional_Currency__c": {
       "validValues": ["USD", "EUR", "GBP", "CAD", "AUD", "CHF"],
@@ -105,6 +107,24 @@
       "defaultValue": "Website",
       "lastUpdated": "2026-01-17T15:45:00Z",
       "source": "salesforce-metadata"
+    }
+  },
+  "Opportunity": {
+    "StageName": {
+      "validValues": ["Pipeline", "Due Diligence", "Contract", "Go-Live", "Active", "Unqualified"],
+      "defaultValue": "Pipeline",
+      "lastUpdated": "2026-02-21T00:00:00Z",
+      "source": "org-config",
+      "notes": "Prospecting is NOT valid."
+    }
+  },
+  "Lead": {
+    "Status": {
+      "validValues": ["Unqualified", "New", "Funnel", "Qualified"],
+      "defaultValue": "New",
+      "lastUpdated": "2026-02-21T00:00:00Z",
+      "source": "org-config",
+      "notes": "Prospecting is NOT valid for Lead."
     }
   },
   "Contact": {

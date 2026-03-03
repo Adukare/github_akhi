@@ -31,13 +31,23 @@ export class SalesforceAPIClient extends BaseAPIClient {
 
   /**
    * Authenticate and get access token using JWT
+   * Uses SF_API_JWT_USERNAME if set, or SF_USE_QA_MRD_FOR_API=true to use QA MRD User
+   * (e.g. for Opportunity Readiness describe / SF-357 API tests that need MRD FLS).
    */
   async authenticate(): Promise<string> {
     logger.info('Authenticating with Salesforce using JWT...');
 
+    let usernameOverride: string | undefined;
+    if (process.env.SF_API_JWT_USERNAME) {
+      usernameOverride = process.env.SF_API_JWT_USERNAME;
+      logger.info(`Using API user override: ${usernameOverride}`);
+    } else if (process.env.SF_USE_QA_MRD_FOR_API === 'true' && process.env.SF_QAMRDUSER_JWT_USERNAME) {
+      usernameOverride = process.env.SF_QAMRDUSER_JWT_USERNAME;
+      logger.info(`Using QA MRD User for API (SF_USE_QA_MRD_FOR_API): ${usernameOverride}`);
+    }
+
     try {
-      // Use JWT authentication
-      const authResult = await SalesforceJWTAuth.authenticate();
+      const authResult = await SalesforceJWTAuth.authenticate(usernameOverride);
       
       this.setAccessToken(authResult.accessToken);
       // Ensure baseURL doesn't have trailing slash

@@ -87,7 +87,7 @@ Given('an existing Account Team Member exists in Salesforce', async function (th
       Name: accountName,
       Type: 'Agency',
       Region__c: 'US',
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
     });
     this.testContext.accountId = account.id;
   }
@@ -140,7 +140,7 @@ Given('an Account Team Member is {string}', async function (this: AutomationWorl
         Name: accountName,
         Type: 'Agency',
         Region__c: 'US',
-        Account_Status__c: 'New',
+        Account_Status__c: 'Prospect',
       });
       this.testContext.accountId = account.id;
     }

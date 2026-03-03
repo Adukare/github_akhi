@@ -1,0 +1,383 @@
+{
+  "key": "ENG-47",
+  "summary": "Lloyds - MuleSoft Integration - D365 F&O",
+  "description": "Integration Approach Using MuleSoft Supporting Documents: DMF API Integration 1.docx",
+  "issuetype": "Epic",
+  "status": "To Do",
+  "priority": "Highest",
+  "labels": [],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1047990",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1047990",
+    "key": "ENG-47",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p><b>Integration Approach Using MuleSoft</b></p>\n\n<ol>\n\t<li>A <b>new MuleSoft integration</b> is required as a <b>“dummy” lift-and-shift ingestion layer</b>.</li>\n\t<li>Its purpose is to enable ingestion of Lloyd’s Syndicate data into downstream financial platforms without redesigning those systems or using the existing ODS/TDS pipeline.</li>\n\t<li>MuleSoft will not be doing any transformations or applying logic to the data.</li>\n\t<li>Target downstream systems include:\n\t<ul>\n\t\t<li>D365 Finance &amp; Operations</li>\n\t\t<li>Tagetik IAE</li>\n\t\t<li>ResQ</li>\n\t\t<li>(DCR - Out of Scope for MVP)</li>\n\t</ul>\n\t</li>\n</ol>\n\n\n\n\n<p>Supporting Documents:</p>\n\n<p><a href=\"https://accelins-my.sharepoint.com/:w:/r/personal/lalitha_ramachandran_accelins_com/_layouts/15/Doc2.aspx?action=edit&amp;sourcedoc=%7Bc5fee53e-3c81-4ca8-bbe9-279d8a7ca8f6%7D&amp;wdOrigin=TEAMS-WEB.undefined_ns.rwc&amp;wdExp=TEAMS-TREATMENT&amp;wdhostclicktime=1770650611724&amp;web=1&amp;ovuser=7f2a4710-29fa-4343-8422-e2cf0174c0ec%2CJasbir.Deo%40accelins.com&amp;clickparams=eyJBcHBOYW1lIjoiVGVhbXMtRGVza3RvcCIsIkFwcFZlcnNpb24iOiI0OS8yNjAxMTUxMTExMyIsIkhhc0ZlZGVyYXRlZFVzZXIiOmZhbHNlfQ%3D%3D\" class=\"external-link\" rel=\"nofollow noreferrer\">DMF API Integration 1.docx</a></p>",
+      "comment": {
+        "comments": [],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1047990/comment",
+        "maxResults": 0,
+        "total": 0,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "Lloyds - MuleSoft Integration - D365 F&O",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+        "id": "10000",
+        "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+        "name": "Epic",
+        "subtask": false,
+        "hierarchyLevel": 1
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Integration Approach Using MuleSoft",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "orderedList",
+            "attrs": {
+              "order": 1
+            },
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A "
+                      },
+                      {
+                        "type": "text",
+                        "text": "new MuleSoft integration",
+                        "marks": [
+                          {
+                            "type": "strong"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " is required as a "
+                      },
+                      {
+                        "type": "text",
+                        "text": "“dummy” lift-and-shift ingestion layer",
+                        "marks": [
+                          {
+                            "type": "strong"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": "."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Its purpose is to enable ingestion of Lloyd’s Syndicate data into downstream financial platforms without redesigning those systems or using the existing ODS/TDS pipeline."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "MuleSoft will not be doing any transformations or applying logic to the data."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Target downstream systems include:"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "D365 Finance & Operations"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Tagetik IAE"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "ResQ"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "(DCR - Out of Scope for MVP)"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph"
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Supporting Documents:"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "DMF API Integration 1.docx",
+                "marks": [
+                  {
+                    "type": "link",
+                    "attrs": {
+                      "href": "https://accelins-my.sharepoint.com/:w:/r/personal/lalitha_ramachandran_accelins_com/_layouts/15/Doc2.aspx?action=edit&sourcedoc=%7Bc5fee53e-3c81-4ca8-bbe9-279d8a7ca8f6%7D&wdOrigin=TEAMS-WEB.undefined_ns.rwc&wdExp=TEAMS-TREATMENT&wdhostclicktime=1770650611724&web=1&ovuser=7f2a4710-29fa-4343-8422-e2cf0174c0ec%2CJasbir.Deo%40accelins.com&clickparams=eyJBcHBOYW1lIjoiVGVhbXMtRGVza3RvcCIsIkFwcFZlcnNpb24iOiI0OS8yNjAxMTUxMTExMyIsIkhhc0ZlZGVyYXRlZFVzZXIiOmZhbHNlfQ%3D%3D"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1047990/comment",
+        "maxResults": 0,
+        "total": 0,
+        "startAt": 0
+      },
+      "issuelinks": [
+        {
+          "id": "157139",
+          "self": "https://accelins.atlassian.net/rest/api/3/issueLink/157139",
+          "type": {
+            "id": "10000",
+            "name": "Blocks",
+            "inward": "is blocked by",
+            "outward": "blocks",
+            "self": "https://accelins.atlassian.net/rest/api/3/issueLinkType/10000"
+          },
+          "outwardIssue": {
+            "id": "1060912",
+            "key": "ENG-86",
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1060912",
+            "fields": {
+              "summary": "Lloyds - MuleSoft Integration - ResQ",
+              "status": {
+                "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+                "description": "",
+                "iconUrl": "https://accelins.atlassian.net/",
+                "name": "To Do",
+                "id": "10004",
+                "statusCategory": {
+                  "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+                  "id": 2,
+                  "key": "new",
+                  "colorName": "blue-gray",
+                  "name": "To Do"
+                }
+              },
+              "priority": {
+                "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+                "name": "Highest",
+                "id": "1"
+              },
+              "issuetype": {
+                "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+                "id": "10000",
+                "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+                "name": "Epic",
+                "subtask": false,
+                "hierarchyLevel": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "157148",
+          "self": "https://accelins.atlassian.net/rest/api/3/issueLink/157148",
+          "type": {
+            "id": "10000",
+            "name": "Blocks",
+            "inward": "is blocked by",
+            "outward": "blocks",
+            "self": "https://accelins.atlassian.net/rest/api/3/issueLinkType/10000"
+          },
+          "inwardIssue": {
+            "id": "1058244",
+            "key": "PP-284",
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1058244",
+            "fields": {
+              "summary": "Lloyds | CMT | Adding New Counterparty Role to Counterparty Role Table",
+              "status": {
+                "self": "https://accelins.atlassian.net/rest/api/3/status/10005",
+                "description": "",
+                "iconUrl": "https://accelins.atlassian.net/",
+                "name": "Done",
+                "id": "10005",
+                "statusCategory": {
+                  "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/3",
+                  "id": 3,
+                  "key": "done",
+                  "colorName": "green",
+                  "name": "Done"
+                }
+              },
+              "priority": {
+                "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+                "name": "Highest",
+                "id": "1"
+              },
+              "issuetype": {
+                "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10004",
+                "id": "10004",
+                "description": "Functionality or a feature expressed as a user goal.",
+                "iconUrl": "https://accelins.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+                "name": "Story",
+                "subtask": false,
+                "avatarId": 10315,
+                "hierarchyLevel": 0
+              }
+            }
+          }
+        }
+      ],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+        "name": "Highest",
+        "id": "1"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/",
+        "name": "To Do",
+        "id": "10004",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+          "id": 2,
+          "key": "new",
+          "colorName": "blue-gray",
+          "name": "To Do"
+        }
+      },
+      "labels": []
+    }
+  }
+}

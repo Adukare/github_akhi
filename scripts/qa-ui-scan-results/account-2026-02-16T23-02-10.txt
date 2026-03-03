@@ -1,0 +1,33 @@
+QA UI Scan – Account (MRD User Flow)
+=====================================
+User: qa.mrd.user@accelins.com
+Captured: 2026-02-16T23:03:54.834Z
+
+NAVIGATION
+----------
+List view URL: https://arx--qa.sandbox.lightning.force.com/lightning/o/Account/list?filterName=AllAccounts
+Header selectors visible: .slds-page-header
+
+"NEW" BUTTON
+------------
+Clicked: YES
+Method: getByRole("button", { name: "New" })
+Candidate "New" elements on list view:
+
+NEW ACCOUNT FORM
+-----------------
+Form URL: https://arx--qa.sandbox.lightning.force.com/lightning/o/Account/new?count=1&nooverride=1&useRecordTypeCheck=1&navigationLocation=LIST_VIEW&uid=177128302851092435
+Record type picker: No
+Form containers: (none)
+Fields found: 0
+
+
+SCREENSHOTS
+-----------
+List view: C:\Automation\scripts\qa-ui-scan-results\list-view-2026-02-16T23-02-10.png
+Form:      C:\Automation\scripts\qa-ui-scan-results\new-account-form-2026-02-16T23-02-10.png
+
+ANALYSIS
+--------
+✅ "New" button found and clicked via: getByRole("button", { name: "New" })
+❌ No form fields found – form may not have loaded

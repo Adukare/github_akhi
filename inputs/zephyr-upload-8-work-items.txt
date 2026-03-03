@@ -1,0 +1,9 @@
+# Zephyr upload - upload only, do not link. Skip if test case already exists.
+SF-561
+SF-575
+SF-603
+SF-656
+SF-666
+SF-676
+SF-709
+SF-753

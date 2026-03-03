@@ -28,7 +28,7 @@ Feature: ST-191 - Salesforce Mastered Account Integration
     When I create an Account in Salesforce with:
       | Name | Salesforce Mastered Account ST-191-001 |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     And the Account should have PTY_Code__c auto-generated
     And the Account should have Dataverse_ID__c as null
@@ -68,7 +68,7 @@ Feature: ST-191 - Salesforce Mastered Account Integration
 
   @ST-191 @ST-191-UI-003 @positive @integration @sf_to_d365
   Scenario: Change Salesforce Mastered Account status and sync to Dynamics
-    Given I have an existing Account in Salesforce with Status "New"
+    Given I have an existing Account in Salesforce with Status "Prospect"
     And the Account has Dataverse_ID__c as null
     And I have captured the Account SalesforceID
     And I subscribe to Account Platform Events
@@ -87,7 +87,7 @@ Feature: ST-191 - Salesforce Mastered Account Integration
     When I create an Account in Salesforce with:
       | Name | Member Account Onboarding ST-191 |
       | Type | Member |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     And the Account should have PTY_Code__c auto-generated
     And the Account should have Dataverse_ID__c as null
@@ -145,7 +145,7 @@ Feature: ST-191 - Salesforce Mastered Account Integration
     When I create an Account in Salesforce with:
       | Name | Account Timeliness Create ST-191 |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "Active" to trigger integration
     Then the Dynamics RDM record reflects the change within 3 minutes
@@ -164,7 +164,7 @@ Feature: ST-191 - Salesforce Mastered Account Integration
 
   @ST-191 @ST-191-UI-011 @positive @integration @sf_to_d365 @timeliness
   Scenario: Account changes reach Dynamics within 3 minutes - Status Change
-    Given I have an existing Account in Salesforce with Status "New"
+    Given I have an existing Account in Salesforce with Status "Prospect"
     And the Account has Dataverse_ID__c as null
     And I have captured the Account SalesforceID and Party MasterId
     When I update the Account Status to "Active" to trigger integration
@@ -181,7 +181,7 @@ Feature: ST-191 - Salesforce Mastered Account Integration
     When I create an Account in Salesforce with:
       | Name | Account Null Fields ST-191 |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
       | Phone |  |
       | Email |  |
     Then the Account should be created with a SalesforceID
@@ -199,7 +199,7 @@ Feature: ST-191 - Salesforce Mastered Account Integration
     When I create an Account in Salesforce with:
       | Name | Account Full Field Mapping ST-191 |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
       | Phone | 555-111-2222 |
       | Email | test.account@example.com |
       | BillingStreet | 123 Test Street |

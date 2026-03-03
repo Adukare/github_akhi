@@ -226,7 +226,7 @@ Given('I create a new Account via API with Type {string}', async function (this:
     Type: accountType, // Type is REQUIRED - must be provided
     Region__c: 'EU',
     BillingCountry: 'Germany',
-    Account_Status__c: 'New'
+    Account_Status__c: 'Prospect'
   };
   
   // Add Functional Currency for types that require it

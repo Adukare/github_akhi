@@ -115,7 +115,7 @@ Feature: SF-520 - Account Status Field
       | field          | value                                |
       | Name           | Status Test Account <account_type>   |
       | Type           | <account_type>                       |
-      | Account_Status__c | New                                 |
+      | Account_Status__c | Prospect                             |
     When I navigate to the created Account record
     Then the "Account Status" field should be visible
     When I click Edit on the Account

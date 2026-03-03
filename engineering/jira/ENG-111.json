@@ -1,0 +1,100 @@
+{
+  "key": "ENG-111",
+  "summary": "Lloyds Claims - ODS & TDS Changes - Phase 1",
+  "description": "Lloyds Claims - ODS & TDS Changes - Phase 1",
+  "issuetype": "Epic",
+  "status": "To Do",
+  "priority": "High",
+  "labels": [],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1071627",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1071627",
+    "key": "ENG-111",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p>Lloyds Claims - ODS &amp; TDS Changes - Phase 1</p>",
+      "comment": {
+        "comments": [],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1071627/comment",
+        "maxResults": 0,
+        "total": 0,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "Lloyds Claims - ODS & TDS Changes - Phase 1",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+        "id": "10000",
+        "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+        "name": "Epic",
+        "subtask": false,
+        "hierarchyLevel": 1
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Lloyds Claims - ODS & TDS Changes - Phase 1"
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1071627/comment",
+        "maxResults": 0,
+        "total": 0,
+        "startAt": 0
+      },
+      "issuelinks": [],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/2",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/high_new.svg",
+        "name": "High",
+        "id": "2"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/",
+        "name": "To Do",
+        "id": "10004",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+          "id": 2,
+          "key": "new",
+          "colorName": "blue-gray",
+          "name": "To Do"
+        }
+      },
+      "labels": []
+    }
+  }
+}

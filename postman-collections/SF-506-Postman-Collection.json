@@ -1182,7 +1182,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"SF-506 Invalid Test Opportunity\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2025-12-31\",\n  \"Estimated_Onboarding_Date__c\": \"INVALID_VALUE_###\"\n}"
+              "raw": "{\n  \"Name\": \"SF-506 Invalid Test Opportunity\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2025-12-31\",\n  \"Estimated_Onboarding_Date__c\": \"INVALID_VALUE_###\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
@@ -1234,7 +1234,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"SF-506 Null Test Opportunity\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2025-12-31\"\n}"
+              "raw": "{\n  \"Name\": \"SF-506 Null Test Opportunity\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2025-12-31\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",

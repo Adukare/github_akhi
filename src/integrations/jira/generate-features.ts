@@ -184,20 +184,20 @@ async function main() {
   const skipAll = args.includes('--skip-all') || args.includes('-S');
   const versionAll = args.includes('--version-all') || args.includes('-V');
   
-  // Mode selection (1: User Only, 2: User + Augmentation, 3: Generator Only)
-  let generationMode: 1 | 2 | 3 = 3; // Default to MODE 3 (current behavior)
+  // Mode selection (1: User Only, 2: User + Augmentation, 3: Generator Only, 4: Risk-Based Testing)
+  let generationMode: 1 | 2 | 3 | 4 = 3; // Default to MODE 3 (current behavior)
   const modeIndex = args.findIndex(arg => arg === '--mode' || arg.startsWith('--mode='));
   if (modeIndex !== -1) {
     const modeArg = args[modeIndex];
     const modeValue = modeArg.includes('=') ? modeArg.split('=')[1] : args[modeIndex + 1];
     const modeNum = parseInt(modeValue, 10);
-    if (modeNum === 1 || modeNum === 2 || modeNum === 3) {
-      generationMode = modeNum as 1 | 2 | 3;
+    if (modeNum === 1 || modeNum === 2 || modeNum === 3 || modeNum === 4) {
+      generationMode = modeNum as 1 | 2 | 3 | 4;
     }
   } else if (process.env.FEATURE_GENERATOR_MODE) {
     const envMode = parseInt(process.env.FEATURE_GENERATOR_MODE, 10);
-    if (envMode === 1 || envMode === 2 || envMode === 3) {
-      generationMode = envMode as 1 | 2 | 3;
+    if (envMode === 1 || envMode === 2 || envMode === 3 || envMode === 4) {
+      generationMode = envMode as 1 | 2 | 3 | 4;
     }
   }
   
@@ -243,10 +243,12 @@ async function main() {
     console.log('  [1] User Scenarios Only - Only user-provided scenarios are used');
     console.log('  [2] User Scenarios + Augmentation - User scenarios + generator fills gaps');
     console.log('  [3] Generator Only - Full automatic generation (current behavior)');
+    console.log('  [4] Risk-Based Testing (RBT) - UI comprehensive, API minimal 1-2 tests');
     console.log('');
-    const modeAnswer = await promptUser('Your choice [1/2/3] (default: 3): ');
+    const modeAnswer = await promptUser('Your choice [1/2/3/4] (default: 3): ');
     if (modeAnswer === '1') generationMode = 1;
     else if (modeAnswer === '2') generationMode = 2;
+    else if (modeAnswer === '4') generationMode = 4;
     else generationMode = 3;
     console.log('');
   }

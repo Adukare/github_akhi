@@ -26,7 +26,7 @@ Feature: Account/Party Integration via MuleSoft
     When I create an Account in Salesforce with:
       | Name | Integration Test Account SF-001 |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     And the Account should have PTY_Code__c auto-generated
     And the Account should have Dataverse_ID__c as null
@@ -44,7 +44,7 @@ Feature: Account/Party Integration via MuleSoft
     When I create an Account in Salesforce with:
       | Name | Member Integration Test Account |
       | Type | Member |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     And the Account should have PTY_Code__c auto-generated
     And the Account should have Dataverse_ID__c as null
@@ -88,7 +88,7 @@ Feature: Account/Party Integration via MuleSoft
 
   @INT-UI-005 @positive @integration @sf_to_d365
   Scenario: Update Account status from New to Active triggers sync
-    Given I have an existing Account in Salesforce with Status "New"
+    Given I have an existing Account in Salesforce with Status "Prospect"
     And the Account has Dataverse_ID__c as null
     And I have captured the Account SalesforceID
     When I update the Account Status to "Active" to trigger integration
@@ -107,7 +107,7 @@ Feature: Account/Party Integration via MuleSoft
     When I create an Account in Salesforce with:
       | Name | <accountName> |
       | Type | <accountType> |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "<status>" to trigger integration
     And I wait 3 seconds for MuleSoft processing
@@ -135,7 +135,7 @@ Feature: Account/Party Integration via MuleSoft
     When I create an Account in Salesforce with:
       | Name | <accountName> |
       | Type | <accountType> |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "<sfStatus>" to trigger integration
     And I wait 3 seconds for MuleSoft processing
@@ -172,7 +172,7 @@ Feature: Account/Party Integration via MuleSoft
       | BillingState | Test State |
       | BillingPostalCode | 12345 |
       | BillingCountry | United States |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "Active" to trigger integration
     And I wait 3 seconds for MuleSoft processing
@@ -200,7 +200,7 @@ Feature: Account/Party Integration via MuleSoft
       | Name | Address Transformation Test |
       | Type | Customer |
       | BillingStreet | 123 Main Street, Suite 100, Building A |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "Active" to trigger integration
     And I wait 3 seconds for MuleSoft processing
@@ -216,7 +216,7 @@ Feature: Account/Party Integration via MuleSoft
       | Name | Email Transformation Test |
       | Type | Customer |
       | Email__c | TestEmail@EXAMPLE.COM |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "Active" to trigger integration
     And I wait 3 seconds for MuleSoft processing
@@ -235,7 +235,7 @@ Feature: Account/Party Integration via MuleSoft
       | Name | Missing Mapping Test |
       | Type | Customer |
       | BillingCountry | Invalid Country |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "Active" to trigger integration
     And I wait 3 seconds for MuleSoft processing
@@ -263,7 +263,7 @@ Feature: Account/Party Integration via MuleSoft
     When I create an Account in Salesforce with:
       | Name | Upsert Test Account |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "Active" to trigger integration
     And I wait 3 seconds for MuleSoft processing
@@ -287,7 +287,7 @@ Feature: Account/Party Integration via MuleSoft
     When I create an Account in Salesforce with:
       | Name | Observability Test Account |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     And the Account should have Dataverse_ID__c as null
     When I update the Account Status to "Active" to trigger integration

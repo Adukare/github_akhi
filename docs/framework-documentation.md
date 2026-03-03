@@ -587,7 +587,7 @@ npm run test:feature src/features/ui/General/on-demand-test-data.feature -- --ta
 | Tag | Records Created | Data Diversity |
 |-----|-----------------|----------------|
 | `@allTypes` | 16 Accounts | Acquisition Company, Agency, Agency Branch, Distribution Partner, Group, Insurer, Insurer Branch, Legal Entity, Member, Non-Member MGA, Placing Broker, Reinsurance Broker, Reinsurer, Reinsurer Branch, Service Company, Third Party Administrator |
-| `@allStatuses` | 7 Accounts | New, Prospect, Onboarding, Contracted, Active, Runoff, Offboarded |
+| `@allStatuses` | 7 Accounts | Prospect, Onboarding, Contracted, Active, Runoff, Offboarded, Invalid |
 | `@allRegions` | 5 Accounts | US, UK, EU, CA, ROW |
 | `@allCountries` | 15 Accounts | Germany, UK, France, Netherlands, Belgium, US, Canada, Australia, Singapore, Japan, Switzerland, Spain, Italy, Hong Kong, UAE |
 | `@createLeads` | Sample Leads | Various lead sources and statuses |

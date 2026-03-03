@@ -1,0 +1,388 @@
+{
+  "key": "ENG-1",
+  "summary": "Lloyds Syndicate - ODS & TDS Changes",
+  "description": "Lloyds",
+  "issuetype": "Epic",
+  "status": "In Progress",
+  "priority": "Highest",
+  "labels": [],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1026869",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1026869",
+    "key": "ENG-1",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p>Lloyds</p>",
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1026869/comment/2608762",
+            "id": "2608762",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=5ee7309b53e5390aba6558fd",
+              "accountId": "5ee7309b53e5390aba6558fd",
+              "emailAddress": "nicholas.djurovich@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/48",
+                "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/24",
+                "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/16",
+                "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/32"
+              },
+              "displayName": "Nicholas Djurovich",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d\" class=\"user-hover\" rel=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" data-account-id=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" accountid=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" rel=\"noreferrer\">Jasbir Deo</a> Do we have a story on the board I can follow for the upstream changes in Data Verse. I am guessing it’s a story for Susan / Ana’s team.</p>\n\n<p>When they have something in test with actual columns I can start to look at developing a solution for the DWH Reference Data SSIS and Database changes.</p>\n\n<p>As an addendum, I think where they exist, we should always put pre-requisite links onto the story so developers are aware and can also track the pre-requisite stories.</p>\n\n<p>PPS not liking Jira so far 🙂 </p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=5ee7309b53e5390aba6558fd",
+              "accountId": "5ee7309b53e5390aba6558fd",
+              "emailAddress": "nicholas.djurovich@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/48",
+                "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/24",
+                "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/16",
+                "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/32"
+              },
+              "displayName": "Nicholas Djurovich",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "20/Jan/26 4:53 PM",
+            "updated": "20/Jan/26 5:36 PM",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1026869/comment",
+        "maxResults": 1,
+        "total": 1,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "Lloyds Syndicate - ODS & TDS Changes",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+        "id": "10000",
+        "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+        "name": "Epic",
+        "subtask": false,
+        "hierarchyLevel": 1
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Lloyds"
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1026869/comment/2608762",
+            "id": "2608762",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=5ee7309b53e5390aba6558fd",
+              "accountId": "5ee7309b53e5390aba6558fd",
+              "emailAddress": "nicholas.djurovich@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/48",
+                "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/24",
+                "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/16",
+                "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/32"
+              },
+              "displayName": "Nicholas Djurovich",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+                        "text": "@Jasbir Deo",
+                        "accessLevel": "",
+                        "localId": "983e5951-fd0a-453a-9de9-7c95d5357e49"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " Do we have a story on the board I can follow for the upstream changes in Data Verse. I am guessing it’s a story for Susan / Ana’s team."
+                    },
+                    {
+                      "type": "hardBreak"
+                    },
+                    {
+                      "type": "hardBreak"
+                    },
+                    {
+                      "type": "text",
+                      "text": "When they have something in test with actual columns I can start to look at developing a solution for the DWH Reference Data SSIS and Database changes."
+                    },
+                    {
+                      "type": "hardBreak"
+                    },
+                    {
+                      "type": "hardBreak"
+                    },
+                    {
+                      "type": "text",
+                      "text": "As an addendum, I think where they exist, we should always put pre-requisite links onto the story so developers are aware and can also track the pre-requisite stories."
+                    },
+                    {
+                      "type": "hardBreak"
+                    },
+                    {
+                      "type": "hardBreak"
+                    },
+                    {
+                      "type": "text",
+                      "text": "PPS not liking Jira so far "
+                    },
+                    {
+                      "type": "emoji",
+                      "attrs": {
+                        "shortName": ":slight_smile:",
+                        "id": "1f642",
+                        "text": "🙂"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=5ee7309b53e5390aba6558fd",
+              "accountId": "5ee7309b53e5390aba6558fd",
+              "emailAddress": "nicholas.djurovich@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/48",
+                "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/24",
+                "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/16",
+                "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/5ee7309b53e5390aba6558fd/83a021bb-5725-4341-8aa0-870dcd57b1e4/32"
+              },
+              "displayName": "Nicholas Djurovich",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-01-20T16:53:01.924+0000",
+            "updated": "2026-01-20T17:36:39.306+0000",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1026869/comment",
+        "maxResults": 1,
+        "total": 1,
+        "startAt": 0
+      },
+      "issuelinks": [
+        {
+          "id": "157135",
+          "self": "https://accelins.atlassian.net/rest/api/3/issueLink/157135",
+          "type": {
+            "id": "10000",
+            "name": "Blocks",
+            "inward": "is blocked by",
+            "outward": "blocks",
+            "self": "https://accelins.atlassian.net/rest/api/3/issueLinkType/10000"
+          },
+          "outwardIssue": {
+            "id": "1048283",
+            "key": "ENG-50",
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1048283",
+            "fields": {
+              "summary": "Lloyds - MuleSoft Integration - Tagetik IAE Actuals & Exceptions",
+              "status": {
+                "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+                "description": "",
+                "iconUrl": "https://accelins.atlassian.net/",
+                "name": "To Do",
+                "id": "10004",
+                "statusCategory": {
+                  "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+                  "id": 2,
+                  "key": "new",
+                  "colorName": "blue-gray",
+                  "name": "To Do"
+                }
+              },
+              "priority": {
+                "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+                "name": "Highest",
+                "id": "1"
+              },
+              "issuetype": {
+                "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+                "id": "10000",
+                "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+                "name": "Epic",
+                "subtask": false,
+                "hierarchyLevel": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "157138",
+          "self": "https://accelins.atlassian.net/rest/api/3/issueLink/157138",
+          "type": {
+            "id": "10000",
+            "name": "Blocks",
+            "inward": "is blocked by",
+            "outward": "blocks",
+            "self": "https://accelins.atlassian.net/rest/api/3/issueLinkType/10000"
+          },
+          "outwardIssue": {
+            "id": "1060912",
+            "key": "ENG-86",
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1060912",
+            "fields": {
+              "summary": "Lloyds - MuleSoft Integration - ResQ",
+              "status": {
+                "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+                "description": "",
+                "iconUrl": "https://accelins.atlassian.net/",
+                "name": "To Do",
+                "id": "10004",
+                "statusCategory": {
+                  "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+                  "id": 2,
+                  "key": "new",
+                  "colorName": "blue-gray",
+                  "name": "To Do"
+                }
+              },
+              "priority": {
+                "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+                "name": "Highest",
+                "id": "1"
+              },
+              "issuetype": {
+                "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+                "id": "10000",
+                "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+                "name": "Epic",
+                "subtask": false,
+                "hierarchyLevel": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "157150",
+          "self": "https://accelins.atlassian.net/rest/api/3/issueLink/157150",
+          "type": {
+            "id": "10000",
+            "name": "Blocks",
+            "inward": "is blocked by",
+            "outward": "blocks",
+            "self": "https://accelins.atlassian.net/rest/api/3/issueLinkType/10000"
+          },
+          "inwardIssue": {
+            "id": "1048300",
+            "key": "PP-278",
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1048300",
+            "fields": {
+              "summary": "Broker for Lloyd’s adding to RDM / CMT ",
+              "status": {
+                "self": "https://accelins.atlassian.net/rest/api/3/status/10005",
+                "description": "",
+                "iconUrl": "https://accelins.atlassian.net/",
+                "name": "Done",
+                "id": "10005",
+                "statusCategory": {
+                  "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/3",
+                  "id": 3,
+                  "key": "done",
+                  "colorName": "green",
+                  "name": "Done"
+                }
+              },
+              "priority": {
+                "self": "https://accelins.atlassian.net/rest/api/3/priority/3",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/medium_new.svg",
+                "name": "Medium",
+                "id": "3"
+              },
+              "issuetype": {
+                "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+                "id": "10000",
+                "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+                "name": "Epic",
+                "subtask": false,
+                "hierarchyLevel": 1
+              }
+            }
+          }
+        }
+      ],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+        "name": "Highest",
+        "id": "1"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
+        "name": "In Progress",
+        "id": "3",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
+          "id": 4,
+          "key": "indeterminate",
+          "colorName": "yellow",
+          "name": "In Progress"
+        }
+      },
+      "labels": []
+    }
+  }
+}

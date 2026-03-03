@@ -49,7 +49,7 @@ Given(
       {
         Name: accountName,
         Type: 'Agency',
-        Account_Status__c: 'New',
+        Account_Status__c: 'Prospect',
         Functional_Currency__c: 'USD',
         Region__c: 'US',
       },
@@ -282,7 +282,7 @@ Given(
         {
           Name: accountName,
           Type: 'Agency',
-          Account_Status__c: 'New',
+          Account_Status__c: 'Prospect',
           Functional_Currency__c: 'USD',
           Region__c: 'US',
         },
@@ -355,7 +355,7 @@ Given(
         {
           Name: accountName,
           Type: 'Agency',
-          Account_Status__c: 'New',
+          Account_Status__c: 'Prospect',
           Functional_Currency__c: 'USD',
           Region__c: 'US',
         },

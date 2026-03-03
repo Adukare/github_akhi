@@ -394,10 +394,10 @@ Feature: Publish Account Platform Events from Salesforce
   # Member, Non-Member MGA, TPA: New, Prospect should NOT publish events
 
   @SF-596 @SF-596-API-001n @create @p2 @ineligible @member @negative
-  Scenario: Do not publish Create Platform Event when Member Account is created with Status "New"
+  Scenario: Do not publish Create Platform Event when Member Account is created with Status "Prospect"
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And a new Member Account is created in Salesforce with Status "New"
+    And a new Member Account is created in Salesforce with Status "Prospect"
     When the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
     And I query Account Platform Events for the Account
@@ -416,10 +416,10 @@ Feature: Publish Account Platform Events from Salesforce
   # Other Account Types: New, Prospect, Onboarding, Contracted should NOT publish events
 
   @SF-596 @SF-596-API-001p @create @p2 @ineligible @agency @negative
-  Scenario: Do not publish Create Platform Event when Agency Account is created with Status "New"
+  Scenario: Do not publish Create Platform Event when Agency Account is created with Status "Prospect"
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And a new Agency Account is created in Salesforce with Status "New"
+    And a new Agency Account is created in Salesforce with Status "Prospect"
     When the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
     And I query Account Platform Events for the Account
@@ -458,10 +458,10 @@ Feature: Publish Account Platform Events from Salesforce
   # Non-Member MGA: New, Prospect should NOT publish events
 
   @SF-596 @SF-596-API-001ae @create @p2 @ineligible @non-member-mga @negative
-  Scenario: Do not publish Create Platform Event when Non-Member MGA Account is created with Status "New"
+  Scenario: Do not publish Create Platform Event when Non-Member MGA Account is created with Status "Prospect"
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And a new Non-Member MGA Account is created in Salesforce with Status "New"
+    And a new Non-Member MGA Account is created in Salesforce with Status "Prospect"
     When the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
     And I query Account Platform Events for the Account
@@ -480,10 +480,10 @@ Feature: Publish Account Platform Events from Salesforce
   # TPA: New, Prospect should NOT publish events
 
   @SF-596 @SF-596-API-001ag @create @p2 @ineligible @tpa @negative
-  Scenario: Do not publish Create Platform Event when TPA Account is created with Status "New"
+  Scenario: Do not publish Create Platform Event when TPA Account is created with Status "Prospect"
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And a new TPA Account is created in Salesforce with Status "New"
+    And a new TPA Account is created in Salesforce with Status "Prospect"
     When the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
     And I query Account Platform Events for the Account
@@ -502,10 +502,10 @@ Feature: Publish Account Platform Events from Salesforce
   # Insurer: New, Prospect, Onboarding, Contracted should NOT publish events
 
   @SF-596 @SF-596-API-001ai @create @p2 @ineligible @insurer @negative
-  Scenario: Do not publish Create Platform Event when Insurer Account is created with Status "New"
+  Scenario: Do not publish Create Platform Event when Insurer Account is created with Status "Prospect"
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And a new Insurer Account is created in Salesforce with Status "New"
+    And a new Insurer Account is created in Salesforce with Status "Prospect"
     When the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
     And I query Account Platform Events for the Account
@@ -544,10 +544,10 @@ Feature: Publish Account Platform Events from Salesforce
   # Legal Entity: New, Prospect, Onboarding, Contracted should NOT publish events
 
   @SF-596 @SF-596-API-001am @create @p2 @ineligible @legal-entity @negative
-  Scenario: Do not publish Create Platform Event when Legal Entity Account is created with Status "New"
+  Scenario: Do not publish Create Platform Event when Legal Entity Account is created with Status "Prospect"
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And a new Legal Entity Account is created in Salesforce with Status "New"
+    And a new Legal Entity Account is created in Salesforce with Status "Prospect"
     When the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
     And I query Account Platform Events for the Account
@@ -1005,7 +1005,7 @@ Feature: Publish Account Platform Events from Salesforce
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
     And an existing Member Account exists in Salesforce with Status "Onboarding"
-    When the Account Status is updated to "New"
+    When the Account Status is updated to "Prospect"
     And the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
     Then I should receive an Account Platform Event within 10 seconds
@@ -1044,7 +1044,7 @@ Feature: Publish Account Platform Events from Salesforce
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
     And an existing Agency Account exists in Salesforce with Status "Active"
-    When the Account Status is updated to "New"
+    When the Account Status is updated to "Prospect"
     And the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
     Then I should receive an Account Platform Event within 10 seconds
@@ -1060,7 +1060,7 @@ Feature: Publish Account Platform Events from Salesforce
     # Corner Case: Ineligible → Eligible (should publish)
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And an existing Member Account exists in Salesforce with Status "New"
+    And an existing Member Account exists in Salesforce with Status "Prospect"
     When the Account Status is updated to "Onboarding"
     And the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
@@ -1086,7 +1086,7 @@ Feature: Publish Account Platform Events from Salesforce
     # Corner Case: Ineligible → Eligible (should publish)
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And an existing Agency Account exists in Salesforce with Status "New"
+    And an existing Agency Account exists in Salesforce with Status "Prospect"
     When the Account Status is updated to "Active"
     And the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
@@ -1159,7 +1159,7 @@ Feature: Publish Account Platform Events from Salesforce
     # Corner Case: Ineligible → Ineligible (should NOT publish)
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And an existing Member Account exists in Salesforce with Status "New"
+    And an existing Member Account exists in Salesforce with Status "Prospect"
     When the Account Status is updated to "Prospect"
     And the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
@@ -1171,7 +1171,7 @@ Feature: Publish Account Platform Events from Salesforce
     # Corner Case: Ineligible → Ineligible (should NOT publish)
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And an existing Agency Account exists in Salesforce with Status "New"
+    And an existing Agency Account exists in Salesforce with Status "Prospect"
     When the Account Status is updated to "Prospect"
     And the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
@@ -1199,7 +1199,7 @@ Feature: Publish Account Platform Events from Salesforce
     # Corner Case: Multiple transitions - New → Onboarding → Active (should publish for each eligible transition)
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And an existing Member Account exists in Salesforce with Status "New"
+    And an existing Member Account exists in Salesforce with Status "Prospect"
     When the Account Status is updated to "Onboarding"
     And the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
@@ -1217,7 +1217,7 @@ Feature: Publish Account Platform Events from Salesforce
     # Corner Case: Multiple transitions - New → Onboarding → Active (should publish only for eligible transition)
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And an existing Agency Account exists in Salesforce with Status "New"
+    And an existing Agency Account exists in Salesforce with Status "Prospect"
     When the Account Status is updated to "Onboarding"
     And the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
@@ -1252,7 +1252,7 @@ Feature: Publish Account Platform Events from Salesforce
     # Corner Case: Ineligible → Invalid (should publish - Invalid is eligible)
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And an existing Agency Account exists in Salesforce with Status "New"
+    And an existing Agency Account exists in Salesforce with Status "Prospect"
     When the Account Status is updated to "Invalid"
     And the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
@@ -1269,7 +1269,7 @@ Feature: Publish Account Platform Events from Salesforce
     # Corner Case: Other Account Type - Ineligible → Eligible (should publish)
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
-    And an existing Insurer Account exists in Salesforce with Status "New"
+    And an existing Insurer Account exists in Salesforce with Status "Prospect"
     When the Account Status is updated to "Active"
     And the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
@@ -1283,7 +1283,7 @@ Feature: Publish Account Platform Events from Salesforce
     Given I have a valid Salesforce API token
     And I subscribe to Account Platform Events
     And an existing Legal Entity Account exists in Salesforce with Status "Active"
-    When the Account Status is updated to "New"
+    When the Account Status is updated to "Prospect"
     And the Account is saved successfully
     And I wait 3 seconds for Platform Event to be published
     Then I should receive an Account Platform Event within 10 seconds

@@ -4,9 +4,9 @@
   "data": [
     {
       "TestCaseID": "OPP-001",
-      "Name": "Test Opportunity - Prospecting",
+      "Name": "Test Opportunity - Pipeline",
       "AccountName": "Test Account - Active",
-      "Stage": "Prospecting",
+      "Stage": "Pipeline",
       "CloseDate": "+30days",
       "Amount": 50000,
       "Type": "New Business",
@@ -14,15 +14,14 @@
     },
     {
       "TestCaseID": "OPP-002",
-      "Name": "Test Opportunity - Negotiation",
+      "Name": "Test Opportunity - Due Diligence",
       "AccountName": "Test Account - Active",
-      "Stage": "Negotiation/Review",
+      "Stage": "Due Diligence",
       "CloseDate": "+15days",
       "Amount": 100000,
       "Type": "Existing Business",
       "Tags": "regression"
     }
   ],
-  "stageValues": ["Prospecting", "Qualification", "Needs Analysis", "Value Proposition", "Id. Decision Makers", "Perception Analysis", "Proposal/Price Quote", "Negotiation/Review", "Closed Won", "Closed Lost"]
+  "stageValues": ["Pipeline", "Due Diligence", "Contract", "Go-Live", "Active", "Unqualified"]
 }
-

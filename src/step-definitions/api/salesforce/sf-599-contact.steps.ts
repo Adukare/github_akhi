@@ -80,7 +80,7 @@ Given('an existing Contact exists in Salesforce', async function (this: Automati
       Name: accountName,
       Type: 'Agency',
       Region__c: 'US',
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
     });
     this.testContext.accountId = account.id;
   }
@@ -129,7 +129,7 @@ Given('a Contact is created', async function (this: AutomationWorld) {
       Name: accountName,
       Type: 'Agency',
       Region__c: 'US',
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
     });
     this.testContext.accountId = account.id;
   }
@@ -178,7 +178,7 @@ Given('a Contact is {string}', async function (this: AutomationWorld, operation:
         Name: accountName,
         Type: 'Agency',
         Region__c: 'US',
-        Account_Status__c: 'New',
+        Account_Status__c: 'Prospect',
       });
       this.testContext.accountId = account.id;
     }
@@ -255,7 +255,7 @@ When('a new Contact is created in Salesforce', async function (this: AutomationW
       Name: accountName,
       Type: 'Agency',
       Region__c: 'US',
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
     });
     this.testContext.accountId = account.id;
   }
@@ -305,7 +305,7 @@ Given('a Contact is updated', async function (this: AutomationWorld) {
         Name: accountName,
         Type: 'Agency',
         Region__c: 'US',
-        Account_Status__c: 'New',
+        Account_Status__c: 'Prospect',
       });
       this.testContext.accountId = account.id;
     }

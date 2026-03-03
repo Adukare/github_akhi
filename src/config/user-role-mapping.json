@@ -38,6 +38,16 @@
       "description": "System Administrator (capitalized)"
     },
     {
+      "jiraMention": "Salesforce Admin",
+      "sfUserRole": "QA Automation User",
+      "description": "Salesforce Admin from user story persona"
+    },
+    {
+      "jiraMention": "MRD or Salesforce Admin",
+      "sfUserRole": "QA MRD User",
+      "description": "User story persona: either MRD or Salesforce Admin"
+    },
+    {
       "jiraMention": "admin user",
       "sfUserRole": "Admin",
       "description": "Administrator user"

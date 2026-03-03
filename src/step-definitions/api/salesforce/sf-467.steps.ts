@@ -329,25 +329,8 @@ Then('{string} is populated automatically', async function (this: AutomationWorl
 // RECORD SAVE SUCCESS
 // ============================================================================
 
-/**
- * Verify record was saved successfully
- * 
- * Example:
- *   When The record is saved successfully
- */
-When('The record is saved successfully', async function (this: AutomationWorld) {
-  if (!this.testContext.accountId) {
-    throw new Error('No Account ID found. Account must be created first.');
-  }
-  logger.info(`✅ Record saved successfully: ${this.testContext.accountId}`);
-});
-
-When('the record is saved successfully', async function (this: AutomationWorld) {
-  if (!this.testContext.accountId) {
-    throw new Error('No Account ID found. Account must be created first.');
-  }
-  logger.info(`✅ Record saved successfully: ${this.testContext.accountId}`);
-});
+// NOTE: "The record is saved successfully" step is defined in sf-467.steps.ts (UI)
+// and handles both API and UI contexts. Removed duplicate from here to avoid ambiguity.
 
 // ============================================================================
 // PROVIDE ALL OTHER MANDATORY FIELDS

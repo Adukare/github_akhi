@@ -731,7 +731,7 @@ Scenario: Create Account with Active status and sync to Dynamics Party
   When I create an Account in Salesforce with:
     | Name | Integration Test Account SF-001 |
     | Type | Customer |
-    | Account_Status__c | New |
+    | Account_Status__c | Prospect |
   Then the Account should be created with a SalesforceID
   And the Account should have PTY_Code__c auto-generated
   And the Account should have Dataverse_ID__c as null
@@ -784,7 +784,7 @@ Scenario: Create Account with Active status and sync to Dynamics Party
 When I create an Account in Salesforce with:
   | Name | Test Account Name |
   | Type | Customer |
-  | Account_Status__c | New |</span></code></pre>
+  | Account_Status__c | Prospect |</span></code></pre>
                     <strong>Using Data Factory:</strong>
                     <pre><code><span class="gherkin">Given I have a test Account created via API with Type "Customer"</span></code></pre>
                 </div>
@@ -838,7 +838,7 @@ When I add an AccountTeamMember to the Account with:
                     <h4>Scenario 1: Account Create & Sync</h4>
                     <div class="scenario-steps">
                         <ol>
-                            <li>Create Account with Status "New"</li>
+                            <li>Create Account with Status "Prospect"</li>
                             <li>Verify <code>Dataverse_ID__c</code> is null</li>
                             <li>Update Status to "Active"</li>
                             <li>Wait 3 seconds</li>
@@ -1297,7 +1297,7 @@ When I wait {int} seconds for MuleSoft processing</span></code></pre>
                 <div class="entity-flow">
                     <div class="entity-box">
                         <h4>1. Create Account</h4>
-                        <p>Status: "New"<br>Dataverse_ID__c: null</p>
+                        <p>Status: "Prospect"<br>Dataverse_ID__c: null</p>
                     </div>
                     <span class="arrow-right">→</span>
                     <div class="entity-box">

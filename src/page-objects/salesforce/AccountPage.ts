@@ -102,16 +102,15 @@ export class AccountPage extends BasePage {
 
   /**
    * Close all existing tabs in Salesforce Console
-   * This prevents false-positive "Unable to load" detection from old tabs
+   * This prevents false-positive "Unable to load" detection from old tabs.
+   * Uses a short timeout (2s) when checking for tabs so we exit quickly when not in Console app.
    */
   async closeAllTabs(): Promise<void> {
     logger.info('Closing existing Salesforce Console tabs...');
-    
-    // Wait for page to be ready
     await this.page.waitForLoadState('domcontentloaded');
-    await this.page.waitForTimeout(500);
-    
-    // Try multiple selectors for close buttons (Salesforce Lightning has different tab structures)
+    await this.page.waitForTimeout(300);
+
+    const tabCheckTimeoutMs = 2000; // Quick check – avoid ~30s default when no tabs
     const closeButtonSelectors = [
       'button[title="Close"][data-tab-value]',
       'button.slds-button_icon-container[title*="Close"]',
@@ -120,50 +119,43 @@ export class AccountPage extends BasePage {
       'lightning-tab button[title*="Close"]',
       'button:has-text("Close")',
     ];
-    
+
     let closedCount = 0;
-    const maxAttempts = 15; // Increased safety limit
-    
+    const maxAttempts = 5;
+
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       let foundAny = false;
-      
       for (const selector of closeButtonSelectors) {
+        const first = this.page.locator(selector).first();
+        if (!(await first.isVisible({ timeout: tabCheckTimeoutMs }).catch(() => false))) {
+          continue;
+        }
+        foundAny = true;
         try {
           const closeButtons = this.page.locator(selector);
           const count = await closeButtons.count();
-          
-          if (count > 0) {
-            foundAny = true;
-            // Try to close tabs from last to first (to avoid index shifting)
-            for (let i = count - 1; i >= 0; i--) {
-              try {
-                const btn = closeButtons.nth(i);
-                if (await btn.isVisible({ timeout: 500 }).catch(() => false)) {
-                  await btn.click({ timeout: 1000 });
-                  closedCount++;
-                  await this.page.waitForTimeout(300); // Wait for tab to close
-                  logger.debug(`Closed tab ${i + 1}/${count}`);
-                }
-              } catch (e) {
-                // Continue to next button
-                continue;
+          for (let i = count - 1; i >= 0; i--) {
+            try {
+              const btn = closeButtons.nth(i);
+              if (await btn.isVisible({ timeout: 500 }).catch(() => false)) {
+                await btn.click({ timeout: 1000 });
+                closedCount++;
+                await this.page.waitForTimeout(200);
+                logger.debug(`Closed tab ${i + 1}/${count}`);
               }
+            } catch {
+              continue;
             }
-            break; // Found and processed tabs with this selector
           }
         } catch {
-          continue;
+          // continue
         }
+        break;
       }
-      
-      if (!foundAny) {
-        break; // No more tabs to close
-      }
-      
-      // Wait a bit before next attempt
-      await this.page.waitForTimeout(200);
+      if (!foundAny) break;
+      await this.page.waitForTimeout(150);
     }
-    
+
     if (closedCount > 0) {
       logger.info(`✅ Closed ${closedCount} existing tab(s)`);
     } else {
@@ -204,6 +196,74 @@ export class AccountPage extends BasePage {
     } catch {
       logger.warn('Account record load timeout - continuing anyway');
     }
+  }
+
+  /**
+   * After creating a new account, ensure we're on that record's detail page (not list or modal).
+   * Waits for redirect to record view; if still on list, opens the new record by name.
+   * Only clicks inside the list/grid body to avoid triggering "New" or other header actions.
+   */
+  async ensureOnRecordDetailPageAfterCreate(accountName: string): Promise<void> {
+    const recordViewPattern = /\/lightning\/r\/Account\/[a-zA-Z0-9]{15,18}(\/view)?(\/)?(\?.*)?$/;
+    const recordViewPatternAlt = /\/Account\/[a-zA-Z0-9]{15,18}(\/view)?(\/)?(\?.*)?$/;
+    const url = () => this.page.url();
+
+    const isOnRecordView = () => recordViewPattern.test(url()) || recordViewPatternAlt.test(url());
+    const isOnNewOrCreatePage = () => /\/new\/?(\?.*)?$/.test(url()) || url().includes('/Account/new');
+
+    try {
+      await this.page.waitForURL(recordViewPattern, { timeout: 12000 }).catch(() => null);
+    } catch {
+      // Timeout or no match - continue
+    }
+    if (isOnRecordView()) {
+      logger.info('Redirected to new Account record view');
+      await this.waitForRecordToLoad();
+      return;
+    }
+
+    if (isOnNewOrCreatePage()) {
+      logger.info('Still on new/create page after save - waiting for redirect to list or record');
+      await this.page.waitForTimeout(5000);
+      if (isOnRecordView()) {
+        await this.waitForRecordToLoad();
+        return;
+      }
+      if (isOnNewOrCreatePage()) {
+        logger.warn('Still on new/create page - not clicking anything to avoid opening New again');
+        return;
+      }
+    }
+
+    logger.info('Not on record view after save - waiting for list to refresh then opening new account from list');
+    await this.page.waitForLoadState('domcontentloaded');
+    await this.page.waitForTimeout(5000);
+
+    // Only target links/cells inside the list grid to avoid clicking "New" or header actions.
+    const listScopedSelectors = [
+      'lightning-datatable tbody a:has-text("' + accountName + '")',
+      'lightning-datatable td a:has-text("' + accountName + '")',
+      'table.slds-table tbody tr td a:has-text("' + accountName + '")',
+      '[role="grid"] tbody td a:has-text("' + accountName + '")',
+      'lightning-datatable tbody td:has-text("' + accountName + '")',
+      'table.slds-table tbody tr:has-text("' + accountName + '") td:first-child a',
+    ];
+    for (const sel of listScopedSelectors) {
+      const el = this.page.locator(sel).first();
+      if (await el.isVisible({ timeout: 8000 }).catch(() => false)) {
+        await el.scrollIntoViewIfNeeded();
+        await this.page.waitForTimeout(500);
+        await el.click();
+        logger.info('Clicked account row/link in list to open record');
+        await this.page.waitForLoadState('domcontentloaded');
+        await this.page.waitForTimeout(3000);
+        if (isOnRecordView()) {
+          await this.waitForRecordToLoad();
+          return;
+        }
+      }
+    }
+    logger.warn('Could not open new account from list - ensure Edit step runs on record view');
   }
 
   // ============================================================================
@@ -331,27 +391,35 @@ export class AccountPage extends BasePage {
 
   /**
    * Wait for Account creation form to load after clicking New button
+   * Uses longer timeouts and extra selectors for slower QA/sandbox environments.
    */
   async waitForAccountFormToLoad(): Promise<void> {
     logger.info('Waiting for Account creation form to appear...');
-    
-    // Wait for page navigation to complete
+
+    // Wait for navigation to /new and Lightning to bootstrap (QA can be slower)
     await this.page.waitForLoadState('domcontentloaded');
-    await this.page.waitForTimeout(1000); // Allow Lightning to initialize
-    
-    // Wait for form element to appear
+    const url = this.page.url();
+    if (url.includes('/Account/new')) {
+      await this.page.waitForTimeout(3000); // Give Lightning form time to render
+    } else {
+      await this.page.waitForTimeout(1500);
+    }
+
+    const formTimeoutMs = 15000; // Per-selector timeout (was 10000)
     const formSelectors = [
       'lightning-record-edit-form',
       'lightning-record-form',
       'form[data-aura-class*="RecordEditForm"]',
       '[data-aura-class*="forceRecordEdit"]',
+      'force-record-layout',
+      '[data-aura-rendered-by*="recordEdit"]',
     ];
-    
+
     let formFound = false;
     for (const selector of formSelectors) {
       try {
         const form = this.page.locator(selector).first();
-        if (await form.isVisible({ timeout: 10000 }).catch(() => false)) {
+        if (await form.isVisible({ timeout: formTimeoutMs }).catch(() => false)) {
           formFound = true;
           logger.info(`✅ Account form detected: ${selector}`);
           break;
@@ -360,23 +428,34 @@ export class AccountPage extends BasePage {
         // Continue to next selector
       }
     }
-    
-    // If form element not found, check for Account Name field
+
+    // If form element not found, check for Account Name or any editable field (QA variants)
     if (!formFound) {
-      logger.info('Form element not found, checking for Account Name field...');
+      logger.info('Form element not found, checking for Account Name / form fields...');
       const accountNameSelectors = [
         'label:has-text("Account Name")',
+        'label:has-text("Name")',
         'input[aria-label*="Account Name"]',
+        'input[aria-label*="Name"]',
         'lightning-input[label*="Account Name"]',
         'lightning-input[label*="Name"]',
+        'lightning-input-field[data-field="Name"]',
+        'lightning-input-field[label*="Account Name"]',
+        '[data-label="Account Name"]',
+        '.slds-form-element:has-text("Account Name") input',
+        '.slds-form-element:has-text("Name") input',
+        'force-record-layout input[type="text"]',
+        'lightning-combobox[data-field="Type"]', // Type picklist often loads with form
+        'button[title="Save"]',
+        'button:has-text("Save")',
       ];
-      
+
       for (const selector of accountNameSelectors) {
         try {
           const field = this.page.locator(selector).first();
-          if (await field.isVisible({ timeout: 10000 }).catch(() => false)) {
+          if (await field.isVisible({ timeout: formTimeoutMs }).catch(() => false)) {
             formFound = true;
-            logger.info(`✅ Account Name field detected: ${selector}`);
+            logger.info(`✅ Account form/field detected: ${selector}`);
             break;
           }
         } catch {
@@ -384,9 +463,25 @@ export class AccountPage extends BasePage {
         }
       }
     }
-    
+
+    // Last resort: if we're on /Account/new, wait a bit more and re-check once
+    if (!formFound && url.includes('/Account/new')) {
+      logger.info('On /Account/new but form not yet visible; waiting 5s and re-checking...');
+      await this.page.waitForTimeout(5000);
+      for (const selector of ['lightning-record-edit-form', 'lightning-input[label*="Account Name"]', 'lightning-input[label*="Name"]', 'label:has-text("Account Name")']) {
+        try {
+          if (await this.page.locator(selector).first().isVisible({ timeout: 5000 }).catch(() => false)) {
+            formFound = true;
+            logger.info(`✅ Account form detected on retry: ${selector}`);
+            break;
+          }
+        } catch {
+          // Continue
+        }
+      }
+    }
+
     if (!formFound) {
-      // Take screenshot for debugging
       const screenshotPath = `reports/screenshots/form-not-loaded-${Date.now()}.png`;
       await this.page.screenshot({ path: screenshotPath, fullPage: true });
       logger.error(`❌ Account creation form did not load after clicking New button`);
@@ -394,8 +489,8 @@ export class AccountPage extends BasePage {
       logger.error(`   Current URL: ${this.page.url()}`);
       throw new Error('Account creation form did not load. The page may have navigated incorrectly or the form is taking too long to appear.');
     }
-    
-    // Additional wait for form to be fully interactive
+
+    // Brief wait for form to be interactive
     await this.page.waitForTimeout(1000);
     logger.info('✅ Account creation form is ready');
   }
@@ -734,32 +829,29 @@ export class AccountPage extends BasePage {
 
   /**
    * Click Edit button on the record
-   * Uses same approach as SF-529 step definitions
-   * OPTIMIZED: Removed unnecessary waits
+   * Uses multiple strategies: main action button, Lightning selectors, then "Show more actions" menu.
    */
   async clickEdit(): Promise<void> {
     logger.info('Clicking Edit button on Account');
-    
-    // Wait for page to be fully loaded and stable
+
     await this.page.waitForLoadState('domcontentloaded');
-    
-    // Wait for any loading spinners to disappear
+
     try {
       await this.page.waitForSelector('.slds-spinner', { state: 'hidden', timeout: 5000 }).catch(() => {});
     } catch {
       // Continue
     }
-    
-    // Wait a moment for the page to stabilize after any save operation
-    await this.page.waitForTimeout(1000);
-    
+
+    // Allow record header/actions to render after save
+    await this.page.waitForTimeout(2000);
+
     let editClicked = false;
     const maxAttempts = 3;
-    
+
     for (let attempt = 1; attempt <= maxAttempts && !editClicked; attempt++) {
       logger.debug(`Click Edit attempt ${attempt}/${maxAttempts}`);
-      
-      // Strategy 1: Click the main Edit action button in the page header
+
+      // Strategy 1: Main Edit action in page header (getByRole)
       try {
         const mainEditBtn = this.page.getByRole('button', { name: 'Edit', exact: true });
         await mainEditBtn.first().waitFor({ state: 'visible', timeout: 5000 });
@@ -770,18 +862,35 @@ export class AccountPage extends BasePage {
       } catch (error: any) {
         logger.debug(`Main Edit button not found: ${error.message}, trying alternatives...`);
       }
-      
-      // Strategy 2: Try the Edit button in the highlights panel or actions menu
+
+      // Strategy 2: Broader role (e.g. "Edit record")
+      if (!editClicked) {
+        try {
+          const editBtn = this.page.getByRole('button', { name: /Edit/i }).first();
+          if (await editBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
+            await editBtn.scrollIntoViewIfNeeded();
+            await editBtn.click();
+            editClicked = true;
+            logger.info('✅ Clicked Edit button via getByRole name regex');
+          }
+        } catch {
+          // continue
+        }
+      }
+
+      // Strategy 3: Lightning / highlights panel selectors
       if (!editClicked) {
         const editSelectors = [
           'button[name="Edit"]',
+          'button[title="Edit"]',
+          'button[aria-label="Edit"]',
+          'lightning-button-menu-item[data-name="edit"]',
           'runtime_platform_actions-action-renderer button:has-text("Edit")',
           'lightning-button-menu button:has-text("Edit")',
           'a[title="Edit"]',
           'slot a[title="Edit"]',
           'lightning-button:has-text("Edit")',
         ];
-        
         for (const selector of editSelectors) {
           try {
             const btn = this.page.locator(selector).first();
@@ -789,7 +898,7 @@ export class AccountPage extends BasePage {
               await btn.scrollIntoViewIfNeeded();
               await btn.click();
               editClicked = true;
-              logger.info(`✅ Clicked Edit button using selector: ${selector}`);
+              logger.info(`✅ Clicked Edit using selector: ${selector}`);
               break;
             }
           } catch {
@@ -797,22 +906,61 @@ export class AccountPage extends BasePage {
           }
         }
       }
-      
-      // If still not clicked and we have more attempts, wait and reload
+
+      // Strategy 4: Open "Show more actions" dropdown and click Edit
+      if (!editClicked) {
+        const moreActionsSelectors = [
+          'button[name="ShowMoreActions"]',
+          'button[aria-label*="Show more"]',
+          'lightning-button-menu button',
+          '[data-aura-class*="forceRecordEdit"] button[aria-haspopup="menu"]',
+          'records-lwc-record-layout button[aria-haspopup="menu"]',
+        ];
+        for (const menuSelector of moreActionsSelectors) {
+          const menuBtn = this.page.locator(menuSelector).first();
+          if (await menuBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
+            try {
+              await menuBtn.scrollIntoViewIfNeeded();
+              await menuBtn.click();
+              await this.page.waitForTimeout(600);
+              const editMenuItemSelectors = [
+                'lightning-menu-item:has-text("Edit")',
+                'a[role="menuitem"]:has-text("Edit")',
+                '[role="menuitem"]:has-text("Edit")',
+                'lightning-button-menu-item:has-text("Edit")',
+              ];
+              for (const itemSel of editMenuItemSelectors) {
+                const item = this.page.locator(itemSel).first();
+                if (await item.isVisible({ timeout: 1500 }).catch(() => false)) {
+                  await item.click();
+                  editClicked = true;
+                  logger.info(`✅ Clicked Edit from Show more actions menu (${itemSel})`);
+                  break;
+                }
+              }
+              if (editClicked) break;
+              // Close menu if we didn't find Edit (Escape or click away)
+              await this.page.keyboard.press('Escape').catch(() => {});
+            } catch (e) {
+              await this.page.keyboard.press('Escape').catch(() => {});
+            }
+            break; // only try one "more actions" button per attempt
+          }
+        }
+      }
+
       if (!editClicked && attempt < maxAttempts) {
-        logger.info(`Edit button not found, refreshing page and retrying...`);
+        logger.info('Edit button not found, refreshing page and retrying...');
         await this.page.reload({ waitUntil: 'domcontentloaded' });
-        await this.page.waitForTimeout(2000);
+        await this.page.waitForTimeout(3000);
       }
     }
-    
+
     if (!editClicked) {
-      logger.error('Edit button not found - taking screenshot for debugging');
       await this.page.screenshot({ path: `reports/screenshots/edit-button-not-found-${Date.now()}.png` });
       throw new Error('Could not find Edit button. Please verify the record can be edited.');
     }
-    
-    // Wait for the edit form to be ready (Save button visible)
+
     try {
       const saveBtn = this.page.getByRole('button', { name: 'Save', exact: true });
       await saveBtn.first().waitFor({ state: 'visible', timeout: 5000 });
@@ -1087,7 +1235,7 @@ export class AccountPage extends BasePage {
     
     // Strategy 5: Search all lightning-formatted-text for known field values
     if (fieldName === 'Account Status') {
-      const validStatuses = ['New', 'Prospect', 'Onboarding', 'Contracted', 'Runoff', 'Offboarded'];
+      const validStatuses = ['Prospect', 'Onboarding', 'Contracted', 'Active', 'Runoff', 'Offboarded', 'Invalid'];
       try {
         const allTexts = this.page.locator('lightning-formatted-text');
         const count = await allTexts.count();
@@ -1469,9 +1617,13 @@ export class AccountPage extends BasePage {
 
   /**
    * Set Region field
+   * Uses FieldRegistry for consistent locators (label/API name) across orgs.
    */
   async setRegion(region: string): Promise<void> {
-    await this.setComboboxField('Region', region);
+    const { FieldRegistry } = await import('./fields/FieldRegistry');
+    const registry = new FieldRegistry(this.page);
+    await registry.setValue('Region', region);
+    logger.info(`✅ Set Region to "${region}"`);
   }
 
   /**
@@ -1569,7 +1721,8 @@ export class AccountPage extends BasePage {
 
   /**
    * Create a new account via UI
-   * CRITICAL: Region and State/Province are REQUIRED fields
+   * When addressDrivesRegion is true, set billing address and do NOT set Region/State/Province (they auto-calculate).
+   * Otherwise Region and State/Province are set explicitly (required in many orgs).
    */
   async createAccount(accountData: {
     name: string;
@@ -1577,58 +1730,168 @@ export class AccountPage extends BasePage {
     status?: string;
     region?: string;
     stateProvince?: string;
+    /** When true, set billing address only; Region and Distribution Region auto-calculate from address */
+    addressDrivesRegion?: boolean;
+    /** Billing address – use when addressDrivesRegion is true or to fill required address fields */
+    billingAddress?: {
+      street: string;
+      city: string;
+      state: string;
+      postalCode: string;
+      country: string;
+    };
   }): Promise<void> {
     logger.info(`Creating account via UI: ${accountData.name}`);
-    
+
     await this.clickNew();
     await this.setTextField('Account Name', accountData.name);
-    
+
     // CRITICAL: Type is REQUIRED
     if (accountData.type) {
       await this.setType(accountData.type);
     } else {
-      // Set default Type if not provided
       await this.setType('Agency');
       logger.warn('⚠️  Type not provided - defaulting to "Agency" (REQUIRED)');
     }
-    
+
     if (accountData.status) {
       await this.setAccountStatus(accountData.status);
     }
-    
-    // CRITICAL: Region is REQUIRED - always set it
-    const region = accountData.region || 'US'; // Default to US if not provided
-    await this.setRegion(region);
-    logger.info(`✅ Set Region to "${region}" (REQUIRED)`);
-    
-    // CRITICAL: State/Province is REQUIRED - set based on Region if not provided
-    if (accountData.stateProvince) {
-      await this.setStateProvince(accountData.stateProvince);
+
+    const useAddressForRegion = accountData.addressDrivesRegion === true && accountData.billingAddress;
+    if (useAddressForRegion && accountData.billingAddress) {
+      // Set billing address first (Region/Distribution Region may auto-calculate from address)
+      logger.info('Setting billing address (Region and Distribution Region will auto-calculate)');
+      await this.setBillingAddress(accountData.billingAddress);
+      // Ensure mandatory Region and State/Province are populated (in case auto-calc does not run)
+      const region = accountData.region || 'US';
+      await this.setRegion(region).catch(() => logger.debug('Region already set or not visible'));
+      const stateProvince = accountData.stateProvince ?? (region === 'US' ? 'New York' : region === 'CA' ? 'Ontario' : 'New York');
+      await this.setStateProvince(stateProvince).catch(() => logger.debug('State/Province already set or not visible'));
     } else {
-      // Set default State/Province based on Region
-      let defaultState = 'New York'; // Default for US
-      switch (region) {
-        case 'US':
-          defaultState = 'New York';
-          break;
-        case 'CA':
-          defaultState = 'Ontario';
-          break;
-        case 'UK':
-          defaultState = 'England';
-          break;
-        case 'EU':
-          defaultState = 'Bavaria';
-          break;
-        case 'ROW':
-          defaultState = 'New South Wales';
-          break;
+      // Explicit Region and State/Province (original behaviour)
+      const region = accountData.region || 'US';
+      await this.setRegion(region);
+      logger.info(`✅ Set Region to "${region}" (REQUIRED)`);
+      if (accountData.stateProvince) {
+        await this.setStateProvince(accountData.stateProvince);
+      } else {
+        let defaultState = 'New York';
+        switch (region) {
+          case 'US': defaultState = 'New York'; break;
+          case 'CA': defaultState = 'Ontario'; break;
+          case 'UK': defaultState = 'England'; break;
+          case 'EU': defaultState = 'Bavaria'; break;
+          case 'ROW': defaultState = 'New South Wales'; break;
+        }
+        await this.setStateProvince(defaultState);
+        logger.info(`✅ Set State/Province to "${defaultState}" for Region "${region}" (REQUIRED)`);
       }
-      await this.setStateProvince(defaultState);
-      logger.info(`✅ Set State/Province to "${defaultState}" for Region "${region}" (REQUIRED)`);
     }
-    
+
     await this.save();
+  }
+
+  /**
+   * Create a Member account with only mandatory fields (no address).
+   * Mandatory: Account Name, Account Status, Party Code, Affiliate/Non-Affiliate, Type, Ownership.
+   * Billing country is defaulted to US in the org – do not set or edit address.
+   * Party Code is generated as a random 4-char alphanumeric to avoid duplicates.
+   */
+  async createMemberWithMandatoryFieldsOnly(name: string, status: string, options?: {
+    partyCode?: string;
+    affiliateNonAffiliate?: string;
+    ownership?: string;
+  }): Promise<void> {
+    const { FieldRegistry } = await import('./fields/FieldRegistry');
+    const registry = new FieldRegistry(this.page);
+    logger.info(`Creating Member account (mandatory fields only): ${name}`);
+
+    await this.clickNew();
+    await this.setTextField('Account Name', name);
+    await this.setType('Member');
+    await this.setAccountStatus(status);
+    await this.page.waitForTimeout(500);
+    const form = this.page.locator('lightning-record-edit-form, lightning-record-form').first();
+    const formVisible = await form.isVisible({ timeout: 5000 }).catch(() => false);
+    const base = formVisible ? form : this.page;
+    const setByLabel = async (label: string, value: string): Promise<boolean> => {
+      const input = base.getByLabel(label, { exact: false }).first();
+      if (await input.isVisible({ timeout: 3000 }).catch(() => false)) {
+        await input.clear();
+        await input.fill(value);
+        logger.info(`✅ Set "${label}" to "${value}"`);
+        return true;
+      }
+      return false;
+    };
+    const partyCode = options?.partyCode ?? this.generateRandomPartyCode();
+    const aff = options?.affiliateNonAffiliate ?? 'AFL';
+    const ownership = options?.ownership ?? 'Mission';
+    if (!(await setByLabel('Party Code', partyCode))) await registry.setValue('Party Code', partyCode);
+    await this.page.waitForTimeout(300);
+    try {
+      await this.setComboboxField('Affiliate/Non-Affiliate', aff);
+    } catch {
+      await registry.setValue('Affiliate/Non-Affiliate', aff);
+    }
+    await this.page.waitForTimeout(200);
+    try {
+      await this.setComboboxField('Ownership', ownership);
+    } catch {
+      await registry.setValue('Ownership', ownership);
+    }
+    await this.save();
+    await this.ensureOnRecordDetailPageAfterCreate(name);
+  }
+
+  /** Generate a random 4-character alphanumeric string for unique Party Code. */
+  private generateRandomPartyCode(): string {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let code = '';
+    for (let i = 0; i < 4; i++) {
+      code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return code;
+  }
+
+  /**
+   * Set full billing address via FieldRegistry (used when Region/Distribution Region auto-calculate).
+   * Does not set Billing State/Province (optional / auto-calculated).
+   */
+  async setBillingAddress(address: {
+    street: string;
+    city: string;
+    state?: string;
+    postalCode: string;
+    country: string;
+  }): Promise<void> {
+    const form = this.page.locator('lightning-record-edit-form, lightning-record-form').first();
+    const formVisible = await form.isVisible({ timeout: 5000 }).catch(() => false);
+    const base = formVisible ? form : this.page;
+    const fillByLabel = async (label: string, value: string) => {
+      const input = base.getByLabel(label, { exact: false }).first();
+      await input.waitFor({ state: 'visible', timeout: 5000 }).catch(() => null);
+      if (await input.isVisible().catch(() => false)) {
+        await input.clear();
+        await input.fill(value);
+        logger.info(`✅ Set "${label}" to "${value}"`);
+        return true;
+      }
+      return false;
+    };
+    const { FieldRegistry } = await import('./fields/FieldRegistry');
+    const registry = new FieldRegistry(this.page);
+    await registry.setValue('Billing Street', address.street);
+    await this.page.waitForTimeout(400);
+    const citySet = await fillByLabel('Billing City', address.city);
+    if (!citySet) await registry.setValue('Billing City', address.city);
+    await this.page.waitForTimeout(400);
+    const zipSet = await fillByLabel('Billing Zip', address.postalCode) || await fillByLabel('Billing Zip/Postal Code', address.postalCode);
+    if (!zipSet) await registry.setValue('Billing Zip/Postal Code', address.postalCode);
+    const countrySet = await fillByLabel('Billing Country', address.country);
+    if (!countrySet) await registry.setValue('Billing Country', address.country);
+    logger.info(`✅ Set Billing Address: ${address.street}, ${address.city} ${address.postalCode}, ${address.country}`);
   }
   
   /**

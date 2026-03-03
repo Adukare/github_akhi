@@ -1,0 +1,284 @@
+{
+  "key": "ENG-82",
+  "summary": "ODS Lloyds Bdx Replica Process to allow deletes with invalid dates",
+  "description": "Currently, if a record in ADP with an invalid date (e.g. 0205-01-31) is deleted, ODS will try to ingest the record into the “_Latest” table and that will fail due to the date being out of range of SQL Server’s datetime datatype. Change the date datatypes in the _Latest tables to datetime2 so that deleted records with invalid dates will make it into Latest and then the logic that applies the “_Latest” version of the data to the “_Raw” data will mark the record as deleted. This will make the ODS process more resilient to invalid date data in deleted records. NB: Invalid data in  non-deleted  records will still cause the process to fail. This is the correct behaviour because the invalid data should be corrected in ADP.",
+  "issuetype": "Story",
+  "status": "In Progress",
+  "priority": "High",
+  "labels": [],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1060824",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1060824",
+    "key": "ENG-82",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p>Currently, if a record in ADP with an invalid date (e.g. 0205-01-31) is deleted, ODS will try to ingest the record into the “_Latest” table and that will fail due to the date being out of range of SQL Server’s datetime datatype.</p>\n\n<p>Change the date datatypes in the _Latest tables to datetime2 so that deleted records with invalid dates will make it into Latest and then the logic that applies the “_Latest” version of the data to the “_Raw” data will mark the record as deleted.</p>\n\n<p>This will make the ODS process more resilient to invalid date data in deleted records.</p>\n\n<p><b>NB: Invalid data in</b> <ins><b>non-deleted</b></ins> <b>records will still cause the process to fail. This is the correct behaviour because the invalid data should be corrected in ADP.</b></p>",
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1060824/comment/2628453",
+            "id": "2628453",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p>plan to keep process from failing even when we receive bad ADP value, provided ADP can delete the bad value</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "18/Feb/26 2:56 PM",
+            "updated": "18/Feb/26 2:56 PM",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1060824/comment",
+        "maxResults": 1,
+        "total": 1,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "parent": "Parent",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "ODS Lloyds Bdx Replica Process to allow deletes with invalid dates",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10004",
+        "id": "10004",
+        "description": "Functionality or a feature expressed as a user goal.",
+        "iconUrl": "https://accelins.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+        "name": "Story",
+        "subtask": false,
+        "avatarId": 10315,
+        "hierarchyLevel": 0
+      },
+      "parent": {
+        "id": "1017508",
+        "key": "LTD-4",
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1017508",
+        "fields": {
+          "summary": "Improved Validations Across Platforms (Workflow, ADP, ODS)",
+          "status": {
+            "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+            "description": "",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
+            "name": "In Progress",
+            "id": "3",
+            "statusCategory": {
+              "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
+              "id": 4,
+              "key": "indeterminate",
+              "colorName": "yellow",
+              "name": "In Progress"
+            }
+          },
+          "priority": {
+            "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+            "name": "Highest",
+            "id": "1"
+          },
+          "issuetype": {
+            "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+            "id": "10000",
+            "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+            "name": "Epic",
+            "subtask": false,
+            "hierarchyLevel": 1
+          }
+        }
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Currently, if a record in ADP with an invalid date (e.g. 0205-01-31) is deleted, ODS will try to ingest the record into the “_Latest” table and that will fail due to the date being out of range of SQL Server’s datetime datatype."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Change the date datatypes in the _Latest tables to datetime2 so that deleted records with invalid dates will make it into Latest and then the logic that applies the “_Latest” version of the data to the “_Raw” data will mark the record as deleted."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "This will make the ODS process more resilient to invalid date data in deleted records."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "NB: Invalid data in ",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "non-deleted",
+                "marks": [
+                  {
+                    "type": "strong"
+                  },
+                  {
+                    "type": "underline"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " records will still cause the process to fail. This is the correct behaviour because the invalid data should be corrected in ADP.",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1060824/comment/2628453",
+            "id": "2628453",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "plan to keep process from failing even when we receive bad ADP value, provided ADP can delete the bad value"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-18T14:56:53.922+0000",
+            "updated": "2026-02-18T14:56:53.922+0000",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1060824/comment",
+        "maxResults": 1,
+        "total": 1,
+        "startAt": 0
+      },
+      "issuelinks": [],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/2",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/high_new.svg",
+        "name": "High",
+        "id": "2"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
+        "name": "In Progress",
+        "id": "3",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
+          "id": 4,
+          "key": "indeterminate",
+          "colorName": "yellow",
+          "name": "In Progress"
+        }
+      },
+      "labels": []
+    }
+  }
+}

@@ -297,10 +297,12 @@ export class SqlServerClient {
 
     try {
       const result = await request.query(sqlQuery);
-      logger.debug(`Query returned ${result.recordset.length} rows`);
+      const recordset = result.recordset ?? [];
+      const rowsAffected = result.rowsAffected ?? [];
+      logger.debug(`Query returned ${recordset.length} rows`);
       return {
-        recordset: result.recordset as T[],
-        rowsAffected: result.rowsAffected,
+        recordset: recordset as T[],
+        rowsAffected,
       };
     } catch (error: any) {
       logger.error(`Query execution failed: ${error.message}`);

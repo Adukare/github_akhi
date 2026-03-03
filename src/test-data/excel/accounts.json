@@ -11,10 +11,10 @@
   "data": [
     {
       "TestCaseID": "ACC-001",
-      "Name": "Test Account - New",
+      "Name": "Test Account - Prospect",
       "Account Number": "ACC-001",
       "Type": "Agency",
-      "Account Status": "New",
+      "Account Status": "Prospect",
       "Industry": "Technology",
       "BillingStreet": "123 Main Street",
       "BillingCity": "San Francisco",
@@ -169,7 +169,7 @@
       "Name": "",
       "Account Number": "",
       "Type": "Agency",
-      "Account Status": "New",
+      "Account Status": "Prospect",
       "Industry": "Technology",
       "BillingStreet": "",
       "BillingCity": "Boston",
@@ -196,7 +196,7 @@
       "Description": "Account with missing required Name field"
     }
   ],
-  "statusValues": ["New", "Prospect", "Onboarding", "Contracted", "Active", "Runoff", "Offboarded"],
+  "statusValues": ["Prospect", "Onboarding", "Contracted", "Active", "Runoff", "Offboarded", "Invalid"],
   "typeValues": [
     "Acquisition Company",
     "Agency",

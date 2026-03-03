@@ -26,7 +26,7 @@ Feature: Account BillingCountry Field Value Mappings
       | Name | <accountName> |
       | Type | Customer |
       | BillingCountry | <salesforceCountry> |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     And the Account should have PTY_Code__c auto-generated
     When I update the Account Status to "Active" to trigger integration
@@ -57,7 +57,7 @@ Feature: Account BillingCountry Field Value Mappings
       | Name | Country Variation Test |
       | Type | Customer |
       | BillingCountry | USA |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "Active" to trigger integration
     And I wait 3 seconds for MuleSoft processing
@@ -73,7 +73,7 @@ Feature: Account BillingCountry Field Value Mappings
       | Name | Country Case Test |
       | Type | Customer |
       | BillingCountry | united states |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "Active" to trigger integration
     And I wait 3 seconds for MuleSoft processing
@@ -93,7 +93,7 @@ Feature: Account BillingCountry Field Value Mappings
       | Name | Invalid Country Test |
       | Type | Customer |
       | BillingCountry | Invalid Country Name |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "Active" to trigger integration
     And I wait 3 seconds for MuleSoft processing

@@ -1,0 +1,356 @@
+{
+  "key": "ENG-9",
+  "summary": "NAICS - Underwriting vs. Reference differences",
+  "description": "As an enterprise data platform, We need to enhance the Reference Data Management (RDM) capability to store, enrich, and map standardized business classification codes (NAICS, SIC, and ISO GL), So that downstream consumers—including Nest AI, Data Governance, New Verticals, and Operations/Regulatory Reporting—can rely on a single, authoritative, high-quality source of business classification data. Problem Statement RDM currently contains NAICS level-6 codes but lacks descriptive and contextual attributes required for advanced analytics and AI-driven classification. Additionally, SIC and ISO GL classification codes (approximately 1,100 total) are not yet loaded into RDM, nor are mapping rules clearly defined. This fragmentation limits Nest AI’s ability to perform accurate risk classification, drives manual data transformation downstream, and introduces inconsistency across reporting and operational systems. Benefit Hypothesis If RDM is expanded and enriched to fully support business classification codes and mappings:",
+  "issuetype": "Epic",
+  "status": "To Do",
+  "priority": "Medium",
+  "labels": [
+    "Legacy_NotOps"
+  ],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1031424",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1031424",
+    "key": "ENG-9",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p>As an enterprise data platform,<br/>\nWe need to enhance the Reference Data Management (RDM) capability to store, enrich, and map standardized business classification codes (NAICS, SIC, and ISO GL),<br/>\nSo that downstream consumers—including Nest AI, Data Governance, New Verticals, and Operations/Regulatory Reporting—can rely on a single, authoritative, high-quality source of business classification data.</p>\n\n<p><b>Problem Statement</b></p>\n\n<p>RDM currently contains NAICS level-6 codes but lacks descriptive and contextual attributes required for advanced analytics and AI-driven classification. Additionally, SIC and ISO GL classification codes (approximately 1,100 total) are not yet loaded into RDM, nor are mapping rules clearly defined.</p>\n\n<p>This fragmentation limits Nest AI’s ability to perform accurate risk classification, drives manual data transformation downstream, and introduces inconsistency across reporting and operational systems.</p>\n\n<p><b>Benefit Hypothesis</b></p>\n\n<p>If RDM is expanded and enriched to fully support business classification codes and mappings:</p>\n\n<ul>\n\t<li>Nest AI will have access to a clean, centralized, enriched dataset for training and inference.</li>\n\t<li>Manual transformations and duplicate classification logic downstream will be reduced.</li>\n\t<li>Business classification usage will be standardized across internal platforms.</li>\n\t<li>The organization will be better positioned for future Salesforce and API-based integrations via MuleSoft.</li>\n\t<li>Data quality will be preserved through consistent, rule-based mappings (one-to-one, one-to-many) leveraging existing duplication rules.</li>\n</ul>\n",
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1031424/comment/2609836",
+            "id": "2609836",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=640b32cc4307e46ad1488ee4",
+              "accountId": "640b32cc4307e46ad1488ee4",
+              "emailAddress": "susan.skiles@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png"
+              },
+              "displayName": "Susan Skiles",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p>Here is a[ link to the document |https://accelins-my.sharepoint.com/:x:/p/susan_skiles/IQAcOHw3tf4IRZT2JDx-tqzEAQn95_i-h-axb98RWHTSawU?e=N51pil]I created from SQL to show where NAICS is being used (thanks to help of Dan P)</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=640b32cc4307e46ad1488ee4",
+              "accountId": "640b32cc4307e46ad1488ee4",
+              "emailAddress": "susan.skiles@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png"
+              },
+              "displayName": "Susan Skiles",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "21/Jan/26 11:07 AM",
+            "updated": "21/Jan/26 11:07 AM",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1031424/comment",
+        "maxResults": 1,
+        "total": 1,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "NAICS - Underwriting vs. Reference differences",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+        "id": "10000",
+        "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+        "name": "Epic",
+        "subtask": false,
+        "hierarchyLevel": 1
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "As an enterprise data platform,"
+              },
+              {
+                "type": "hardBreak"
+              },
+              {
+                "type": "text",
+                "text": "We need to enhance the Reference Data Management (RDM) capability to store, enrich, and map standardized business classification codes (NAICS, SIC, and ISO GL),"
+              },
+              {
+                "type": "hardBreak"
+              },
+              {
+                "type": "text",
+                "text": "So that downstream consumers—including Nest AI, Data Governance, New Verticals, and Operations/Regulatory Reporting—can rely on a single, authoritative, high-quality source of business classification data."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Problem Statement",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "RDM currently contains NAICS level-6 codes but lacks descriptive and contextual attributes required for advanced analytics and AI-driven classification. Additionally, SIC and ISO GL classification codes (approximately 1,100 total) are not yet loaded into RDM, nor are mapping rules clearly defined."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "This fragmentation limits Nest AI’s ability to perform accurate risk classification, drives manual data transformation downstream, and introduces inconsistency across reporting and operational systems."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Benefit Hypothesis",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "If RDM is expanded and enriched to fully support business classification codes and mappings:"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Nest AI will have access to a clean, centralized, enriched dataset for training and inference."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Manual transformations and duplicate classification logic downstream will be reduced."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Business classification usage will be standardized across internal platforms."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "The organization will be better positioned for future Salesforce and API-based integrations via MuleSoft."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Data quality will be preserved through consistent, rule-based mappings (one-to-one, one-to-many) leveraging existing duplication rules."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1031424/comment/2609836",
+            "id": "2609836",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=640b32cc4307e46ad1488ee4",
+              "accountId": "640b32cc4307e46ad1488ee4",
+              "emailAddress": "susan.skiles@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png"
+              },
+              "displayName": "Susan Skiles",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Here is a"
+                    },
+                    {
+                      "type": "text",
+                      "text": " link to the document ",
+                      "marks": [
+                        {
+                          "type": "link",
+                          "attrs": {
+                            "href": "https://accelins-my.sharepoint.com/:x:/p/susan_skiles/IQAcOHw3tf4IRZT2JDx-tqzEAQn95_i-h-axb98RWHTSawU?e=N51pil"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "I created from SQL to show where NAICS is being used (thanks to help of Dan P)"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=640b32cc4307e46ad1488ee4",
+              "accountId": "640b32cc4307e46ad1488ee4",
+              "emailAddress": "susan.skiles@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/5097928c733f99d2c335b174046577bd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSS-5.png"
+              },
+              "displayName": "Susan Skiles",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-01-21T11:07:00.885+0000",
+            "updated": "2026-01-21T11:07:00.885+0000",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1031424/comment",
+        "maxResults": 1,
+        "total": 1,
+        "startAt": 0
+      },
+      "issuelinks": [],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/3",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/medium_new.svg",
+        "name": "Medium",
+        "id": "3"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/",
+        "name": "To Do",
+        "id": "10004",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+          "id": 2,
+          "key": "new",
+          "colorName": "blue-gray",
+          "name": "To Do"
+        }
+      },
+      "labels": [
+        "Legacy_NotOps"
+      ]
+    }
+  }
+}

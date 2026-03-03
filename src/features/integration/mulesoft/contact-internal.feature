@@ -41,7 +41,7 @@ Feature: Internal Contact Integration via MuleSoft
 
   @INT-UI-028 @positive @integration @sf_to_d365 @internal_contact
   Scenario: Add AccountTeamMember with parent Account missing Dataverse_ID__c should not sync
-    Given I have a parent Account in Salesforce with Status "New" and Dataverse_ID__c as null
+    Given I have a parent Account in Salesforce with Status "Prospect" and Dataverse_ID__c as null
     And I have captured the Account SalesforceID
     And I have a Salesforce User with Azure_AD_Object_ID__c populated
     When I add an AccountTeamMember to the Account with:

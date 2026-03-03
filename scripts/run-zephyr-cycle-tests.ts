@@ -20,6 +20,12 @@
  *   
  *   # Dry run
  *   npm run test:regression -- --cycle "SF-R7 Regression" --environment qa --dry-run
+ *
+ * Smoke Tests cycle: When --cycle "Smoke Tests" is used, if the cycle is not found or
+ * no test case IDs can be extracted (e.g. SMOKE-001 in names/labels), the script falls
+ * back to running the QA smoke feature by tag: qa-smoke-test.feature with @smoke.
+ * You can add or update test cases in the "Smoke Tests" cycle in Zephyr Scale anytime;
+ * when IDs are present in the cycle they will be used, otherwise the tag-based fallback runs.
  */
 
 import { zephyrClient } from '../src/integrations/zephyr/client';
@@ -94,41 +100,73 @@ function parseArgs(): Options {
   return { workItem, cycleName, environment, dryRun, branch, listCycles: false };
 }
 
+/** Normalize a label to string (Zephyr API may return labels as string or { name: string }) */
+function toLabelString(l: any): string {
+  if (typeof l === 'string') return l;
+  if (l != null && typeof (l as any).name === 'string') return (l as any).name;
+  return String(l ?? '');
+}
+
+/** Regex for standard test case ID: SF-XXX-UI-001 or SF-XXX-API-001 */
+const STANDARD_ID_REGEX = /([A-Z]+-\d+-(?:UI|API)-\d+)/;
+/** Regex for smoke test case ID: SMOKE-001 */
+const SMOKE_ID_REGEX = /(SMOKE-\d+)/;
+
 /**
  * Extract test case IDs from Zephyr test cases
- * Test case IDs are typically in labels or test case names (e.g., SF-520-UI-001)
+ * Test case IDs are typically in labels or test case names
+ * Supports formats:
+ * - SF-520-UI-001, SF-520-API-001 (standard format)
+ * - SMOKE-001, SMOKE-002 (smoke test format)
+ *
+ * Zephyr Scale may return labels as strings or objects with .name; names may be
+ * "SF-T1762: SMOKE-001: Verify..." so we match IDs anywhere in the string.
  */
 function extractTestCaseIds(testCases: any[]): string[] {
   const testCaseIds = new Set<string>();
 
   for (const testCase of testCases) {
-    // Try to get test case ID from labels
-    const labels = testCase.labels || [];
-    const testCaseIdLabel = labels.find((l: string) => 
-      /^[A-Z]+-\d+-(UI|API)-\d+$/.test(l)
-    );
-    
-    if (testCaseIdLabel) {
-      testCaseIds.add(testCaseIdLabel);
+    // Normalize labels (API can return string[] or { name: string }[])
+    const rawLabels = testCase.labels || [];
+    const labels = rawLabels.map((l: any) => toLabelString(l)).filter(Boolean);
+
+    // First, try standard format: SF-XXX-UI-001 or SF-XXX-API-001
+    const standardFormatLabel = labels.find((s: string) => /^[A-Z]+-\d+-(?:UI|API)-\d+$/.test(s));
+    if (standardFormatLabel) {
+      testCaseIds.add(standardFormatLabel);
       continue;
     }
 
-    // Try to extract from test case name (e.g., "SF-520-UI-001: Test Name")
-    const testCaseName = testCase.name || '';
-    const nameMatch = testCaseName.match(/^([A-Z]+-\d+-(UI|API)-\d+)/);
-    if (nameMatch) {
-      testCaseIds.add(nameMatch[1]);
+    // Then, try smoke test format: SMOKE-001, SMOKE-002, etc.
+    const smokeTestLabel = labels.find((s: string) => /^SMOKE-\d+$/.test(s));
+    if (smokeTestLabel) {
+      testCaseIds.add(smokeTestLabel);
       continue;
     }
 
-    // Try to extract from test case key name
-    const testCaseKey = testCase.key || '';
-    if (testCaseKey) {
-      // Sometimes the key itself contains the ID
-      const keyMatch = testCaseKey.match(/([A-Z]+-\d+-(UI|API)-\d+)/);
-      if (keyMatch) {
-        testCaseIds.add(keyMatch[1]);
-      }
+    // Extract from test case name (anywhere in string, e.g. "SF-T1762: SMOKE-001: Verify...")
+    const testCaseName = String(testCase.name || '');
+    const standardNameMatch = testCaseName.match(STANDARD_ID_REGEX);
+    if (standardNameMatch) {
+      testCaseIds.add(standardNameMatch[1]);
+      continue;
+    }
+    const smokeNameMatch = testCaseName.match(SMOKE_ID_REGEX);
+    if (smokeNameMatch) {
+      testCaseIds.add(smokeNameMatch[1]);
+      continue;
+    }
+
+    // Fallback: extract from test case key (e.g. key contains ID)
+    const testCaseKey = String(testCase.key || '');
+    const standardKeyMatch = testCaseKey.match(STANDARD_ID_REGEX);
+    if (standardKeyMatch) {
+      testCaseIds.add(standardKeyMatch[1]);
+      continue;
+    }
+    const smokeKeyMatch = testCaseKey.match(SMOKE_ID_REGEX);
+    if (smokeKeyMatch) {
+      testCaseIds.add(smokeKeyMatch[1]);
     }
   }
 
@@ -144,6 +182,14 @@ function buildTags(testCaseIds: string[]): string {
     return '';
   }
   return testCaseIds.map(id => `@${id}`).join(' or ');
+}
+
+/** QA smoke test feature path - used for tag-based fallback when Zephyr cycle returns no IDs */
+const SMOKE_TEST_FEATURE = 'src/features/ui/General/qa-smoke-test.feature';
+
+/** True when running the Smoke Tests cycle (enables tag-based fallback) */
+function isSmokeTestsCycle(cycleName: string | undefined): boolean {
+  return Boolean(cycleName && cycleName.toLowerCase() === 'smoke tests');
 }
 
 async function main() {
@@ -195,11 +241,16 @@ async function main() {
       const cycles = await zephyrClient.searchTestCycles(options.cycleName);
       
       if (cycles.length === 0) {
-        console.error(`❌ Error: Test cycle "${options.cycleName}" not found in Zephyr Scale`);
-        process.exit(1);
-      }
-
-      // If multiple cycles match, use the first one (or exact match if available)
+        if (isSmokeTestsCycle(options.cycleName)) {
+          console.warn(`⚠️  Test cycle "${options.cycleName}" not found. Using tag-based fallback (${SMOKE_TEST_FEATURE} @smoke).`);
+          testCycleKey = undefined;
+          testCases = [];
+          // Fall through to run fallback and upload
+        } else {
+          console.error(`❌ Error: Test cycle "${options.cycleName}" not found in Zephyr Scale`);
+          process.exit(1);
+        }
+      } else {
       const exactMatch = cycles.find(c => c.name === options.cycleName);
       const testCycle = exactMatch || cycles[0];
       
@@ -240,11 +291,15 @@ async function main() {
       const executions = await zephyrClient.getTestExecutions(testCycleKey);
       
       if (executions.length === 0) {
-        console.error(`❌ Error: No test cases found in cycle "${options.cycleName}"`);
-        console.error(`   Please add test cases to the cycle in Zephyr Scale first.`);
-        process.exit(1);
-      }
-
+        if (isSmokeTestsCycle(options.cycleName)) {
+          console.warn(`⚠️  No test cases in cycle "${options.cycleName}". Using tag-based fallback (${SMOKE_TEST_FEATURE} @smoke).`);
+          testCases = [];
+        } else {
+          console.error(`❌ Error: No test cases found in cycle "${options.cycleName}"`);
+          console.error(`   Please add test cases to the cycle in Zephyr Scale first.`);
+          process.exit(1);
+        }
+      } else {
       console.log(`✅ Found ${executions.length} test execution(s) in cycle`);
 
       // Extract test case keys from executions
@@ -300,6 +355,7 @@ async function main() {
       
       testCases = fetchedTestCases;
       console.log(`✅ Fetched ${fetchedTestCases.length} test case(s)`);
+      }
     } else if (options.workItem) {
       // Mode 2: Get test cases from work item
       console.log(`\n📋 Step 1: Finding test cases for work item "${options.workItem}"...`);
@@ -327,37 +383,49 @@ async function main() {
     const testCaseIds = extractTestCaseIds(testCases);
     
     if (testCaseIds.length === 0) {
-      console.error(`❌ Error: Could not extract test case IDs from test cases`);
-      console.error(`   Test cases must have labels or names matching pattern: SF-XXX-UI-001 or SF-XXX-API-001`);
-      console.error(`\n   Found test cases:`);
-      testCases.slice(0, 5).forEach((tc, index) => {
-        console.error(`   ${index + 1}. ${tc.key || 'N/A'}: ${tc.name || 'N/A'}`);
-        console.error(`      Labels: ${(tc.labels || []).join(', ') || 'None'}`);
-      });
-      if (testCases.length > 5) {
-        console.error(`   ... and ${testCases.length - 5} more`);
+      if (isSmokeTestsCycle(options.cycleName)) {
+        console.warn(`⚠️  Could not extract test case IDs from cycle. Using tag-based fallback (${SMOKE_TEST_FEATURE} @smoke).`);
+        console.warn(`   You can add/update test cases in the "Smoke Tests" cycle in Zephyr; IDs (SMOKE-001, SMOKE-002, ...) in names or labels will be used when present.`);
+      } else {
+        console.error(`❌ Error: Could not extract test case IDs from test cases`);
+        console.error(`   Test cases must have labels or names matching pattern:`);
+        console.error(`   - Standard format: SF-XXX-UI-001 or SF-XXX-API-001`);
+        console.error(`   - Smoke test format: SMOKE-001, SMOKE-002, etc.`);
+        console.error(`\n   Found test cases:`);
+        testCases.slice(0, 5).forEach((tc: any, index: number) => {
+          const labelStrs = (tc.labels || []).map((l: any) => toLabelString(l)).filter(Boolean);
+          console.error(`   ${index + 1}. ${tc.key || 'N/A'}: ${tc.name || 'N/A'}`);
+          console.error(`      Labels: ${labelStrs.length ? labelStrs.join(', ') : 'None'}`);
+        });
+        if (testCases.length > 5) {
+          console.error(`   ... and ${testCases.length - 5} more`);
+        }
+        process.exit(1);
       }
-      process.exit(1);
-    }
-
+    } else {
     console.log(`✅ Extracted ${testCaseIds.length} unique test case ID(s):`);
     testCaseIds.forEach((id, index) => {
       console.log(`   ${index + 1}. ${id}`);
     });
+    }
 
     // Step 3/4: Build tags and run tests
     const runStepNum = options.cycleName ? '4' : '3';
+    const useSmokeFallback = testCaseIds.length === 0 && isSmokeTestsCycle(options.cycleName);
     const tags = buildTags(testCaseIds);
-    console.log(`\n🧪 Step ${runStepNum}: Running tests with tags: ${tags.substring(0, 100)}${tags.length > 100 ? '...' : ''}`);
+    const testCommand = useSmokeFallback
+      ? `node scripts/run-tests-with-env.js ${SMOKE_TEST_FEATURE} --tags '@smoke'`
+      : `node scripts/run-tests-with-env.js --tags '${tags}'`;
     
     if (options.dryRun) {
       console.log(`\n[DRY RUN] Would execute:`);
-      console.log(`   ENV=${options.environment} node scripts/run-tests-with-env.js --tags '${tags}'`);
+      console.log(`   ENV=${options.environment} ${testCommand}`);
       if (options.cycleName) {
         if (options.workItem) {
           console.log(`   npm run zephyr:UploadResult -- --work-item ${options.workItem} --cycle "${options.cycleName}"`);
         } else {
-          console.log(`   npm run zephyr:UploadResult -- --cycle "${options.cycleName}"`);
+          const smokeTestFeature = 'src/features/ui/General/qa-smoke-test.feature';
+          console.log(`   npm run zephyr:UploadResult -- --feature "${smokeTestFeature}" --cycle "${options.cycleName}"`);
         }
       } else if (options.workItem) {
         console.log(`   npm run zephyr:UploadResult -- --work-item ${options.workItem}`);
@@ -366,12 +434,11 @@ async function main() {
       return;
     }
 
+    console.log(`\n🧪 Step ${runStepNum}: ${useSmokeFallback ? 'Running smoke tests (tag-based fallback)' : 'Running tests with tags'}: ${useSmokeFallback ? SMOKE_TEST_FEATURE + ' @smoke' : tags.substring(0, 100) + (tags.length > 100 ? '...' : '')}`);
+
     // Set environment variable
     process.env.ENV = options.environment;
 
-    // Build command
-    const testCommand = `node scripts/run-tests-with-env.js --tags '${tags}'`;
-    
     console.log(`\n▶️  Executing: ${testCommand}`);
     console.log('─'.repeat(60));
 
@@ -425,7 +492,10 @@ async function main() {
       if (options.workItem) {
         uploadCommand = `npm run zephyr:UploadResult -- --work-item ${options.workItem} --cycle "${options.cycleName}"`;
       } else {
-        uploadCommand = `npm run zephyr:UploadResult -- --cycle "${options.cycleName}"`;
+        // When no work item is provided, use the feature file for smoke tests
+        // This is required because zephyr:UploadResult needs --test-case, --feature, or --work-item
+        const smokeTestFeature = 'src/features/ui/General/qa-smoke-test.feature';
+        uploadCommand = `npm run zephyr:UploadResult -- --feature "${smokeTestFeature}" --cycle "${options.cycleName}"`;
       }
       console.log(`▶️  Executing: ${uploadCommand}`);
       

@@ -64,7 +64,7 @@ Feature: ST-242 - Salesforce Mastered Contact (External) Integration
 
   @ST-242 @ST-242-UI-002 @negative @integration @external_contact @dataverse_id_gate
   Scenario: Do not create external contact when parent Account has no Dataverse ID
-    Given I have a parent Account in Salesforce with Status "New" and Dataverse_ID__c as null
+    Given I have a parent Account in Salesforce with Status "Prospect" and Dataverse_ID__c as null
     And I have captured the Account SalesforceID
     When I create an External Contact in Salesforce with:
       | FirstName | Test |

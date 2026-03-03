@@ -62,18 +62,18 @@ export const DEFAULT_ACCOUNT_DATA: Record<string, any> = {
   // ═══════════════════════════════════════════════════════════════════════════
   // NOTE: Name is MANDATORY - must be provided when calling createAccount()
   Functional_Currency__c: 'USD',           // Required for Insurer/Reinsurer types
-  Region__c: 'US',                          // REQUIRED field - default to US for valid states
+  // Region__c and Distribution_Region__c are calculated from BillingCountry (org-level) - do NOT set via API
   // NOTE: State/Province field has been removed - it was UI-only and auto-populated from BillingState
   // State_Province__c and Country__c are UI-only fields (auto-populated from BillingState/BillingCountry)
   // They are NOT accessible via REST API - do NOT include in API requests
-  Account_Status__c: 'New',                 // Required field
+  Account_Status__c: 'Prospect',           // Required; valid values: Prospect, Onboarding, Contracted, Active, Runoff, Offboarded, Invalid (no "New")
   Type: 'Agency',                           // Default account type
   
   // ═══════════════════════════════════════════════════════════════════════════
   // CONTACT INFORMATION
   // ═══════════════════════════════════════════════════════════════════════════
-  Phone: '+1-555-0100',
-  Fax: '+1-555-0101',
+  Phone: '+1 212 555 0100',
+  Fax: '+1 212 555 0101',
   Website: 'https://test-automation.example.com',
   
   // ═══════════════════════════════════════════════════════════════════════════
@@ -125,7 +125,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   // ═══════════════════════════════════════════════════════════════════════════
   'Acquisition Company': {
     Functional_Currency__c: 'USD',
-    Region__c: 'US',
     BillingCountry: 'United States',
     BillingCity: 'Chicago',
     BillingState: 'Illinois',  // Valid US state
@@ -135,7 +134,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   },
   'Agency': {
     Functional_Currency__c: 'USD',
-    Region__c: 'US',
     BillingCountry: 'United States',
     BillingCity: 'New York',
     BillingState: 'New York',  // Valid US state
@@ -145,7 +143,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   },
   'Agency Branch': {
     Functional_Currency__c: 'USD',
-    Region__c: 'US',
     BillingCountry: 'United States',
     BillingCity: 'Los Angeles',
     BillingState: 'California',  // Valid US state
@@ -155,7 +152,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   },
   'Distribution Partner': {
     Functional_Currency__c: 'CAD',
-    Region__c: 'CA',
     BillingCountry: 'Canada',
     BillingCity: 'Toronto',
     BillingState: 'Ontario',  // Valid Canadian province
@@ -165,7 +161,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   },
   'Group': {
     Functional_Currency__c: 'CAD',
-    Region__c: 'CA',
     BillingCountry: 'Canada',
     BillingCity: 'Vancouver',
     BillingState: 'British Columbia',  // Valid Canadian province
@@ -178,7 +173,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   // ═══════════════════════════════════════════════════════════════════════════
   'Insurer': {
     Functional_Currency__c: 'USD',
-    Region__c: 'US',
     BillingCountry: 'United States',
     BillingCity: 'New York',
     BillingState: 'New York',
@@ -188,7 +182,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   },
   'Insurer Branch': {
     Functional_Currency__c: 'USD',
-    Region__c: 'US',
     BillingCountry: 'United States',
     BillingCity: 'Chicago',
     BillingState: 'Illinois',
@@ -198,7 +191,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   },
   'Legal Entity': {
     Functional_Currency__c: 'USD',
-    Region__c: 'US',
     BillingCountry: 'United States',
     BillingCity: 'Los Angeles',
     BillingState: 'California',
@@ -208,7 +200,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   },
   'Member': {
     Functional_Currency__c: 'CAD',
-    Region__c: 'CA',
     BillingCountry: 'Canada',
     BillingCity: 'Toronto',
     BillingState: 'Ontario',
@@ -227,7 +218,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   // ═══════════════════════════════════════════════════════════════════════════
   'Member MGA': {
     Functional_Currency__c: 'CAD',
-    Region__c: 'CA',
     BillingCountry: 'Canada',
     BillingCity: 'Toronto',
     BillingState: 'Ontario',
@@ -237,7 +227,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   },
   'Non - Member MGA': {
     Functional_Currency__c: 'CAD',
-    Region__c: 'CA',
     BillingCountry: 'Canada',
     BillingCity: 'Vancouver',
     BillingState: 'British Columbia',
@@ -247,7 +236,6 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   },
   'Non-Member MGA': {
     Functional_Currency__c: 'CAD',
-    Region__c: 'CA',
     BillingCountry: 'Canada',
     BillingCity: 'Vancouver',
     BillingState: 'British Columbia',
@@ -260,20 +248,18 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   // ═══════════════════════════════════════════════════════════════════════════
   'Placing Broker': {
     Functional_Currency__c: 'GBP',
-    Region__c: 'UK',
     BillingCountry: 'United Kingdom',
     BillingCity: 'Manchester',
-    BillingState: 'England',  // UK state - set if available, won't fail if missing
+    // BillingState: 'England',  // REMOVED - UK is not US/Canada, so BillingState must be blank per validation rule
     BillingPostalCode: 'M1 1AD',
     Phone: '+44 161 123 4567',
     Industry: 'Insurance',
   },
   'Reinsurance Broker': {
     Functional_Currency__c: 'GBP',
-    Region__c: 'UK',
     BillingCountry: 'United Kingdom',
     BillingCity: 'Edinburgh',
-    BillingState: 'Scotland',  // UK state - set if available, won't fail if missing
+    // BillingState: 'Scotland',  // REMOVED - UK is not US/Canada, so BillingState must be blank per validation rule
     BillingPostalCode: 'EH1 1BB',
     Phone: '+44 131 123 4567',
     Industry: 'Insurance',
@@ -283,42 +269,47 @@ export const ACCOUNT_TYPE_DEFAULTS: Record<string, Record<string, any>> = {
   // ═══════════════════════════════════════════════════════════════════════════
   'Reinsurer': {
     Functional_Currency__c: 'USD',
-    Region__c: 'ROW',
     BillingCountry: 'Australia',
     BillingCity: 'Sydney',
-    BillingState: 'New South Wales',
+    // BillingState: 'New South Wales',  // REMOVED - Australia is not US/Canada, so BillingState must be blank per validation rule
     BillingPostalCode: '2000',
     Phone: '+61 2 1234 5678',
     Industry: 'Insurance',
   },
   'Reinsurer Branch': {
     Functional_Currency__c: 'USD',
-    Region__c: 'ROW',
     BillingCountry: 'Singapore',
     BillingCity: 'Singapore',
-    BillingState: 'Central Region',
+    // BillingState: 'Central Region',  // REMOVED - Singapore is not US/Canada, so BillingState must be blank per validation rule
     BillingPostalCode: '048619',
     Phone: '+65 6123 4567',
     Industry: 'Insurance',
   },
   'Service Company': {
     Functional_Currency__c: 'USD',
-    Region__c: 'ROW',
     BillingCountry: 'Japan',
     BillingCity: 'Tokyo',
-    BillingState: 'Tokyo',
+    // BillingState: 'Tokyo',  // REMOVED - Japan is not US/Canada, so BillingState must be blank per validation rule
     BillingPostalCode: '100-0001',
     Phone: '+81 3 1234 5678',
     Industry: 'Insurance',
   },
   'Third Party Administrator': {
     Functional_Currency__c: 'EUR',
-    Region__c: 'EU',
     BillingCountry: 'Switzerland',
     BillingCity: 'Zurich',
-    BillingState: 'Zurich',  // EU state - set if available, won't fail if missing
+    // BillingState: 'Zurich',  // REMOVED - Switzerland is not US/Canada, so BillingState must be blank per validation rule
     BillingPostalCode: '8001',
     Phone: '+41 44 123 4567',
+    Industry: 'Insurance',
+  },
+  'TPA Group': {
+    Functional_Currency__c: 'EUR',
+    BillingCountry: 'Germany',
+    BillingCity: 'Berlin',
+    // BillingState: 'Berlin',  // REMOVED - Germany is not US/Canada, so BillingState must be blank per validation rule
+    BillingPostalCode: '10115',
+    Phone: '+49 30 123 4567',
     Industry: 'Insurance',
   },
 };
@@ -399,16 +390,16 @@ export const VALID_ACCOUNT_TYPES = [
 ];
 
 /**
- * Valid Account Status values
+ * Valid Account Status values (org-level; "New" is not valid)
  */
 export const VALID_ACCOUNT_STATUSES = [
-  'New',
   'Prospect',
   'Onboarding',
   'Contracted',
   'Active',
   'Runoff',
   'Offboarded',
+  'Invalid',
 ];
 
 /**
@@ -655,42 +646,54 @@ export class TestDataFactory {
       logger.warn('⚠️  Type not set in payload - defaulting to "Agency". Type is REQUIRED for Account creation.');
     }
     
+    // CRITICAL: Ownership is REQUIRED (per SF-573) - ensure it's always set
+    if (!payload.Ownership) {
+      payload.Ownership = 'Private'; // Default Ownership
+      logger.debug('✅ Set Ownership to "Private" (REQUIRED per SF-573)');
+    }
+    
     // ALWAYS include Functional Currency (even if not strictly required)
+    // BUT: Functional_Currency__c is MANDATORY for Insurer, Insurer Branch, Reinsurer (per SF-467)
     if (!payload.Functional_Currency__c) {
-      payload.Functional_Currency__c = 'USD';
+      const requiresFunctionalCurrency = ['Insurer', 'Insurer Branch', 'Reinsurer'].includes(payload.Type);
+      if (requiresFunctionalCurrency) {
+        payload.Functional_Currency__c = 'USD'; // Default for mandatory types
+        logger.debug(`✅ Set Functional_Currency__c to "USD" (MANDATORY for ${payload.Type} per SF-467)`);
+      } else {
+        payload.Functional_Currency__c = 'USD'; // Default for all types
+      }
     }
     
-    // ALWAYS include Region (REQUIRED)
-    if (!payload.Region__c) {
-      payload.Region__c = 'US'; // Default to US to match DEFAULT_ACCOUNT_DATA
-    }
+    // Region__c no longer exists on Account object in this org (formula/calculated field)
+    // Remove it if present to avoid API errors
+    delete payload.Region__c;
     
-    // ALWAYS include Account Status
+    // ALWAYS include Account Status (valid: Prospect, Onboarding, Contracted, Active, Runoff, Offboarded, Invalid)
     if (!payload.Account_Status__c) {
-      payload.Account_Status__c = 'New';
+      payload.Account_Status__c = 'Prospect';
+    }
+    
+    // ═══════════════════════════════════════════════════════════════════════════
+    // CONDITIONAL MANDATORY FIELDS (per SF-467)
+    // ═══════════════════════════════════════════════════════════════════════════
+    
+    // Admission_Status__c is MANDATORY for Insurer (per SF-467)
+    if (payload.Type === 'Insurer' && !payload.Admission_Status__c) {
+      payload.Admission_Status__c = 'Not Applicable'; // Default value
+      logger.debug('✅ Set Admission_Status__c to "Not Applicable" (MANDATORY for Insurer per SF-467)');
+    }
+    
+    // Affiliate_Non_Affiliate__c is MANDATORY for Member, Insurer, Insurer Branch, Group, Reinsurer (per SF-467)
+    const requiresAffiliateNonAffiliate = ['Member', 'Insurer', 'Insurer Branch', 'Group', 'Reinsurer'].includes(payload.Type);
+    if (requiresAffiliateNonAffiliate && !payload.Affiliate_Non_Affiliate__c) {
+      payload.Affiliate_Non_Affiliate__c = 'NAF'; // Default value
+      logger.debug(`✅ Set Affiliate_Non_Affiliate__c to "NAF" (MANDATORY for ${payload.Type} per SF-467)`);
     }
     
     // Set Billing Country based on Region
+    // Default BillingCountry if not already set from ACCOUNT_TYPE_DEFAULTS
     if (!payload.BillingCountry) {
-      switch (payload.Region__c) {
-        case 'US':
-          payload.BillingCountry = 'United States';
-          break;
-        case 'UK':
-          payload.BillingCountry = 'United Kingdom';
-          break;
-        case 'EU':
-          payload.BillingCountry = 'Germany';
-          break;
-        case 'CA':
-          payload.BillingCountry = 'Canada';
-          break;
-        case 'ROW':
-          payload.BillingCountry = 'Australia';
-          break;
-        default:
-          payload.BillingCountry = 'Germany';
-      }
+      payload.BillingCountry = 'United States';
     }
     
   // ═══════════════════════════════════════════════════════════════════════════
@@ -701,8 +704,29 @@ export class TestDataFactory {
   // They are NOT accessible via REST API - do NOT include in API requests
   // The validation rule requiring State_Province__c is satisfied by setting BillingState
   
-  // If ShippingCountry not set, copy from BillingCountry
-  if (!payload.ShippingCountry && payload.BillingCountry) {
+  // CRITICAL: Ensure ShippingCountry matches BillingCountry to avoid validation errors
+  // When syncing, also update ShippingCity/ShippingPostalCode so the address makes sense
+  if (payload.BillingCountry) {
+    if (!payload.ShippingCountry || payload.ShippingCountry !== payload.BillingCountry) {
+      const oldShippingCountry = payload.ShippingCountry;
+      payload.ShippingCountry = payload.BillingCountry;
+      logger.debug(`✅ Synced ShippingCountry to match BillingCountry: "${payload.BillingCountry}" (was: "${oldShippingCountry || 'not set'}")`);
+
+      // Sync ShippingCity and ShippingPostalCode to match billing so the address is coherent
+      if (payload.BillingCity) {
+        payload.ShippingCity = payload.BillingCity;
+      }
+      if (payload.BillingPostalCode) {
+        payload.ShippingPostalCode = payload.BillingPostalCode;
+      }
+
+      // Clear ShippingState when country changes (may be invalid for the new country)
+      if (oldShippingCountry && oldShippingCountry !== payload.BillingCountry && payload.ShippingState) {
+        logger.debug(`Removing ShippingState "${payload.ShippingState}" because ShippingCountry changed from "${oldShippingCountry}" to "${payload.BillingCountry}"`);
+        delete payload.ShippingState;
+      }
+    }
+  } else if (!payload.ShippingCountry && payload.BillingCountry) {
     payload.ShippingCountry = payload.BillingCountry;
   }
   
@@ -719,30 +743,51 @@ export class TestDataFactory {
     payload.ShippingState = payload.BillingState;
   }
   
-  // Set BillingState based on Region (required for validation rule)
-  // The validation rule checks State_Province__c, but it's auto-populated from BillingState
+  // Set BillingState based on BillingCountry (CRITICAL: Validation rule requirement)
+  // VALIDATION RULE: "Billing State/Province must be blank unless the country is United States or Canada"
+  // Only set BillingState if BillingCountry is "United States" or "Canada"
   if (!payload.BillingState) {
+    const billingCountry = payload.BillingCountry || '';
+    if (billingCountry === 'United States') {
+      payload.BillingState = 'New York'; // Default US state
+      logger.debug(`✅ Set BillingState to "New York" for BillingCountry "United States" (satisfies validation rule)`);
+    } else if (billingCountry === 'Canada') {
+      payload.BillingState = 'Ontario'; // Default Canadian province
+      logger.debug(`✅ Set BillingState to "Ontario" for BillingCountry "Canada"`);
+    } else {
+      // For all other countries, BillingState must be blank per validation rule
+      // Explicitly ensure it's not set
+      delete payload.BillingState;
+      logger.debug(`✅ BillingState left blank for BillingCountry "${billingCountry}" (validation rule requirement)`);
+    }
+  } else {
+    // BillingState was explicitly set - validate it's only set for US/Canada
+    const billingCountry = payload.BillingCountry || '';
+    if (billingCountry !== 'United States' && billingCountry !== 'Canada' && payload.BillingState) {
+      logger.warn(`⚠️  BillingState "${payload.BillingState}" is set but BillingCountry is "${billingCountry}" (not US/Canada). Clearing BillingState to satisfy validation rule.`);
+      delete payload.BillingState;
+    }
+  }
+  
+  // Legacy region-based logic (kept for backward compatibility but now checks BillingCountry)
+  // This section is now redundant but kept for reference
+  if (false) { // Disabled - using BillingCountry-based logic above
     const region = payload.Region__c || 'US';
     switch (region) {
       case 'US':
-        payload.BillingState = 'New York'; // Default US state
-        logger.debug(`✅ Set BillingState to "New York" for Region "US" (satisfies validation rule)`);
+        // Handled above
         break;
       case 'CA':
-        payload.BillingState = 'Ontario'; // Default Canadian province
-        logger.debug(`✅ Set BillingState to "Ontario" for Region "CA"`);
+        // Handled above
         break;
       case 'UK':
-        payload.BillingState = 'England'; // Default UK state
-        logger.debug(`✅ Set BillingState to "England" for Region "UK"`);
+        // BillingState must be blank for UK (not US/Canada)
         break;
       case 'EU':
-        payload.BillingState = 'Bavaria'; // Default EU state
-        logger.debug(`✅ Set BillingState to "Bavaria" for Region "EU"`);
+        // BillingState must be blank for EU countries (not US/Canada)
         break;
       case 'ROW':
-        payload.BillingState = 'New South Wales'; // Default ROW state
-        logger.debug(`✅ Set BillingState to "New South Wales" for Region "ROW"`);
+        // BillingState must be blank for ROW countries (not US/Canada)
         break;
       default:
         // For US region (default), always set a state
@@ -753,15 +798,16 @@ export class TestDataFactory {
     }
   }
   
-  // Also set ShippingState if not already set AND ShippingCountry matches BillingCountry
-  // CRITICAL: ShippingState must be valid for ShippingCountry (validation rule)
-  if (!payload.ShippingState && payload.BillingState && payload.ShippingCountry === payload.BillingCountry) {
+  // CRITICAL: ShippingState validation - same rules as BillingState
+  // ShippingState must be blank unless the country is US or Canada
+  const shippingCountry = payload.ShippingCountry || '';
+  if (shippingCountry !== 'United States' && shippingCountry !== 'Canada') {
+    if (payload.ShippingState) {
+      logger.debug(`Removing ShippingState "${payload.ShippingState}" - not valid for ShippingCountry "${shippingCountry}" (only US/Canada allowed)`);
+      delete payload.ShippingState;
+    }
+  } else if (!payload.ShippingState && payload.BillingState && payload.ShippingCountry === payload.BillingCountry) {
     payload.ShippingState = payload.BillingState;
-  } else if (payload.ShippingState && payload.ShippingCountry && payload.BillingCountry && 
-             payload.ShippingCountry !== payload.BillingCountry) {
-    // Remove ShippingState if it doesn't match ShippingCountry
-    logger.debug(`Removing ShippingState "${payload.ShippingState}" - not valid for ShippingCountry "${payload.ShippingCountry}"`);
-    delete payload.ShippingState;
   }
   
   // Remove UI-only fields before returning (they're not accessible via API)
@@ -851,17 +897,14 @@ export class TestDataFactory {
     // Build comprehensive payload with all defaults
     const payload = await this.buildAccountPayload(data, accountName);
     
-    // CRITICAL: Ensure Region__c is ALWAYS set (REQUIRED field)
-    if (!payload.Region__c || payload.Region__c.trim() === '') {
-      payload.Region__c = 'US';
-      logger.warn('⚠️  Region__c was missing or empty after buildAccountPayload - setting to "US" (REQUIRED)');
-    }
+    // Region__c and Distribution_Region__c are now calculated fields - strip them
+    delete payload.Region__c;
+    delete payload.Distribution_Region__c;
     
-    // Ensure BillingState is set when Region is US (satisfies validation rule)
-    // State_Province__c is auto-populated from BillingState in the UI
-    if (payload.Region__c === 'US' && !payload.BillingState) {
-      payload.BillingState = 'New York'; // Default US state
-      logger.debug(`✅ Set BillingState to "New York" for Region "US" (satisfies validation rule)`);
+    // Ensure BillingState is set for US/CA countries (satisfies validation rule)
+    if ((payload.BillingCountry === 'United States' || payload.BillingCountry === 'Canada') && !payload.BillingState) {
+      payload.BillingState = payload.BillingCountry === 'United States' ? 'New York' : 'Ontario';
+      logger.debug(`✅ Set BillingState to "${payload.BillingState}" for ${payload.BillingCountry}`);
     }
     
     // Final filter: Remove any UI-only fields that might have been added
@@ -877,8 +920,8 @@ export class TestDataFactory {
     
     logger.info(`📤 API Request - POST /sobjects/Account`);
     logger.info(`📦 Request Payload: ${JSON.stringify(apiPayload, null, 2)}`);
-    logger.info(`🔍 Validation: Region__c="${apiPayload.Region__c}", BillingState="${apiPayload.BillingState || 'NOT SET'}"`);
-    logger.debug(`ℹ️  Note: State_Province__c and Country__c are UI-only fields (auto-populated from BillingState/BillingCountry)`);
+    logger.info(`🔍 Validation: BillingCountry="${apiPayload.BillingCountry || 'NOT SET'}", BillingState="${apiPayload.BillingState || 'NOT SET'}"`);
+    logger.debug(`ℹ️  Note: Region__c, Distribution_Region__c, State_Province__c, Country__c are calculated/UI-only fields`);
     
     // Create account via API
     const result = await this.apiRequest('POST', '/sobjects/Account', apiPayload);
@@ -1012,16 +1055,16 @@ export class TestDataFactory {
 
     logger.info(`Creating Lead: ${data.FirstName || ''} ${lastName}`);
 
-    // Add Region__c if not provided (required field)
     const payload: Record<string, any> = {
       LastName: lastName,
       Company: company,
       ...this.filterSalesforceFields(data)
     };
     
-    if (!payload.Region__c) {
-      payload.Region__c = 'EU'; // Default region
-    }
+    // Neither Region__c nor Distribution_Region__c exist on the Lead object in this org.
+    // Region is an Account-level field; Lead address fields (Country, City, State) convey geography.
+    delete payload.Region__c;
+    delete payload.Distribution_Region__c;
 
     const result = await this.apiRequest('POST', '/sobjects/Lead', payload);
 
@@ -1048,8 +1091,6 @@ export class TestDataFactory {
   ): Promise<TestRecord> {
     const oppName = data.Name || `Test Opportunity ${Date.now()}`;
 
-    logger.info(`Creating Opportunity: ${oppName}`);
-
     let closeDate = data.CloseDate;
     if (typeof closeDate === 'string' && closeDate.startsWith('+')) {
       const days = parseInt(closeDate.replace('+', '').replace('days', ''), 10);
@@ -1058,10 +1099,21 @@ export class TestDataFactory {
       closeDate = date.toISOString().split('T')[0];
     }
 
+    // Valid Opportunity StageName values: Pipeline, Due Diligence, Contract, Go-Live, Active, Unqualified (Prospecting is NOT valid)
+    const requestedStage = data.Stage || 'Pipeline';
+    const stageName =
+      requestedStage === 'Pipeline' && process.env.SF_OPPORTUNITY_STAGE_PIPELINE
+        ? process.env.SF_OPPORTUNITY_STAGE_PIPELINE
+        : requestedStage;
+    if (requestedStage === 'Pipeline' && stageName !== requestedStage) {
+      logger.info(`Opportunity stage override: "Pipeline" -> StageName "${stageName}" (SF_OPPORTUNITY_STAGE_PIPELINE)`);
+    }
+
+    logger.info(`Creating Opportunity: ${oppName} (StageName=${stageName})`);
     const result = await this.apiRequest('POST', '/sobjects/Opportunity', {
       Name: oppName,
       AccountId: accountId,
-      StageName: data.Stage || 'Prospecting',
+      StageName: stageName,
       CloseDate: closeDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       ...this.filterSalesforceFields(data)
     });
@@ -1077,6 +1129,53 @@ export class TestDataFactory {
     logger.info(`Opportunity created: ${result.id}`);
     
     return record;
+  }
+
+  /**
+   * Create or find Opportunity_Readiness__c (Opportunity Summary questionnaire) for an Opportunity.
+   * SF-357: Used when testing Opportunity Summary fields and Executive approval.
+   * Lookup to Opportunity is typically Opportunity__c.
+   */
+  async createOpportunityReadiness(
+    opportunityId: string,
+    opportunityName: string,
+    data?: Record<string, any>
+  ): Promise<TestRecord> {
+    const name = data?.Name || `Opp Readiness ${opportunityName || opportunityId}`;
+    logger.info(`Creating Opportunity_Readiness__c for Opportunity: ${opportunityId}`);
+
+    const payload = {
+      Name: name,
+      Opportunity__c: opportunityId,
+      ...(data || {}),
+    };
+
+    const result = await this.apiRequest('POST', '/sobjects/Opportunity_Readiness__c', payload);
+
+    const record: TestRecord = {
+      id: result.id,
+      type: 'Opportunity_Readiness__c',
+      name,
+      data: payload,
+    };
+
+    this.createdRecords.push(record);
+    logger.info(`Opportunity_Readiness__c created: ${result.id}`);
+    return record;
+  }
+
+  /**
+   * Find existing Opportunity_Readiness__c record linked to an Opportunity (e.g. auto-created by process).
+   */
+  async findOpportunityReadinessByOpportunity(opportunityId: string): Promise<TestRecord | null> {
+    const row = await this.findRecord('Opportunity_Readiness__c', 'Opportunity__c', opportunityId);
+    if (!row) return null;
+    return {
+      id: row.Id,
+      type: 'Opportunity_Readiness__c',
+      name: row.Name || '',
+      data: {},
+    };
   }
 
   // --------------------------------------------------------------------------
@@ -1306,13 +1405,16 @@ export class TestDataFactory {
   // --------------------------------------------------------------------------
 
   /**
-   * Filter out UI-only fields that are not accessible via REST API
-   * These fields are auto-populated from billing address fields in the UI
+   * Filter out UI-only and calculated fields that must not be set via REST API.
+   * Region__c and Distribution_Region__c are calculated from BillingCountry (org-level).
+   * State_Province__c and Country__c are auto-populated from BillingState/BillingCountry.
    */
   private filterUIOnlyFields(data: Record<string, any>): Record<string, any> {
     const uiOnlyFields = [
-      'State_Province__c',  // Auto-populated from BillingState
-      'Country__c',         // Auto-populated from BillingCountry
+      'State_Province__c',    // Auto-populated from BillingState
+      'Country__c',          // Auto-populated from BillingCountry
+      'Region__c',           // Calculated from BillingCountry (org-level)
+      'Distribution_Region__c', // Calculated from BillingCountry (org-level)
     ];
     
     const filtered: Record<string, any> = { ...data };

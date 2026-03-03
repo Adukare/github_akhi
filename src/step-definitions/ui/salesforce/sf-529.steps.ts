@@ -214,6 +214,129 @@ When('I set the {string} field to {string}', async function (this: AutomationWor
     throw new Error('Page not initialized. Ensure browser is initialized in Before hook.');
   }
   
+  // Special handling for Type__c field on Lead - map to "Type" for FieldRegistry
+  if (fieldName === 'Type__c') {
+    const currentUrl = this.page.url();
+    const isLeadPage = currentUrl.includes('/Lead/') || currentUrl.includes('/lead/') || 
+                       currentUrl.includes('/lightning/r/Lead/') || 
+                       currentUrl.includes('/lightning/o/Lead/');
+    
+    if (isLeadPage) {
+      // On Lead page - Type__c maps to "Type" field label
+      logger.info(`Setting Lead Type__c field to: ${value} (detected Lead page, mapping to Type)`);
+      try {
+        const { FieldRegistry } = await import('../../../page-objects/salesforce/fields/FieldRegistry');
+        const fieldRegistry = new FieldRegistry(this.page);
+        // Use Type__c as field name - FieldRegistry will handle it
+        await fieldRegistry.setValue('Type__c', value);
+        logger.info(`✅ Set Lead Type__c to "${value}" using FieldRegistry`);
+        return;
+      } catch (error: any) {
+        logger.warn(`FieldRegistry approach failed: ${error.message}, trying direct combobox...`);
+        // Fallback: try with "Type" label
+        try {
+          const typeCombobox = this.page.getByRole('combobox', { name: 'Type' });
+          await typeCombobox.waitFor({ state: 'visible', timeout: 5000 });
+          await typeCombobox.click();
+          await this.page.waitForTimeout(300);
+          
+          const option = this.page.getByRole('option', { name: value, exact: true });
+          await option.waitFor({ state: 'visible', timeout: 3000 });
+          await option.click();
+          await this.page.waitForTimeout(300);
+          logger.info(`✅ Set Lead Type__c to "${value}" using direct combobox`);
+          return;
+        } catch (fallbackError: any) {
+          throw new Error(`Failed to set Lead Type__c field: ${fallbackError.message}`);
+        }
+      }
+    } else {
+      // Not on Lead page - might be Account Type, use existing Type handling below
+      logger.info(`Type__c field detected but not on Lead page, treating as Type field`);
+      fieldName = 'Type';
+      // Continue to Type handling below
+    }
+  }
+  
+  // Special handling for Status field - detect Lead vs Account context
+  if (fieldName === 'Status') {
+    // Detect if we're on a Lead page or Account page
+    const currentUrl = this.page.url();
+    const isLeadPage = currentUrl.includes('/Lead/') || currentUrl.includes('/lead/') || 
+                       currentUrl.includes('/lightning/r/Lead/') || 
+                       currentUrl.includes('/lightning/o/Lead/');
+    const isAccountPage = currentUrl.includes('/Account/') || currentUrl.includes('/account/') ||
+                          currentUrl.includes('/lightning/r/Account/') ||
+                          currentUrl.includes('/lightning/o/Account/');
+    
+    if (isLeadPage) {
+      // On Lead page - use "Status" field (Lead Status)
+      // FieldHelpers maps "Status" to "Account Status", so we need to use FieldRegistry directly
+      logger.info(`Setting Lead Status field to: ${value} (detected Lead page)`);
+      try {
+        const { FieldRegistry } = await import('../../../page-objects/salesforce/fields/FieldRegistry');
+        const fieldRegistry = new FieldRegistry(this.page);
+        await fieldRegistry.setValue('Status', value);
+        logger.info(`✅ Set Lead Status to "${value}" using FieldRegistry`);
+        return;
+      } catch (error: any) {
+        logger.warn(`FieldRegistry approach failed: ${error.message}, trying direct combobox...`);
+        // Fallback: try direct combobox with "Status" label
+        try {
+          const statusCombobox = this.page.getByRole('combobox', { name: 'Status' });
+          await statusCombobox.waitFor({ state: 'visible', timeout: 5000 });
+          await statusCombobox.click();
+          await this.page.waitForTimeout(300);
+          
+          // Use exact match to avoid matching "Unqualified" when looking for "Qualified"
+          // Also try data-value attribute as more reliable selector
+          let option = null;
+          try {
+            // First try exact match
+            option = this.page.getByRole('option', { name: value, exact: true });
+            await option.waitFor({ state: 'visible', timeout: 3000 });
+          } catch (exactError: any) {
+            // Fallback to data-value attribute
+            try {
+              option = this.page.locator(`lightning-base-combobox-item[data-value="${value}"]`).first();
+              await option.waitFor({ state: 'visible', timeout: 3000 });
+            } catch (dataValueError: any) {
+              // Last resort: try without exact but filter by visible text
+              option = this.page.locator(`lightning-base-combobox-item:has-text("${value}")`).filter({ hasText: new RegExp(`^${value}$`) }).first();
+              await option.waitFor({ state: 'visible', timeout: 3000 });
+            }
+          }
+          
+          await option.click();
+          await this.page.waitForTimeout(300);
+          logger.info(`✅ Set Lead Status to "${value}" using direct combobox`);
+          return;
+        } catch (fallbackError: any) {
+          throw new Error(`Failed to set Lead Status field: ${fallbackError.message}`);
+        }
+      }
+    } else if (isAccountPage) {
+      // On Account page - use "Account Status" field
+      logger.info(`Setting Account Status field to: ${value} (detected Account page)`);
+      fieldName = 'Account Status';
+      // Continue to Account Status handling below
+    } else {
+      // Unknown context - try Status first (for Lead), fallback to Account Status
+      logger.warn('Unknown page context for Status field - trying Status first (Lead), then Account Status');
+      try {
+        const { FieldRegistry } = await import('../../../page-objects/salesforce/fields/FieldRegistry');
+        const fieldRegistry = new FieldRegistry(this.page);
+        await fieldRegistry.setValue('Status', value);
+        logger.info(`✅ Set Status to "${value}" using FieldRegistry (unknown context)`);
+        return;
+      } catch (error: any) {
+        logger.debug(`Status field failed, trying Account Status: ${error.message}`);
+        fieldName = 'Account Status';
+        // Continue to Account Status handling below
+      }
+    }
+  }
+  
   // Special handling for Type field in the FULL EDIT FORM
   // After clicking main "Edit" button, the form opens with standard combobox fields
   if (fieldName === 'Type') {
@@ -702,6 +825,38 @@ Then('the {string} field should display {string}', async function (this: Automat
     actualFieldName = 'Data Source - Written';
   } else if (fieldName === 'Data_Source_Claims__c') {
     actualFieldName = 'Data Source - Claims';
+  }
+  
+  // Special handling for Type__c field on Lead - use FieldRegistry
+  if (fieldName === 'Type__c') {
+    const currentUrl = this.page.url();
+    const isLeadPage = currentUrl.includes('/Lead/') || currentUrl.includes('/lead/') || 
+                       currentUrl.includes('/lightning/r/Lead/') || 
+                       currentUrl.includes('/lightning/o/Lead/');
+    
+    if (isLeadPage) {
+      logger.info(`Verifying Lead Type__c field displays: "${expectedValue}"`);
+      try {
+        const { FieldRegistry } = await import('../../../page-objects/salesforce/fields/FieldRegistry');
+        const fieldRegistry = new FieldRegistry(this.page);
+        const actualValue = await fieldRegistry.getValue('Type__c');
+        
+        if (actualValue !== expectedValue) {
+          throw new Error(`Lead Type__c field shows "${actualValue}" but expected "${expectedValue}"`);
+        }
+        
+        logger.info(`✅ Lead Type__c field displays "${expectedValue}" as expected`);
+        return;
+      } catch (error: any) {
+        // Fallback: try with "Type" label
+        logger.warn(`FieldRegistry approach failed: ${error.message}, trying direct verification...`);
+        // Continue to generic verification below
+        actualFieldName = 'Type';
+      }
+    } else {
+      // Not on Lead page - might be Account Type
+      actualFieldName = 'Type';
+    }
   }
   
   // Special handling for Account Status field on Salesforce record pages
@@ -1214,7 +1369,7 @@ Given('I have a test Account created via API with Type {string}', async function
   // - Functional_Currency__c (USD)
   // - Region__c (EU)
   // - BillingCountry (Germany for EU)
-  // - Account_Status__c (New)
+  // - Account_Status__c (Prospect)
   // - Phone, Website, Industry, etc.
   const account = await factory.createAccount({
     Name: accountName,
@@ -1313,7 +1468,7 @@ Given('I create a new Account via API with:', async function (this: AutomationWo
   // - Functional_Currency__c (USD)
   // - Region__c (EU)
   // - BillingCountry (Germany for EU)
-  // - Account_Status__c (New)
+  // - Account_Status__c (Prospect)
   // - Phone, Website, Industry, etc.
   const account = await factory.createAccount(accountData);
   

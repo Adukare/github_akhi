@@ -1,0 +1,211 @@
+{
+  "key": "ENG-145",
+  "summary": "ODS Pipelines | Source RepositoryID from ADP",
+  "description": "Current ODS (and TDS?) pipelines derive Repository ID from User_FileID and member geography from contract management. We need to change to get the Repository ID directly from ADP. This is to support test bordereau which will have a new prefix (TS-). There may also be a need to do this quite soon due to the Salesforce implementation (To be confirmed with Ravi). If ODS can consume RepositoryID from ADP we can optimise some indexed load/processes. This is dependent on the field being added to ADP.",
+  "issuetype": "Story",
+  "status": "To Do",
+  "priority": "Highest",
+  "labels": [],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1096152",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1096152",
+    "key": "ENG-145",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p>Current ODS (and TDS?) pipelines derive Repository ID from User_FileID and member geography from contract management. We need to change to get the Repository ID directly from ADP. This is to support test bordereau which will have a new prefix (TS-). There may also be a need to do this quite soon due to the Salesforce implementation (To be confirmed with Ravi).</p>\n\n<p>If ODS can consume RepositoryID from ADP we can optimise some indexed load/processes.</p>\n\n<p><b>This is dependent on the field being added to ADP.</b></p>",
+      "comment": {
+        "comments": [],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1096152/comment",
+        "maxResults": 0,
+        "total": 0,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "parent": "Parent",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "ODS Pipelines | Source RepositoryID from ADP",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10004",
+        "id": "10004",
+        "description": "Functionality or a feature expressed as a user goal.",
+        "iconUrl": "https://accelins.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+        "name": "Story",
+        "subtask": false,
+        "avatarId": 10315,
+        "hierarchyLevel": 0
+      },
+      "parent": {
+        "id": "1018477",
+        "key": "LTD-8",
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1018477",
+        "fields": {
+          "summary": "Jobs Optimization",
+          "status": {
+            "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+            "description": "",
+            "iconUrl": "https://accelins.atlassian.net/",
+            "name": "To Do",
+            "id": "10004",
+            "statusCategory": {
+              "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+              "id": 2,
+              "key": "new",
+              "colorName": "blue-gray",
+              "name": "To Do"
+            }
+          },
+          "priority": {
+            "self": "https://accelins.atlassian.net/rest/api/3/priority/2",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/high_new.svg",
+            "name": "High",
+            "id": "2"
+          },
+          "issuetype": {
+            "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+            "id": "10000",
+            "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+            "name": "Epic",
+            "subtask": false,
+            "hierarchyLevel": 1
+          }
+        }
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Current ODS (and TDS?) pipelines derive Repository ID from User_FileID and member geography from contract management. We need to change to get the Repository ID directly from ADP. This is to support test bordereau which will have a new prefix (TS-). There may also be a need to do this quite soon due to the Salesforce implementation (To be confirmed with Ravi)."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "If ODS can consume RepositoryID from ADP we can optimise some indexed load/processes."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "This is dependent on the field being added to ADP.",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1096152/comment",
+        "maxResults": 0,
+        "total": 0,
+        "startAt": 0
+      },
+      "issuelinks": [
+        {
+          "id": "158746",
+          "self": "https://accelins.atlassian.net/rest/api/3/issueLink/158746",
+          "type": {
+            "id": "10003",
+            "name": "Relates",
+            "inward": "relates to",
+            "outward": "relates to",
+            "self": "https://accelins.atlassian.net/rest/api/3/issueLinkType/10003"
+          },
+          "inwardIssue": {
+            "id": "803920",
+            "key": "AC-48691",
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/803920",
+            "fields": {
+              "summary": "Address Unsafe and Incomplete E2E Testing in ADP",
+              "status": {
+                "self": "https://accelins.atlassian.net/rest/api/3/status/10008",
+                "description": "This status is managed internally by Jira Software",
+                "iconUrl": "https://accelins.atlassian.net/",
+                "name": "Design",
+                "id": "10008",
+                "statusCategory": {
+                  "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
+                  "id": 4,
+                  "key": "indeterminate",
+                  "colorName": "yellow",
+                  "name": "In Progress"
+                }
+              },
+              "priority": {
+                "self": "https://accelins.atlassian.net/rest/api/3/priority/2",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/high_new.svg",
+                "name": "High",
+                "id": "2"
+              },
+              "issuetype": {
+                "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+                "id": "10000",
+                "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+                "name": "Epic",
+                "subtask": false,
+                "hierarchyLevel": 1
+              }
+            }
+          }
+        }
+      ],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+        "name": "Highest",
+        "id": "1"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/",
+        "name": "To Do",
+        "id": "10004",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+          "id": 2,
+          "key": "new",
+          "colorName": "blue-gray",
+          "name": "To Do"
+        }
+      },
+      "labels": []
+    }
+  }
+}

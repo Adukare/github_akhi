@@ -224,7 +224,7 @@ Feature: On-Demand Test Data Creation
 
     Examples:
       | stage              |
-      | Prospecting        |
+      | Pipeline           |
       | Qualification      |
       | Needs Analysis     |
       | Value Proposition  |

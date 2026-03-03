@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MuleSoft Integration – Test Strategy</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+      --border: #30363d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: var(--text);
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+    h3 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+    p { margin: 0.5rem 0; }
+    ul, ol { margin: 0.5rem 0; padding-left: 1.5rem; }
+    li { margin: 0.25rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: rgba(88, 166, 255, 0.12);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .flow-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1rem 0;
+    }
+    .mermaid {
+      display: flex;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+    .mermaid svg { max-width: 100%; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-epic { background: rgba(88, 166, 255, 0.25); color: var(--accent); }
+    .badge-story { background: rgba(63, 185, 80, 0.25); color: var(--success); }
+    .badge-todo { background: rgba(139, 148, 158, 0.3); color: var(--muted); }
+    .badge-progress { background: rgba(210, 153, 34, 0.25); color: var(--warning); }
+    .badge-highest { background: rgba(248, 81, 73, 0.2); color: var(--danger); }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+    .no-flow { color: var(--danger); font-weight: 500; }
+    @media print {
+      body { background: #fff; color: #111; }
+      .card, .flow-box, table { border-color: #ddd; }
+      th { background: #f0f0f0; color: #111; }
+      a { color: #06c; }
+    }
+  </style>
+</head>
+<body>
+  <h1>MuleSoft Integration – Test Strategy</h1>
+  <p class="subtitle">Lloyds (Interim State): ADP → BDX → Finance Data Product → MuleSoft → D365 F&O / TGEN / DCR / REQ · API, E2E &amp; validation testing</p>
+
+  <section>
+    <h2>1. Scope &amp; objectives</h2>
+    <p>
+      This document defines the test strategy for the <strong>Lloyds MuleSoft integration</strong>: a “dummy” lift-and-shift ingestion layer that takes Lloyd’s Syndicate data from <strong>ADP</strong> and delivers it to downstream financial platforms without using the existing ODS/TDS pipeline. MuleSoft does not apply transformations or business logic.
+    </p>
+    <p><strong>Critical requirement (from process flow):</strong> <span class="no-flow">The system must NOT invoke the ODS/TDS process</span> for the Lloyds path; Lloyds data flows via MuleSoft to D365 F&O, ResQ, Tagetik, and (monthly) to TGEN, DCR, and REQ only.</p>
+    <p><strong>Testing focus:</strong></p>
+    <ul>
+      <li><strong>API testing</strong> – MuleSoft APIs, ADP source, Core Finance Data Product, and downstream APIs (D365 F&O, ResQ, Tagetik, TGEN, DCR, REQ).</li>
+      <li><strong>End-to-end (E2E) testing</strong> – Full Lloyds interim flow: Digestion → ADP → BDX load → Data Preparation &amp; Validation → XML creation → MuleSoft integration → D365 F&O BDX posting → Monthly postings (TGEN, DCR, REQ).</li>
+      <li><strong>Process-stage validation</strong> – Validations at BDX load, data preparation, MuleSoft data product validation (TBD), and D365 F&O ledger journal validation (daily and monthly).</li>
+      <li><strong>Negative / data integrity</strong> – Lloyds Written data must NOT flow into ODS/TDS (ENG-44); exception handling (ADP data issues, mapping issues, missing data, data quality); approval workflows and notifications.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Systems in scope</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>System</th>
+          <th>Role</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>ADP</strong></td><td>Source</td><td>Data ingested here; filters applied upstream to control what is pushed to replica tables.</td></tr>
+        <tr><td><strong>MuleSoft</strong></td><td>Integration layer</td><td>Lift-and-shift only; fetches from ADP and pushes to downstream systems.</td></tr>
+        <tr><td><strong>ODS / TDS</strong></td><td>Downstream (existing pipeline)</td><td>Lloyds Written data must NOT flow here (separate MuleSoft path). ENG-1, ENG-111, ENG-145.</td></tr>
+        <tr><td><strong>ResQ</strong></td><td>Downstream</td><td>Underwriting data via new table <code>[Reporting].[resq].[UnderwritingADP]</code> (ENG-52, ENG-86).</td></tr>
+        <tr><td><strong>Tagetik IAE</strong></td><td>Downstream</td><td>Actuals &amp; exceptions; new loader table for Lloyds Written (ENG-45, ENG-50).</td></tr>
+        <tr><td><strong>D365 F&O</strong></td><td>Downstream</td><td>Finance &amp; Operations; Ledger journals (BDX), daily and monthly validation (ENG-47).</td></tr>
+        <tr><td><strong>TGEN</strong></td><td>Downstream (monthly)</td><td>Integrate BDX to TGEN for historical data; D365 FO Agency Journals integration.</td></tr>
+        <tr><td><strong>DCR</strong></td><td>Downstream (monthly)</td><td>DCR monthly statements; D365 FO Agency Journals integration.</td></tr>
+        <tr><td><strong>REQ</strong></td><td>Downstream (monthly)</td><td>Reporting and analytics.</td></tr>
+        <tr><td><strong>Dynamics CRM</strong></td><td>Downstream</td><td>Referenced in ENG-44 (Lloyds Written must not flow to financials including Dynamics).</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Data flow diagrams</h2>
+
+    <h3>3.1 Lloyds data flow (MuleSoft path)</h3>
+    <div class="flow-box">
+      <div class="mermaid">
+flowchart LR
+  subgraph source["Source"]
+    ADP["ADP<br/>(Lloyds data ingested)"]
+  end
+  subgraph integration["Integration"]
+    MS["MuleSoft<br/>(lift-and-shift)"]
+  end
+  subgraph downstream["Downstream"]
+    ResQ["ResQ"]
+    Tagetik["Tagetik IAE"]
+    D365["D365 F&O"]
+  end
+  ADP -->|"fetch"| MS
+  MS --> ResQ
+  MS --> Tagetik
+  MS --> D365
+      </div>
+    </div>
+
+    <h3>3.2 Separation: Lloyds Written must NOT flow into ODS/TDS</h3>
+    <p>Filters are applied upstream (ADP) so that Lloyds Written data is not pushed into VIPR replica tables. Downstream testing must confirm it does not appear in ResQ, Dynamics, Tagetik, or DCR via the ODS/TDS pipeline (ENG-44).</p>
+    <div class="flow-box">
+      <div class="mermaid">
+flowchart LR
+  subgraph upstream["Upstream"]
+    ADP2["ADP"]
+  end
+  subgraph allowed["Allowed path"]
+    MS2["MuleSoft"]
+    ResQ2["ResQ / Tagetik / D365"]
+  end
+  subgraph notallowed["Must NOT receive Lloyds Written"]
+    ODS["ODS"]
+    TDS["TDS"]
+  end
+  ADP2 -->|"Lloyds Written<br/>(filtered)"| MS2
+  MS2 --> ResQ2
+  ADP2 -.->|"no Lloyds Written"| ODS
+  ODS --> TDS
+      </div>
+    </div>
+
+    <h3>3.3 Dependency chain (epics)</h3>
+    <p>ENG-1 (ODS &amp; TDS changes) blocks MuleSoft integration epics. ResQ table (ENG-52) and Tagetik loader table (ENG-45) are enablers for ENG-86 and ENG-50.</p>
+    <div class="flow-box">
+      <div class="mermaid">
+flowchart TD
+  E1["ENG-1: ODS & TDS Changes"]
+  E52["ENG-52: ResQ table via ADP"]
+  E45["ENG-45: Tagetik loader table"]
+  E86["ENG-86: MuleSoft – ResQ"]
+  E50["ENG-50: MuleSoft – Tagetik"]
+  E47["ENG-47: MuleSoft – D365 F&O"]
+  E1 --> E86
+  E1 --> E50
+  E52 --> E86
+  E45 --> E50
+  E1 --> E47
+      </div>
+    </div>
+
+    <h3>3.4 Lloyds (Interim State) – End-to-end process flow</h3>
+    <p>End-to-end flow from digestion through ADP, BDX load, data preparation &amp; validation, MuleSoft integration, and posting to D365 F&O and monthly systems. Aligned with Confluence: <a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2958262299/End-to-end+process+flow+ADP+MuleSoft+Blob+Dataverse+Service+Bus+D365" target="_blank" rel="noopener">E2E process flow ADP + MuleSoft + Blob + Dataverse + Service Bus + D365</a> and <a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2848423969/Lloyds+-+MuleSoft+Integrations+for+D365+F+O+Agency+Journals+-+DRAFT" target="_blank" rel="noopener">Lloyds MuleSoft Integrations for D365 F&O Agency Journals (DRAFT)</a>.</p>
+    <div class="flow-box">
+      <div class="mermaid">
+flowchart TB
+  subgraph ingress["Ingress"]
+    Digestion["Digestion"]
+    ADP_ASIS["AS IS ADP process"]
+    Digestion --> ADP_ASIS
+  end
+  Op1["Operation user: BDX validation complete"]
+  ADP_ASIS --> Op1
+  Decision{"Is Direct issue - Lloyds?"}
+  Op1 --> Decision
+  Decision -->|Yes| LoadBDX["Load BDX into Finance Data Product"]
+  Decision -->|No| Revert["Reverts to ASIS"]
+  LoadBDX --> DataPrep["Data Preparation and Validation"]
+  DataPrep --> ReqModified{"Req Modified?"}
+  ReqModified -->|Yes| DataPrep
+  ReqModified -->|No| JLT["Journal Ledger Transformation"]
+  JLT --> DataProductValid["Data product specific validations"]
+  DataProductValid --> Prepare["Prepare to transfer for Integrations"]
+  Prepare --> PostGMS["Post to GMS"]
+  PostGMS --> XML["XMLs"]
+  XML --> IntegrationMS["Integration (MuleSoft)"]
+  IntegrationMS --> PostD365["Post approved journal entries into Dynamics F&O BDX"]
+  PostD365 --> WorkItem["Work item complete"]
+  WorkItem --> Monthly["TGEN, DCR & REQ - Monthly Postings"]
+  Monthly --> TGEN["TGEN"]
+  Monthly --> DCR["DCR"]
+  Monthly --> REQ["REQ"]
+      </div>
+    </div>
+    <p><strong>Human / approval touchpoints (test scenarios):</strong> Exception Mgmt Status Awaiting Approval; Submission approval (Sign off in Repository); Exception Dynamics error notification email to Ops; Journal Approval Awaiting Approval for Posting; D365 Posting Approval.</p>
+    <p><strong>Validation scope:</strong> DDS Pre Checks and D365 Written validation apply to both daily and monthly processing. D365 F&O &amp; ADP mapping and D365 F&O validation apply to daily and monthly. MuleSoft data product validation is TBD.</p>
+  </section>
+
+  <section>
+    <h2>4. Test strategy</h2>
+
+    <h3>4.1 API testing</h3>
+    <ul>
+      <li><strong>MuleSoft</strong>: Anypoint API (auth, app status, logs). Use existing <code>MuleSoftAPIClient</code> and <code>docs/setup/MULESOFT_ACCESS_REQUIREMENTS.md</code>.</li>
+      <li><strong>ADP</strong>: Verify data available in source tables/APIs that MuleSoft will consume; test with Lloyds and non-Lloyds data where applicable.</li>
+      <li><strong>ODS / TDS</strong>: APIs or queries to confirm Lloyds Written data is absent where filters are applied (ENG-44, ENG-100).</li>
+      <li><strong>ResQ</strong>: Validate <code>[Reporting].[resq].[UnderwritingADP]</code> schema (fields, types, order) and that it is not populated by existing ODS loads (ENG-52).</li>
+      <li><strong>Tagetik</strong>: Validate loader table for Lloyds Written actuals &amp; exceptions (ENG-45, ENG-50).</li>
+      <li><strong>D365 F&O</strong>: API checks for data received from MuleSoft (ENG-47).</li>
+    </ul>
+
+    <h3>4.2 End-to-end testing</h3>
+    <ul>
+      <li>E2E flow: <strong>ADP (Lloyds data) → MuleSoft → ResQ</strong> (ENG-86).</li>
+      <li>E2E flow: <strong>ADP → MuleSoft → Tagetik IAE</strong> (ENG-50).</li>
+      <li>E2E flow: <strong>ADP → MuleSoft → D365 F&O</strong> (ENG-47) – full Lloyds interim path: Digestion → ADP → BDX load → Data Preparation &amp; Validation → XML → MuleSoft → Post to D365 F&O BDX → Work item complete.</li>
+      <li>E2E flow: <strong>Monthly postings</strong> – D365 F&O → TGEN (historical BDX), DCR (monthly statements), REQ (reporting and analytics).</li>
+      <li>Use correlation IDs / request tracing where available to trace a single payload across systems (align with <a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2958262299/End-to-end+process+flow+ADP+MuleSoft+Blob+Dataverse+Service+Bus+D365" target="_blank" rel="noopener">E2E process flow ADP + MuleSoft + Blob + Dataverse + Service Bus + D365</a>).</li>
+      <li>Test data: depend on data product tables and ADP being populated for Lloyds (per ENG-52 comments).</li>
+    </ul>
+
+    <h3>4.3 Process-stage validation &amp; exception handling</h3>
+    <ul>
+      <li><strong>Load BDX into Finance Data Product:</strong> Confirm which validations run at this point (TBD per process flow). Validate integration with MuleSoft Policy Layer and Core Finance Data Product.</li>
+      <li><strong>Data Preparation and Validation:</strong> Req Modified? loop; Journal Ledger Transformation; data product specific validations. Negative tests for: ADP data issues, mapping issues, missing data, data quality issues.</li>
+      <li><strong>MuleSoft data product validation:</strong> TBD – tests to be defined when confirmed.</li>
+      <li><strong>Exception path:</strong> Journal Ledger Transformation → Exception Dynamics error notification email to Ops; validate exception handling and notification delivery.</li>
+      <li><strong>D365 F&O validation:</strong> Ledger journal header and lines validation (daily and monthly); F&O Ledger Journal Data Product with completion status.</li>
+    </ul>
+
+    <h3>4.4 Approval workflows &amp; notifications</h3>
+    <ul>
+      <li>Exception Mgmt Status: Awaiting Approval (Operation user / General User).</li>
+      <li>Submission approval: Approve Sign off in Repository.</li>
+      <li>Exception Dynamics error notification email to Ops.</li>
+      <li>Journal Approval: Awaiting Approval for Posting.</li>
+      <li>D365 Posting Approval.</li>
+    </ul>
+
+    <h3>4.5 Data mapping &amp; test data</h3>
+    <p>Relevant dimensions/attributes for BDX processing (from process flow): <strong>APLUT/SUM</strong>, <strong>Member</strong>, <strong>FirmID</strong>, <strong>FAC</strong>, <strong>RIIS Code</strong>, <strong>GNPA</strong>, <strong>Commission</strong>, <strong>New Field</strong>. Validate D365 F&O entity structure for GL Journals and D365 FO &amp; ADP mapping (monthly and daily). New dimension data set up in D365 and documentation on dimensions supporting BDX processing for each BDX type and ruleset should inform test data and assertions.</p>
+
+    <h3>4.6 Negative &amp; data integrity</h3>
+    <ul>
+      <li><strong>ENG-44</strong>: After ADP applies filters, confirm Lloyds Written data does NOT flow from VIPR replica tables into ResQ, Dynamics, Tagetik, or DCR (downstream validation).</li>
+      <li><strong>ENG-100 / ENG-38</strong>: Confirm Lloyds data is excluded from ADP ingestion into ODS where required.</li>
+      <li><strong>ENG-52</strong>: Confirm <code>UnderwritingADP</code> is NOT populated by current ODS loads.</li>
+    </ul>
+
+    <h3>4.7 Test types summary</h3>
+    <table>
+      <thead>
+        <tr><th>Type</th><th>Priority</th><th>Scope</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>API – MuleSoft (auth, status, logs)</td><td>High</td><td>Existing framework + new integration scenarios</td></tr>
+        <tr><td>API – ADP source</td><td>High</td><td>Data availability and filtering</td></tr>
+        <tr><td>API – ResQ / Tagetik / D365</td><td>High</td><td>Schema and data presence after MuleSoft push</td></tr>
+        <tr><td>E2E – ADP → MuleSoft → ResQ / Tagetik / D365</td><td>Highest</td><td>Full path per epic; Lloyds interim flow to D365 F&O and monthly TGEN/DCR/REQ</td></tr>
+        <tr><td>Negative – No Lloyds Written in ODS/TDS</td><td>Highest</td><td>ENG-44; system must NOT invoke ODS/TDS process</td></tr>
+        <tr><td>Process-stage validation – BDX load, Data Prep, MuleSoft, D365 F&O</td><td>High</td><td>Daily and monthly; DDS Pre Checks, D365 Written validation</td></tr>
+        <tr><td>Exception handling &amp; notifications</td><td>High</td><td>Exception Dynamics error email; Req Modified loop</td></tr>
+        <tr><td>Approval workflows</td><td>High</td><td>Exception Mgmt, Submission, Journal, D365 Posting approval</td></tr>
+        <tr><td>Schema – ResQ UnderwritingADP, Tagetik loader</td><td>High</td><td>ENG-52, ENG-45</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>5. Work items reference</h2>
+    <p>All work items were fetched from Jira via the framework (<code>engineering/fetch-mulesoft-jira-stories.ts</code>). Details are in <code>engineering/jira/*.json</code>.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Key</th>
+          <th>Summary</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Priority</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-1">ENG-1</a></td><td>Lloyds Syndicate - ODS &amp; TDS Changes</td><td><span class="badge badge-epic">Epic</span></td><td><span class="badge badge-progress">In Progress</span></td><td><span class="badge badge-highest">Highest</span></td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-9">ENG-9</a></td><td>NAICS - Underwriting vs. Reference differences</td><td><span class="badge badge-epic">Epic</span></td><td><span class="badge badge-todo">To Do</span></td><td>—</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-22">ENG-22</a></td><td>Coeo recommended Index Changes</td><td>—</td><td><span class="badge badge-progress">In Progress</span></td><td>Medium</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-44">ENG-44</a></td><td>Ensure Lloyds Written data does NOT flow downstream into ODS/TDS</td><td><span class="badge badge-story">Story</span></td><td><span class="badge badge-todo">To Do</span></td><td><span class="badge badge-highest">Highest</span></td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-45">ENG-45</a></td><td>Build new TAGETIK loader table for Lloyds Written data for actuals &amp; exceptions</td><td><span class="badge badge-story">Story</span></td><td><span class="badge badge-progress">In Progress</span></td><td><span class="badge badge-highest">Highest</span></td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-47">ENG-47</a></td><td>Lloyds - MuleSoft Integration - D365 F&O</td><td><span class="badge badge-epic">Epic</span></td><td><span class="badge badge-todo">To Do</span></td><td><span class="badge badge-highest">Highest</span></td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-50">ENG-50</a></td><td>Lloyds - MuleSoft Integration - Tagetik IAE Actuals &amp; Exceptions</td><td><span class="badge badge-epic">Epic</span></td><td><span class="badge badge-todo">To Do</span></td><td><span class="badge badge-highest">Highest</span></td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-52">ENG-52</a></td><td>Build new ResQ underwriting table for Lloyds feed via ADP</td><td><span class="badge badge-story">Story</span></td><td><span class="badge badge-progress">In Progress</span></td><td><span class="badge badge-highest">Highest</span></td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-82">ENG-82</a></td><td>ODS Lloyds Bdx Replica Process to allow deletes with invalid dates</td><td>—</td><td><span class="badge badge-progress">In Progress</span></td><td>High</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-85">ENG-85</a></td><td>Prepare Dev03 for Captive Claims testing</td><td>—</td><td><span class="badge badge-progress">In Progress</span></td><td>Medium</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-86">ENG-86</a></td><td>Lloyds - MuleSoft Integration - ResQ</td><td><span class="badge badge-epic">Epic</span></td><td><span class="badge badge-todo">To Do</span></td><td><span class="badge badge-highest">Highest</span></td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-100">ENG-100</a></td><td>Exclude Lloyds data from ADP</td><td><span class="badge badge-epic">Epic</span></td><td><span class="badge badge-todo">To Do</span></td><td>Medium (duplicate of ENG-38)</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-111">ENG-111</a></td><td>Lloyds Claims - ODS &amp; TDS Changes - Phase 1</td><td>—</td><td><span class="badge badge-todo">To Do</span></td><td>High</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-145">ENG-145</a></td><td>ODS Pipelines | Source RepositoryID from ADP</td><td><span class="badge badge-story">Story</span></td><td><span class="badge badge-todo">To Do</span></td><td><span class="badge badge-highest">Highest</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>6. Reference documentation</h2>
+    <p>Confluence and Jira sources used for this test strategy (login may be required):</p>
+    <table>
+      <thead>
+        <tr><th>Source</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2848423969/Lloyds+-+MuleSoft+Integrations+for+D365+F+O+Agency+Journals+-+DRAFT" target="_blank" rel="noopener">Confluence: Lloyds MuleSoft Integrations for D365 F&O Agency Journals (DRAFT)</a></td><td>Draft design for MuleSoft integrations into D365 F&O Agency Journals.</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2958262299/End-to-end+process+flow+ADP+MuleSoft+Blob+Dataverse+Service+Bus+D365" target="_blank" rel="noopener">Confluence: E2E process flow ADP + MuleSoft + Blob + Dataverse + Service Bus + D365</a></td><td>End-to-end process flow across ADP, MuleSoft, Blob, Dataverse, Service Bus, D365.</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2138374382/Written+Checks+and+Exceptions" target="_blank" rel="noopener">Confluence: Written Checks and Exceptions</a></td><td>Written checks and exceptions (aligns with ENG-44, ENG-50 Tagetik actuals &amp; exceptions).</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/ENG-47" target="_blank" rel="noopener">Jira: ENG-47</a></td><td>Lloyds - MuleSoft Integration - D365 F&O.</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/browse/LTD-15" target="_blank" rel="noopener">Jira: LTD-15</a></td><td>Related plan or epic (see Jira for current scope).</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/jira/plans/1046" target="_blank" rel="noopener">Jira Plans: 1046</a></td><td>Relevant plan view for Lloyds / MuleSoft work.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>7. Risks &amp; dependencies</h2>
+    <ul>
+      <li><strong>ENG-1</strong> must progress; MuleSoft epics (ENG-86, ENG-50, ENG-47) are blocked until ODS &amp; TDS changes are in place.</li>
+      <li>E2E testing depends on <strong>data product tables and ADP</strong> having Lloyds data available (per ENG-52).</li>
+      <li><strong>Validations TBD:</strong> Which validations run at “Load BDX into Finance Data Product” and “MuleSoft data product validation” are to be confirmed – test cases will follow once defined.</li>
+      <li><strong>ENG-44</strong>: Downstream testing is after ADP applies filters; may be on hold if done upstream in ADP.</li>
+      <li><strong>ENG-145</strong>: ODS consuming RepositoryID from ADP is dependent on the field being added to ADP.</li>
+      <li>MuleSoft access: use <code>docs/setup/MULESOFT_ACCESS_REQUIREMENTS.md</code> and existing <code>MuleSoftAPIClient</code> for API and log verification; see also Confluence “Mulesoft access requirements”.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>8. Framework &amp; assets</h2>
+    <ul>
+      <li><strong>Jira</strong>: <code>src/integrations/jira/client.ts</code> – fetch work items; <code>npm run engineering:fetch-jira</code>.</li>
+      <li><strong>MuleSoft</strong>: <code>src/api-clients/mulesoft/MuleSoftAPIClient.ts</code>, <code>src/utils/mulesoft-auth.ts</code>.</li>
+      <li><strong>Feature files</strong>: To be added under <code>engineering/</code> or <code>src/features/</code> for API and E2E scenarios.</li>
+      <li><strong>Fetched Jira data</strong>: <code>engineering/jira/*.json</code>, <code>engineering/jira/summary.md</code>.</li>
+    </ul>
+  </section>
+
+  <p class="subtitle" style="margin-top: 2.5rem;">Document generated from Jira work items and Lloyds (Interim State) process flow. References: Confluence ISDE (Lloyds MuleSoft D365 F&O Agency Journals, E2E process flow, Written Checks and Exceptions), ENG-47, LTD-15. Last updated: February 2026.</p>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        primaryColor: '#1a2332',
+        primaryTextColor: '#e6edf3',
+        primaryBorderColor: '#30363d',
+        lineColor: '#58a6ff',
+        secondaryColor: '#0f1419',
+        tertiaryColor: '#1a2332'
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1257 @@
+{
+  "key": "ENG-22",
+  "summary": "Coeo recommended Index Changes",
+  "description": "As part of the analysis done by Coeo, they recommend the following index changes.",
+  "issuetype": "Story",
+  "status": "In Progress",
+  "priority": "Medium",
+  "labels": [
+    "Code_Complete"
+  ],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1039513",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1039513",
+    "key": "ENG-22",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p>As part of the analysis done by Coeo, they recommend the following index changes.</p>\n\n<div class='table-wrap'>\n<table class='confluenceTable'><tbody>\n<tr>\n<td class='confluenceTd'><b>Command</b></td>\n<td class='confluenceTd'><b>Reason</b></td>\n<td class='confluenceTd'><b>Note</b></td>\n</tr>\n<tr>\n<td class='confluenceTd'>create index <span class=\"error\">&#91;IX_CertificateRef_Includes&#93;</span> on <span class=\"error\">&#91;Underwriting&#93;</span>.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;vw_Premium_Transactions&#93;</span> (<span class=\"error\">&#91;Certificate Ref&#93;</span>)  INCLUDE (<span class=\"error\">&#91;Reported Start Date&#93;</span>, <span class=\"error\">&#91;Insurer&#93;</span>, <span class=\"error\">&#91;MGA Name&#93;</span>, <span class=\"error\">&#91;Total gross written premium&#93;</span>, <span class=\"error\">&#91;Risk Inception Date&#93;</span>, <span class=\"error\">&#91;Risk Expiry Date&#93;</span>, <span class=\"error\">&#91;Transaction Type&#93;</span>, <span class=\"error\">&#91;Transaction Effective Date&#93;</span>, <span class=\"error\">&#91;Transaction Expiry Date&#93;</span>, <span class=\"error\">&#91;Insurer Commission Percent&#93;</span>, <span class=\"error\">&#91;MGA Commission Amount&#93;</span>, <span class=\"error\">&#91;BinderUMRReference&#93;</span>, <span class=\"error\">&#91;RepositoryID&#93;</span>, <span class=\"error\">&#91;Original Period&#93;</span>, <span class=\"error\">&#91;MGA Alias&#93;</span>)<br/>\n </td>\n<td class='confluenceTd'>This high-impact missing index contains more included columns that we’d normally recommend, but the queries that this will support constitute the majority of the usage of this table, so we should see performance gains. Monitor usage, and if this proves incorrect, we can drop again and look into individual queries in more detail.</td>\n<td class='confluenceTd'>Completed</td>\n</tr>\n<tr>\n<td class='confluenceTd'>drop index IDX_BDX_Many on <span class=\"error\">&#91;Reference&#93;</span>.<span class=\"error\">&#91;master&#93;</span>.<span class=\"error\">&#91;BordereauRepository&#93;</span></td>\n<td class='confluenceTd'>This index is almost totally unused, so can be removed</td>\n<td class='confluenceTd'>Disagree - this index seems to be used, based on the metrics collected by Coeo. <br/>\n<span class=\"image-wrap\" style=\"\"><img src=\"/rest/api/3/attachment/content/880824\" alt=\"image-20260223-141243.png\" width=\"251\" style=\"border: 0px solid black\" /></span></td>\n</tr>\n<tr>\n<td class='confluenceTd'>drop index <span class=\"error\">&#91;NonClusteredIndex-20190429-213508&#93;</span> on <span class=\"error\">&#91;Underwriting&#93;</span>.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPremium&#93;</span></td>\n<td class='confluenceTd'>This index is almost totally unused, so can be removed</td>\n<td class='confluenceTd'>Completed</td>\n</tr>\n<tr>\n<td class='confluenceTd'>create index <span class=\"error\">&#91;IX_LineType_Includes&#93;</span> on <span class=\"error\">&#91;VIPR-Warehouse&#93;</span>.<span class=\"error\">&#91;Intrali&#93;</span>.<span class=\"error\">&#91;Bordereaux_LloydsPremium_Raw&#93;</span> (<span class=\"error\">&#91;LineType&#93;</span>) include (<span class=\"error\">&#91;Coverholder_CoverholderName&#93;</span>, <span class=\"error\">&#91;ReportingPeriod_ReportingPeriodStartDate&#93;</span>, <span class=\"error\">&#91;UploadId&#93;</span>)<br/>\ncreate index <span class=\"error\">&#91;IX_UserTransactionDate_Includes&#93;</span> on <span class=\"error\">&#91;VIPR-Warehouse&#93;</span>.<span class=\"error\">&#91;Intrali&#93;</span>.<span class=\"error\">&#91;Bordereaux_LloydsPremium_Raw&#93;</span> (<span class=\"error\">&#91;User_TransactionDate&#93;</span>) include (<span class=\"error\">&#91;UploadId&#93;</span>, <span class=\"error\">&#91;UploadDate&#93;</span>, <span class=\"error\">&#91;Binder_UMR&#93;</span>, <span class=\"error\">&#91;User_FileID&#93;</span>)</td>\n<td class='confluenceTd'>These are high-impact missing indexes which will be used regularly, so can be added.<br/>\n <br/>\nThere are also multiple index requests for UploadId – if these requests resurface after adding the recommended indexes here, we can revisit these – we’d begin by indexing UploadId (possibly include Coverholder_CoverholderName and Binder_UMR initially), and then monitor usage and missing metadata to see what needs tuning from there.<br/>\n </td>\n<td class='confluenceTd'>DP - We can ignore these. The bdx ingestion feature switch is not referencing these tables and these tables will be dropped in Intrali decommissioning.</td>\n</tr>\n<tr>\n<td class='confluenceTd'><span class=\"error\">&#91;Underwriting&#93;</span>.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicy&#93;</span>.<span class=\"error\">&#91;&lt;IDX1temp&gt;&#93;</span><br/>\n<span class=\"error\">&#91;Underwriting&#93;</span>.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicy&#93;</span>.<span class=\"error\">&#91;NonClusteredIndex-20200131-103827&#93;</span></td>\n<td class='confluenceTd'>Both are heavily deleted from, but also quite heavily read from - ideally we'd disable/drop these and test the workload, because we probably <em>do</em> need supporting indexes for said workload, but these aren't quite tuned right. We could also work on capturing the workload itself and designing the indexes based on that – this takes longer, but is less disruptive to production.</td>\n<td class='confluenceTd'>&nbsp;</td>\n</tr>\n</tbody></table>\n</div>\n\n\n<div class='table-wrap'>\n<table class='confluenceTable'><tbody>\n<tr>\n<td class='confluenceTd'><b>Command</b></td>\n<td class='confluenceTd'><b>Reason</b></td>\n<td class='confluenceTd'><b>Note</b></td>\n</tr>\n<tr>\n<td class='confluenceTd'>drop index <span class=\"error\">&#91;_dta_index_tPolicyTransaction_7_1424216324__K1_10&#93;</span> on <span class=\"error\">&#91;Underwriting&#93;</span>.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicyTransaction&#93;</span><br/>\ndrop index <span class=\"error\">&#91;_dta_index_tPolicyTransaction_7_1424216324__K1&#93;</span> on <span class=\"error\">&#91;Underwriting&#93;</span>.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicyTransaction&#93;</span><br/>\ndrop index <span class=\"error\">&#91;_dta_index_tPolicyTransaction_7_1424216324__K1_K8&#93;</span> on <span class=\"error\">&#91;Underwriting&#93;</span>.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicyTransaction&#93;</span><br/>\ndrop index <span class=\"error\">&#91;tPolicyTransaction_IDX&#93;</span> on <span class=\"error\">&#91;Underwriting&#93;</span>.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicyTransaction&#93;</span><br/>\ndrop index <span class=\"error\">&#91;IX_tPT_VIPR&#93;</span> on <span class=\"error\">&#91;Underwriting&#93;</span>.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicyTransaction&#93;</span></td>\n<td class='confluenceTd'>These indexes are underused and overlapping, so can be consolidated into one index</td>\n<td class='confluenceTd'>Completed for first 4 indexes, however, the last one is not the same, should not be deleted.<br/>\nHere are index usage metrics collected by Coeo’s for the last index in this list:<br/>\n<span class=\"image-wrap\" style=\"\"><img src=\"/rest/api/3/attachment/content/880823\" alt=\"image-20260223-142009.png\" width=\"251\" style=\"border: 0px solid black\" /></span></td>\n</tr>\n<tr>\n<td class='confluenceTd'>create index IX_FileDetailsID_Includes on <span class=\"error\">&#91;Underwriting&#93;</span>.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicyTransaction&#93;</span> (<span class=\"error\">&#91;FileDetailsID&#93;</span>) include (<span class=\"error\">&#91;VIPRRowGuid&#93;</span>, <span class=\"error\">&#91;PolicyTransactionID&#93;</span>)<br/>\n </td>\n<td class='confluenceTd'>Replaces the above indexes</td>\n<td class='confluenceTd'>Does not seem necessary. If index <span class=\"error\">&#91;IX_tPT_VIPR&#93;</span> above is not dropped, there is already an index by FileDetailsId - <span class=\"error\">&#91;IDX1_PolicyTransaction_FileDetailsID&#93;</span></td>\n</tr>\n<tr>\n<td class='confluenceTd'>drop index NonClusteredIndex-20190218-144830 on tPolicySection<br/>\ndrop index NonClusteredIndex-20190311-151100 on tPolicySection<br/>\ndrop index IDXPOLSECTIONPolicyTransactionID on tPolicySection</td>\n<td class='confluenceTd'>These indexes are underused and duplicates, so can be removed</td>\n<td class='confluenceTd'>Completed for first 2 indexes, however, the last one is not the same, should not be deleted.<br/>\nThere are no other indexes on PolicyTransactionid, and this index is used. Here are index usage metrics collected by Coeo’s for that index in this list:<br/>\n<span class=\"image-wrap\" style=\"\"><img src=\"/rest/api/3/attachment/content/881365\" alt=\"image-20260224-140214.png\" width=\"254\" style=\"border: 0px solid black\" /></span></td>\n</tr>\n</tbody></table>\n</div>\n",
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1039513/comment/2628437",
+            "id": "2628437",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Ae17e8ad5-468d-4209-9dcd-0d7f512b691f\" class=\"user-hover\" rel=\"712020:e17e8ad5-468d-4209-9dcd-0d7f512b691f\" data-account-id=\"712020:e17e8ad5-468d-4209-9dcd-0d7f512b691f\" accountid=\"712020:e17e8ad5-468d-4209-9dcd-0d7f512b691f\" rel=\"noreferrer\">Yelena Crescimanno</a> is nearly through this one. Couple of points to raise with <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A1241594d-8479-4007-9f72-3330c703cda6\" class=\"user-hover\" rel=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" data-account-id=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" accountid=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" rel=\"noreferrer\">Daniel Pepermans</a> </p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "18/Feb/26 2:37 PM",
+            "updated": "18/Feb/26 2:37 PM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1039513/comment/2632528",
+            "id": "2632528",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ae17e8ad5-468d-4209-9dcd-0d7f512b691f",
+              "accountId": "712020:e17e8ad5-468d-4209-9dcd-0d7f512b691f",
+              "emailAddress": "yelena.crescimanno@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "24x24": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "16x16": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "32x32": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png"
+              },
+              "displayName": "Yelena Crescimanno",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p>Added 1 index: </p>\n\n<ul>\n\t<li><span class=\"error\">&#91;IX_CertificateRef_Includes&#93;</span> ON Underwiting.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;vw_Premium_Transactions&#93;</span></li>\n</ul>\n\n\n<p>Deleted the following duplicate and unused indexes:</p>\n\n<ul>\n\t<li><span class=\"error\">&#91;NonClusteredIndex-20190311-151100&#93;</span> ON Underwiting.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicySection&#93;</span></li>\n\t<li><span class=\"error\">&#91;NonClusteredIndex-20190218-144830&#93;</span> ON Underwiting.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicySection&#93;</span></li>\n\t<li><span class=\"error\">&#91;tPolicyTransaction_IDX&#93;</span> ON Underwriting.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicyTransaction&#93;</span></li>\n\t<li><span class=\"error\">&#91;_dta_index_tPolicyTransaction_7_1424216324__K1_K8&#93;</span> ON Underwriting.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicyTransaction&#93;</span></li>\n\t<li><span class=\"error\">&#91;_dta_index_tPolicyTransaction_7_1424216324__K1&#93;</span> ON Underwriting.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicyTransaction&#93;</span></li>\n\t<li><span class=\"error\">&#91;_dta_index_tPolicyTransaction_7_1424216324__K1_10&#93;</span> ON Underwriting.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPolicyTransaction&#93;</span></li>\n\t<li><span class=\"error\">&#91;NonClusteredIndex-20190429-213508&#93;</span> ON Underwriting.<span class=\"error\">&#91;dbo&#93;</span>.<span class=\"error\">&#91;tPremium&#93;</span></li>\n</ul>\n",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ae17e8ad5-468d-4209-9dcd-0d7f512b691f",
+              "accountId": "712020:e17e8ad5-468d-4209-9dcd-0d7f512b691f",
+              "emailAddress": "yelena.crescimanno@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "24x24": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "16x16": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "32x32": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png"
+              },
+              "displayName": "Yelena Crescimanno",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Yesterday 2:08 PM",
+            "updated": "Yesterday 2:08 PM",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1039513/comment",
+        "maxResults": 2,
+        "total": 2,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "parent": "Parent",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "Coeo recommended Index Changes",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10004",
+        "id": "10004",
+        "description": "Functionality or a feature expressed as a user goal.",
+        "iconUrl": "https://accelins.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+        "name": "Story",
+        "subtask": false,
+        "avatarId": 10315,
+        "hierarchyLevel": 0
+      },
+      "parent": {
+        "id": "1037565",
+        "key": "ENG-21",
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1037565",
+        "fields": {
+          "summary": "Technical Coeo | Implement Recommendations",
+          "status": {
+            "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+            "description": "",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
+            "name": "In Progress",
+            "id": "3",
+            "statusCategory": {
+              "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
+              "id": 4,
+              "key": "indeterminate",
+              "colorName": "yellow",
+              "name": "In Progress"
+            }
+          },
+          "priority": {
+            "self": "https://accelins.atlassian.net/rest/api/3/priority/3",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/medium_new.svg",
+            "name": "Medium",
+            "id": "3"
+          },
+          "issuetype": {
+            "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+            "id": "10000",
+            "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+            "name": "Epic",
+            "subtask": false,
+            "hierarchyLevel": 1
+          }
+        }
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "As part of the analysis done by Coeo, they recommend the following index changes."
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "attrs": {
+              "isNumberColumnEnabled": false,
+              "layout": "center",
+              "localId": "b9943697-4bde-457e-8369-df34b30672f6"
+            },
+            "content": [
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "background": "#65398e"
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Command",
+                            "marks": [
+                              {
+                                "type": "strong"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "background": "#65398e"
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Reason",
+                            "marks": [
+                              {
+                                "type": "strong"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "background": "#65398e"
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Note",
+                            "marks": [
+                              {
+                                "type": "strong"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "create index [IX_CertificateRef_Includes] on [Underwriting].[dbo].[vw_Premium_Transactions] ([Certificate Ref])  INCLUDE ([Reported Start Date], [Insurer], [MGA Name], [Total gross written premium], [Risk Inception Date], [Risk Expiry Date], [Transaction Type], [Transaction Effective Date], [Transaction Expiry Date], [Insurer Commission Percent], [MGA Commission Amount], [BinderUMRReference], [RepositoryID], [Original Period], [MGA Alias])"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": " "
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "This high-impact missing index contains more included columns that we’d normally recommend, but the queries that this will support constitute the majority of the usage of this table, so we should see performance gains. Monitor usage, and if this proves incorrect, we can drop again and look into individual queries in more detail."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Completed"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "drop index IDX_BDX_Many on [Reference].[master].[BordereauRepository]"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "This index is almost totally unused, so can be removed"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Disagree - this index seems to be used, based on the metrics collected by Coeo. "
+                          }
+                        ]
+                      },
+                      {
+                        "type": "mediaSingle",
+                        "attrs": {
+                          "width": 251,
+                          "widthType": "pixel",
+                          "layout": "align-start"
+                        },
+                        "content": [
+                          {
+                            "type": "media",
+                            "attrs": {
+                              "type": "file",
+                              "id": "db93b573-e10e-45af-99c2-2bbebeb330eb",
+                              "alt": "image-20260223-141243.png",
+                              "collection": "",
+                              "height": 349,
+                              "width": 1246
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "drop index [NonClusteredIndex-20190429-213508] on [Underwriting].[dbo].[tPremium]"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "This index is almost totally unused, so can be removed"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Completed"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "create index [IX_LineType_Includes] on [VIPR-Warehouse].[Intrali].[Bordereaux_LloydsPremium_Raw] ([LineType]) include ([Coverholder_CoverholderName], [ReportingPeriod_ReportingPeriodStartDate], [UploadId])"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "create index [IX_UserTransactionDate_Includes] on [VIPR-Warehouse].[Intrali].[Bordereaux_LloydsPremium_Raw] ([User_TransactionDate]) include ([UploadId], [UploadDate], [Binder_UMR], [User_FileID])"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "These are high-impact missing indexes which will be used regularly, so can be added."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": " "
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "There are also multiple index requests for UploadId – if these requests resurface after adding the recommended indexes here, we can revisit these – we’d begin by indexing UploadId (possibly include Coverholder_CoverholderName and Binder_UMR initially), and then monitor usage and missing metadata to see what needs tuning from there."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": " "
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "DP - We can ignore these. The bdx ingestion feature switch is not referencing these tables and these tables will be dropped in Intrali decommissioning."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "[Underwriting].[dbo].[tPolicy].[<IDX1temp>]"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "[Underwriting].[dbo].[tPolicy].[NonClusteredIndex-20200131-103827]"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Both are heavily deleted from, but also quite heavily read from - ideally we'd disable/drop these and test the workload, because we probably "
+                          },
+                          {
+                            "type": "text",
+                            "text": "do",
+                            "marks": [
+                              {
+                                "type": "em"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " need supporting indexes for said workload, but these aren't quite tuned right. We could also work on capturing the workload itself and designing the indexes based on that – this takes longer, but is less disruptive to production."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "attrs": {
+              "isNumberColumnEnabled": false,
+              "layout": "center",
+              "localId": "ace77193-c890-434f-a30e-f1eb71e62ff8"
+            },
+            "content": [
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "background": "#65398e"
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Command",
+                            "marks": [
+                              {
+                                "type": "strong"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "background": "#65398e"
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Reason",
+                            "marks": [
+                              {
+                                "type": "strong"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {
+                      "background": "#65398e"
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Note",
+                            "marks": [
+                              {
+                                "type": "strong"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "drop index [_dta_index_tPolicyTransaction_7_1424216324__K1_10] on [Underwriting].[dbo].[tPolicyTransaction]"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "drop index [_dta_index_tPolicyTransaction_7_1424216324__K1] on [Underwriting].[dbo].[tPolicyTransaction]"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "drop index [_dta_index_tPolicyTransaction_7_1424216324__K1_K8] on [Underwriting].[dbo].[tPolicyTransaction]"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "drop index [tPolicyTransaction_IDX] on [Underwriting].[dbo].[tPolicyTransaction]"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "drop index [IX_tPT_VIPR] on [Underwriting].[dbo].[tPolicyTransaction]"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "These indexes are underused and overlapping, so can be consolidated into one index"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Completed for first 4 indexes, however, the last one is not the same, should not be deleted."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Here are index usage metrics collected by Coeo’s for the last index in this list:"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "mediaSingle",
+                        "attrs": {
+                          "width": 251,
+                          "widthType": "pixel",
+                          "layout": "align-start"
+                        },
+                        "content": [
+                          {
+                            "type": "media",
+                            "attrs": {
+                              "type": "file",
+                              "id": "bdd96fa1-7591-47fb-8288-af027315e28a",
+                              "alt": "image-20260223-142009.png",
+                              "collection": "",
+                              "height": 472,
+                              "width": 1238
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "create index IX_FileDetailsID_Includes on [Underwriting].[dbo].[tPolicyTransaction] ([FileDetailsID]) include ([VIPRRowGuid], [PolicyTransactionID])"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": " "
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Replaces the above indexes"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Does not seem necessary. If index [IX_tPT_VIPR] above is not dropped, there is already an index by FileDetailsId - [IDX1_PolicyTransaction_FileDetailsID]"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableRow",
+                "content": [
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "drop index NonClusteredIndex-20190218-144830 on tPolicySection"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "drop index NonClusteredIndex-20190311-151100 on tPolicySection"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "drop index IDXPOLSECTIONPolicyTransactionID on tPolicySection"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "These indexes are underused and duplicates, so can be removed"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tableCell",
+                    "attrs": {},
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Completed for first 2 indexes, however, the last one is not the same, should not be deleted."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "There are no other indexes on PolicyTransactionid, and this index is used. Here are index usage metrics collected by Coeo’s for that index in this list:"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "mediaSingle",
+                        "attrs": {
+                          "width": 254,
+                          "widthType": "pixel",
+                          "layout": "align-start"
+                        },
+                        "content": [
+                          {
+                            "type": "media",
+                            "attrs": {
+                              "type": "file",
+                              "id": "d1acf26d-6af0-4861-9dc7-1d71a1f46edc",
+                              "alt": "image-20260224-140214.png",
+                              "collection": "",
+                              "height": 423,
+                              "width": 1287
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph"
+                      },
+                      {
+                        "type": "paragraph"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1039513/comment/2628437",
+            "id": "2628437",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:e17e8ad5-468d-4209-9dcd-0d7f512b691f",
+                        "text": "@Yelena Crescimanno",
+                        "accessLevel": "",
+                        "localId": "20f893c9-6817-47ec-93d0-01dcfc021d05"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " is nearly through this one. Couple of points to raise with "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:1241594d-8479-4007-9f72-3330c703cda6",
+                        "text": "@Daniel Pepermans",
+                        "accessLevel": "",
+                        "localId": "13cf1d85-09fe-4bac-a85e-f9a98bbe604d"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-18T14:37:16.685+0000",
+            "updated": "2026-02-18T14:37:16.685+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1039513/comment/2632528",
+            "id": "2632528",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ae17e8ad5-468d-4209-9dcd-0d7f512b691f",
+              "accountId": "712020:e17e8ad5-468d-4209-9dcd-0d7f512b691f",
+              "emailAddress": "yelena.crescimanno@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "24x24": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "16x16": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "32x32": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png"
+              },
+              "displayName": "Yelena Crescimanno",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Added 1 index: "
+                    }
+                  ]
+                },
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "[IX_CertificateRef_Includes] ON Underwiting.[dbo].[vw_Premium_Transactions]"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Deleted the following duplicate and unused indexes:"
+                    }
+                  ]
+                },
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "[NonClusteredIndex-20190311-151100] ON Underwiting.[dbo].[tPolicySection]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "[NonClusteredIndex-20190218-144830] ON Underwiting.[dbo].[tPolicySection]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "[tPolicyTransaction_IDX] ON Underwriting.[dbo].[tPolicyTransaction]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "[_dta_index_tPolicyTransaction_7_1424216324__K1_K8] ON Underwriting.[dbo].[tPolicyTransaction]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "[_dta_index_tPolicyTransaction_7_1424216324__K1] ON Underwriting.[dbo].[tPolicyTransaction]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "[_dta_index_tPolicyTransaction_7_1424216324__K1_10] ON Underwriting.[dbo].[tPolicyTransaction]"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "[NonClusteredIndex-20190429-213508] ON Underwriting.[dbo].[tPremium]"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ae17e8ad5-468d-4209-9dcd-0d7f512b691f",
+              "accountId": "712020:e17e8ad5-468d-4209-9dcd-0d7f512b691f",
+              "emailAddress": "yelena.crescimanno@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "24x24": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "16x16": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png",
+                "32x32": "https://secure.gravatar.com/avatar/8f1e610b0ae312afcfcf5633139a9c53?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYC-3.png"
+              },
+              "displayName": "Yelena Crescimanno",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-24T14:08:51.391+0000",
+            "updated": "2026-02-24T14:08:51.391+0000",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1039513/comment",
+        "maxResults": 2,
+        "total": 2,
+        "startAt": 0
+      },
+      "issuelinks": [],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/3",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/medium_new.svg",
+        "name": "Medium",
+        "id": "3"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
+        "name": "In Progress",
+        "id": "3",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
+          "id": 4,
+          "key": "indeterminate",
+          "colorName": "yellow",
+          "name": "In Progress"
+        }
+      },
+      "labels": [
+        "Code_Complete"
+      ]
+    }
+  }
+}

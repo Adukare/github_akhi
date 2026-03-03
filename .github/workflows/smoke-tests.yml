@@ -1,5 +1,10 @@
 name: Smoke Tests
 
+# Runs smoke tests via Zephyr "Smoke Tests" cycle (test:regression --cycle "Smoke Tests").
+# If the cycle is missing or no test case IDs are extracted, a tag-based fallback runs
+# src/features/ui/General/qa-smoke-test.feature with @smoke. Ensure the branch checked out
+# (e.g. main) contains the smoke feature and steps (merge from Smoke-Tests-Automation or Sprint100 if needed).
+
 on:
   # Run smoke tests on schedule (optional - adjust as needed)
   # schedule:
@@ -8,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       work_item:
-        description: 'Jira work item for smoke tests (optional)'
+        description: 'Jira work item for smoke tests (optional). Related item: SF-699'
         required: false
         type: string
       cycle_name:

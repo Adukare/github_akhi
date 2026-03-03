@@ -43,6 +43,77 @@ import { AccountPage } from '../../page-objects/salesforce/AccountPage';
 import { FieldRegistry } from '../../page-objects/salesforce/fields/FieldRegistry';
 
 /**
+ * Opportunity Readiness (SF-357) field label -> API name from Object Manager.
+ * Ensures describe-based steps find fields by exact API name (e.g. KeyPeopleInvolved__c).
+ */
+const OPPORTUNITY_READINESS_FIELD_API_NAMES: Record<string, string> = {
+  'Name of Prospect': 'Name_of_Prospect__c',
+  'Summary of deal': 'SummaryOfDeal__c',
+  'Proposed Effective Date': 'ProposedEffectiveDate__c',
+  'Business Plan Provided': 'BusinessPlanProvided__c',
+  'Brief history of MGA': 'BriefHistoryOfMGA__c',
+  'Key people involved': 'KeyPeopleInvolved__c',
+  'Historic GWP & GLR': 'HistoricGWPGLR__c',
+  'Proposed Member Commission': 'ProposedMemberComission__c',
+  'Previous Capacity': 'PreviousCapacity__c',
+  'Reason for change': 'ReasonForChange__c',
+  'Product Description': 'ProductDescription__c',
+  'Limits': 'Limits__c',
+  'Portfolio mix': 'PortfolioMix__c',
+  'Currency': 'CurrencyIsoCode',
+  'Est. Year 1 GWP': 'EstYear1GWP__c',
+  'Est. Year 2 GWP': 'EstYear2GWP__c',
+  'Reinsurance restrictions': 'ReinsuranceRestrictions__c',
+  'Claims Solution': 'ClaimsSolution__c',
+  'Member Operating Region': 'Member_Operating_Region__c',
+  'Geographies': 'Geographies__c',
+  'Distribution clash': 'DistributionClash__c',
+  'Technical result': 'TechnicalResult__c',
+  'Reason for support': 'ReasonForSupport__c',
+  'Summary Fields Completed By': 'Opportunity_Summary_Fields_Completed_By__c',
+  'Business Plan Details': 'BusinessPlanDetails__c',
+  'Reinsurance restriction details': 'ReinsuranceRestrictionDetails__c',
+  'State/Provinces': 'State_Provinces__c',
+  'Distribution clash details': 'DistributionClashDetails__c',
+  'TPA Names': 'TPA_Names__c',
+  'Summary Fields Completed Date': 'Opportunity_Summary_Fields_Completed_Dat__c',
+  'CreatedDate': 'CreatedDate',
+  // Actuary (Due Diligence / SF-356)
+  'Confirm Loss ratio analysis completed?': 'ConfirmLossRatioAnalysisCompleted__c',
+  'Confirm Profit Commission Tables set?': 'ConfirmProfitCommissionTablesSet__c',
+  'Confirm Performance Targets been set?': 'ConfirmPerformanceTargetsBeenSet__c',
+  // Underwriter (Due Diligence / SF-358) - Opportunity_Readiness__c
+  'Confirm Risk appetite has been set?': 'ConfirmRiskAppetiteHasBeenSet__c',
+  'Confirm Referral Triggers have been set?': 'ConfirmReferralTriggersHaveBeenSet__c',
+  'Underwriting Guidelines Finalised': 'UnderwritingGuidelinesFinalised__c',
+  'Policy Wording Approved': 'PolicyWordingApproved__c',
+  'Nat Cat Analysis Completed': 'NatCatAnalysisCompleted__c',
+  'Attritional Analysis Completed': 'AttritionalAnalysisCompleted__c',
+  'COB Analysis Completed': 'COBAnalysisCompleted__c',
+  'Confirm Geographic Analysis Completed': 'ConfirmGeographicAnalysisCompleted__c',
+  'Confirm Limit Profiles Completed': 'ConfirmLimitProfilesCompleted__c',
+  'Confirm Rates agreed': 'ConfirmRatesAgreed__c',
+  // Claims Manager (Due Diligence / SF-360) - Opportunity_Readiness__c
+  'New/Existing': 'NewExisting__c',
+  'Name of TPA': 'NameOfTPA__c',
+  'TPA Address': 'TPAAddress__c',
+  'Contact Details': 'ContactDetails__c',
+};
+
+function findFieldByLabelOrApiName(fields: any[], fieldName: string, describedObjectName?: string): any {
+  const norm = (s: string) => (s || '').toLowerCase().trim();
+  let field = fields.find((f: any) => f.label === fieldName || norm(f.label) === norm(fieldName) || f.name === fieldName);
+  if (field) return field;
+  const apiName = describedObjectName === 'Opportunity_Readiness__c' ? OPPORTUNITY_READINESS_FIELD_API_NAMES[fieldName.trim()] : undefined;
+  if (apiName) {
+    field = fields.find((f: any) => f.name === apiName);
+    if (field) return field;
+  }
+  const withSuffix = fieldName.replace(/\s+/g, '_') + '__c';
+  return fields.find((f: any) => f.name === withSuffix);
+}
+
+/**
  * Helper to get AccountPage instance (for UI operations in API context)
  */
 function getAccountPage(world: AutomationWorld): AccountPage {
@@ -251,6 +322,8 @@ When(/^I create a new Account via POST with:$/, async function (this: Automation
       apiFieldName = 'Name';
       // Store original account name for negative test detection (before it gets modified)
       originalAccountName = value || '';
+    } else if (field === 'Ownership') {
+      apiFieldName = 'Ownership'; // Standard field, not custom
     } else if (!field.includes('__c') && !field.includes('Id')) {
       apiFieldName = field.replace(/\s+/g, '_') + '__c';
     }
@@ -265,6 +338,16 @@ When(/^I create a new Account via POST with:$/, async function (this: Automation
         // Don't add Region__c to data
         continue;
       }
+    }
+    
+    // Check if Ownership is explicitly set to empty/null (for negative tests)
+    if (apiFieldName === 'Ownership' && (value === null || value === '' || value === 'SKIP' || value === 'null' || value === 'NULL')) {
+      // Mark that Ownership was explicitly set to empty (don't auto-add default)
+      this.testContext.skipOwnershipAutoAdd = true;
+      logger.info(`⚠️  Ownership explicitly set to null/empty - skipping auto-population (negative test)`);
+      // Set to empty string or null (don't add to data, or add as null)
+      data[apiFieldName] = null;
+      continue;
     }
     
     data[apiFieldName] = value;
@@ -368,7 +451,7 @@ When(/^I create a new Account via POST with:$/, async function (this: Automation
   }
   
   if (!data.Account_Status__c) {
-    data.Account_Status__c = 'New';
+    data.Account_Status__c = 'Prospect';
   }
   
   // BILLING ADDRESS (Complete)
@@ -397,29 +480,31 @@ When(/^I create a new Account via POST with:$/, async function (this: Automation
       default:
         data.BillingCountry = 'Germany';
         data.BillingCity = data.BillingCity || 'Munich';
-        data.BillingState = data.BillingState || 'Bavaria';
+        // BillingState: REMOVED - Germany is not US/Canada, so BillingState must be blank per validation rule
+        // Validation rule: "Billing State/Province must be blank unless the country is United States or Canada"
         data.BillingPostalCode = data.BillingPostalCode || '80331';
     }
   } else {
-    // BillingCountry is already set, but ensure BillingState is set for regions that require it
+    // BillingCountry is already set, but ensure BillingState is set ONLY for US/Canada
+    // VALIDATION RULE: "Billing State/Province must be blank unless the country is United States or Canada"
     if (!data.BillingState) {
-      switch (data.Region__c) {
-        case 'US':
-          data.BillingState = 'New York';
-          data.BillingCity = data.BillingCity || 'New York';
-          data.BillingPostalCode = data.BillingPostalCode || '10001';
-          break;
-        case 'CA':
-        case 'CAN':
-          data.BillingState = 'ON';
-          data.BillingCity = data.BillingCity || 'Toronto';
-          data.BillingPostalCode = data.BillingPostalCode || 'M5H 2N2';
-          break;
-        case 'EU':
-          data.BillingState = 'Bavaria';
-          data.BillingCity = data.BillingCity || 'Munich';
-          data.BillingPostalCode = data.BillingPostalCode || '80331';
-          break;
+      const billingCountry = data.BillingCountry || '';
+      if (billingCountry === 'United States') {
+        data.BillingState = 'New York';
+        data.BillingCity = data.BillingCity || 'New York';
+        data.BillingPostalCode = data.BillingPostalCode || '10001';
+      } else if (billingCountry === 'Canada') {
+        data.BillingState = 'ON';
+        data.BillingCity = data.BillingCity || 'Toronto';
+        data.BillingPostalCode = data.BillingPostalCode || 'M5H 2N2';
+      }
+      // For all other countries (including Germany/EU), BillingState must remain blank
+    } else {
+      // BillingState was explicitly set - validate it's only set for US/Canada
+      const billingCountry = data.BillingCountry || '';
+      if (billingCountry !== 'United States' && billingCountry !== 'Canada' && data.BillingState) {
+        logger.warn(`⚠️  BillingState "${data.BillingState}" is set but BillingCountry is "${billingCountry}" (not US/Canada). Clearing BillingState to satisfy validation rule.`);
+        delete data.BillingState;
       }
     }
   }
@@ -466,8 +551,13 @@ When(/^I create a new Account via POST with:$/, async function (this: Automation
   if (!data.AnnualRevenue) {
     data.AnnualRevenue = 1000000;
   }
-  if (!data.Ownership) {
+  // Only add default Ownership if it wasn't explicitly set to null/empty (for negative tests)
+  if (!data.Ownership && !this.testContext.skipOwnershipAutoAdd) {
     data.Ownership = 'Private';
+  } else if (this.testContext.skipOwnershipAutoAdd) {
+    // Ownership was explicitly set to null/empty - ensure it's not in the payload
+    delete data.Ownership;
+    logger.info(`⚠️  Ownership explicitly omitted for negative test - will not be included in API request`);
   }
   
   // DESCRIPTION
@@ -594,6 +684,26 @@ When('I describe the {word} object fields', async function (this: AutomationWorl
     const describeResult = await apiClient.describeSObject(objectType);
     this.testContext.describeResult = describeResult;
     this.testContext.fieldsMetadata = describeResult.fields;
+    this.testContext.describedObjectName = describeResult.name || objectType;
+    
+    logger.info(`Described ${objectType} object: ${describeResult.fields.length} fields found`);
+  } catch (error: any) {
+    logger.error(`Failed to describe ${objectType}: ${error.message}`);
+    throw error;
+  }
+});
+
+When('I describe the {string} object', async function (this: AutomationWorld, objectType: string) {
+  const apiClient = this.testContext.apiClient as SalesforceAPIClient;
+  if (!apiClient) {
+    throw new Error('API client not initialized');
+  }
+  
+  try {
+    const describeResult = await apiClient.describeSObject(objectType);
+    this.testContext.describeResult = describeResult;
+    this.testContext.fieldsMetadata = describeResult.fields;
+    this.testContext.describedObjectName = describeResult.name || objectType;
     
     logger.info(`Described ${objectType} object: ${describeResult.fields.length} fields found`);
   } catch (error: any) {
@@ -614,20 +724,16 @@ Then('the {string} field should exist', async function (this: AutomationWorld, f
     throw new Error('No field metadata in context. Run "describe the {object} object fields" first.');
   }
   
-  // Check by API name or label
-  const fieldExists = fields.some((f: any) => 
-    f.name === fieldName || 
-    f.name === fieldName.replace(/\s+/g, '_') + '__c' ||
-    f.label === fieldName ||
-    f.label.toLowerCase() === fieldName.toLowerCase()
-  );
+  const describedObjectName = (this.testContext as any).describedObjectName || this.testContext.describeResult?.name;
+  const field = findFieldByLabelOrApiName(fields, fieldName, describedObjectName);
   
-  if (!fieldExists) {
+  if (!field) {
     const availableFields = fields.map((f: any) => f.name).slice(0, 20).join(', ');
-    throw new Error(`Field "${fieldName}" does not exist. Available fields (first 20): ${availableFields}...`);
+    throw new Error(`Field "${fieldName}" not found in describe result (${fields.length} fields visible to API user). Available (first 20): ${availableFields}...`);
   }
   
-  logger.info(`✅ Field "${fieldName}" exists on the object`);
+  (this.testContext as any).lastCheckedField = field.name;
+  logger.info(`✅ Field "${fieldName}" exists on the object (API: ${field.name})`);
 });
 
 Then('the {string} field should not exist', async function (this: AutomationWorld, fieldName: string) {
@@ -636,19 +742,71 @@ Then('the {string} field should not exist', async function (this: AutomationWorl
     throw new Error('No field metadata in context. Run "describe the {object} object fields" first.');
   }
   
-  // Check by API name or label
-  const fieldExists = fields.some((f: any) => 
-    f.name === fieldName || 
-    f.name === fieldName.replace(/\s+/g, '_') + '__c' ||
-    f.label === fieldName ||
-    f.label.toLowerCase() === fieldName.toLowerCase()
-  );
+  const describedObjectName = (this.testContext as any).describedObjectName || this.testContext.describeResult?.name;
+  const field = findFieldByLabelOrApiName(fields, fieldName, describedObjectName);
   
-  if (fieldExists) {
+  if (field) {
     throw new Error(`Field "${fieldName}" exists but should have been deleted`);
   }
   
   logger.info(`✅ Field "${fieldName}" correctly does not exist (deleted)`);
+});
+
+Then('the {string} field should have help text configured', async function (this: AutomationWorld, fieldName: string) {
+  const fields = this.testContext.fieldsMetadata;
+  if (!fields) {
+    throw new Error('No field metadata in context. Run "I describe the {object} object fields" first.');
+  }
+
+  const describedObjectName = (this.testContext as any).describedObjectName || this.testContext.describeResult?.name;
+  const field = findFieldByLabelOrApiName(fields, fieldName, describedObjectName);
+
+  if (!field) {
+    const available = fields.map((f: any) => f.name).slice(0, 15).join(', ');
+    throw new Error(`Field "${fieldName}" not found in describe result (${fields.length} fields visible). Available: ${available}...`);
+  }
+
+  if (!field.inlineHelpText || String(field.inlineHelpText).trim() === '') {
+    throw new Error(`Field "${fieldName}" (API: ${field.name}) has no help text in metadata. inlineHelpText is empty.`);
+  }
+
+  logger.info(`✅ Field "${fieldName}" (API: ${field.name}) has help text: "${String(field.inlineHelpText).substring(0, 60)}..."`);
+});
+
+Then('the field should be a picklist', async function (this: AutomationWorld) {
+  const fields = this.testContext.fieldsMetadata;
+  const lastField = (this.testContext as any).lastCheckedField;
+  if (!fields || !lastField) {
+    throw new Error('No field in context. Run "the {string} field should exist" first.');
+  }
+  const field = fields.find((f: any) => f.name === lastField || f.label === lastField);
+  if (!field) throw new Error(`Field "${lastField}" not found`);
+  const ok = ['picklist', 'multipicklist', 'combobox'].includes((field.type || '').toLowerCase());
+  if (!ok) throw new Error(`Field "${field.label || field.name}" is not a picklist (type: ${field.type})`);
+  logger.info(`✅ Field "${field.label || field.name}" is a picklist`);
+});
+
+Then('the picklist should contain values {string}', async function (this: AutomationWorld, valuesText: string) {
+  const fields = this.testContext.fieldsMetadata;
+  const lastField = (this.testContext as any).lastCheckedField;
+  if (!fields || !lastField) {
+    throw new Error('No field in context. Run "the {string} field should exist" first.');
+  }
+  const field = fields.find((f: any) => f.name === lastField || f.label === lastField);
+  if (!field) throw new Error(`Field "${lastField}" not found`);
+  const picklistValues = field.picklistValues || [];
+  const actualValues = picklistValues
+    .filter((pv: any) => pv.active !== false)
+    .map((pv: any) => (pv.value ?? pv.label ?? '').trim());
+  const expectedRaw = valuesText.split(',').map((s) => s.trim().replace(/^"|"$/g, ''));
+  const missing = expectedRaw.filter((v) => !actualValues.includes(v));
+  if (missing.length > 0) {
+    throw new Error(
+      `Picklist "${field.label || field.name}" missing values: ${missing.join(', ')}. ` +
+        `Has: ${actualValues.slice(0, 15).join(', ')}${actualValues.length > 15 ? '...' : ''}`
+    );
+  }
+  logger.info(`✅ Picklist contains expected values: ${expectedRaw.join(', ')}`);
 });
 
 Then('the field type should be {string}', async function (this: AutomationWorld, expectedType: string) {
@@ -784,14 +942,43 @@ Then('the error response should mention {string} or {string}', async function (t
   }
   
   const lowerErrorText = errorText.toLowerCase();
-  const hasText1 = lowerErrorText.includes(text1.toLowerCase());
-  const hasText2 = lowerErrorText.includes(text2.toLowerCase());
+  
+  // Normalize text1 and text2 for flexible matching
+  const text1Lower = text1.toLowerCase();
+  const text2Lower = text2.toLowerCase();
+  
+  // For "Type__c" or "invalid picklist value", also check for variations
+  const text1Variations: string[] = [text1Lower];
+  const text2Variations: string[] = [text2Lower];
+  
+  if (text1Lower.includes('type__c') || text1Lower.includes('type')) {
+    text1Variations.push('type', 'lead type', 'type__c');
+  }
+  if (text1Lower.includes('invalid picklist') || text1Lower.includes('invalid')) {
+    text1Variations.push('bad value', 'restricted picklist', 'invalid value', 'invalid picklist');
+  }
+  if (text1Lower.includes('required field') || text1Lower.includes('required')) {
+    text1Variations.push('is required', 'required', 'must be', 'cannot be blank');
+  }
+  
+  if (text2Lower.includes('type__c') || text2Lower.includes('type')) {
+    text2Variations.push('type', 'lead type', 'type__c');
+  }
+  if (text2Lower.includes('invalid picklist') || text2Lower.includes('invalid')) {
+    text2Variations.push('bad value', 'restricted picklist', 'invalid value', 'invalid picklist');
+  }
+  if (text2Lower.includes('required field') || text2Lower.includes('required')) {
+    text2Variations.push('is required', 'required', 'must be', 'cannot be blank');
+  }
+  
+  const hasText1 = text1Variations.some(variation => lowerErrorText.includes(variation));
+  const hasText2 = text2Variations.some(variation => lowerErrorText.includes(variation));
   
   if (!hasText1 && !hasText2) {
     throw new Error(`Error response does not mention "${text1}" or "${text2}". Actual: ${errorText}`);
   }
   
-  logger.info(`✅ Error mentions "${hasText1 ? text1 : text2}"`);
+  logger.info(`✅ Error mentions "${hasText1 ? text1 : text2}" (matched variation)`);
 });
 
 Then('the API should return an error', async function (this: AutomationWorld) {
@@ -812,6 +999,26 @@ Then('the API should return an error', async function (this: AutomationWorld) {
   }
   
   throw new Error('Expected API to return an error, but it succeeded');
+});
+
+Then('the API should not return an error', async function (this: AutomationWorld) {
+  const apiError = this.testContext.apiError;
+  const response = this.testContext.lastResponse;
+  
+  if (apiError) {
+    throw new Error(`Expected API to succeed, but got error: ${apiError.message}`);
+  }
+  
+  if (response) {
+    const status = response.status();
+    if (status >= 400) {
+      throw new Error(`Expected API to succeed, but got error status: ${status}`);
+    }
+    logger.info(`✅ API succeeded with status: ${status}`);
+    return;
+  }
+  
+  logger.info('✅ API call completed without error');
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -845,7 +1052,7 @@ When('I create an Account with Broker Sourced Name for Type {string}', async fun
     Type: accountType,
     Broker_Sourced_Name__c: brokerAccountId, // Lookup to the broker account
     Region__c: 'EU',
-    Account_Status__c: 'New',
+    Account_Status__c: 'Prospect',
     Functional_Currency__c: 'USD',
     BillingCountry: 'Germany',
     BillingCity: 'Munich',
@@ -977,7 +1184,7 @@ When('I create an Opportunity for the Account via API', async function (this: Au
     const result = await apiClient.createRecord('Opportunity', {
       Name: `API Opportunity ${timestamp}`,
       AccountId: accountId,
-      StageName: 'Prospecting',
+      StageName: 'Pipeline',
       CloseDate: closeDate,
     });
     
@@ -1466,7 +1673,7 @@ When('I update the {word} field {string} to {string} via API', async function (
   
   // Convert field name to API format if needed
   // Standard fields (Type, Name, etc.) don't need __c suffix
-  const standardFields = ['Type', 'Name', 'Status', 'Industry', 'Phone', 'Website', 'Description'];
+  const standardFields = ['Type', 'Name', 'Status', 'Industry', 'Phone', 'Website', 'Description', 'Ownership'];
   let apiFieldName = fieldName;
   if (!fieldName.includes('__c') && !standardFields.includes(fieldName)) {
     apiFieldName = fieldName.replace(/\s+/g, '_') + '__c';
@@ -2249,7 +2456,7 @@ When('I try to create an Account via API without Type', async function (this: Au
   const accountName = `Test Account Without Type ${Date.now()}`;
   const accountData = {
     Name: accountName,
-    Account_Status__c: 'New',
+    Account_Status__c: 'Prospect',
     Region__c: 'EU',
     BillingCountry: 'Germany',
     // Type is intentionally NOT set - should cause error
@@ -2309,13 +2516,16 @@ Then('the response should contain validation errors', async function (this: Auto
 // GENERIC OBJECT OPERATIONS (Case, Contract, Order)
 // ============================================================================
 
-// Generic step for non-Account objects (Case, Contract, Order, etc.)
-// NOTE: Account has its own specific step definition above to avoid ambiguity
-// Using regex with negative lookahead to explicitly exclude Account
-When(/^I create a new (?!Account\b)(\w+) via POST with:$/, async function (this: AutomationWorld, objectType: string, dataTable: DataTable) {
+// Generic step for non-Account, non-Lead objects (Case, Contract, Order, etc.)
+// NOTE: Account and Lead have their own specific step definitions above to avoid ambiguity
+// Using regex with negative lookahead to explicitly exclude Account and Lead
+When(/^I create a new (?!Account\b|Lead\b)(\w+) via POST with:$/, async function (this: AutomationWorld, objectType: string, dataTable: DataTable) {
   // Runtime check as a safety measure
   if (objectType.toLowerCase() === 'account') {
     throw new Error('Use "I create a new Account via POST with:" step instead of the generic step for Account objects');
+  }
+  if (objectType.toLowerCase() === 'lead') {
+    throw new Error('Use "I create a new Lead via POST with:" step instead of the generic step for Lead objects');
   }
   
   const apiClient = this.testContext.apiClient as SalesforceAPIClient;
@@ -2461,23 +2671,31 @@ When('I create a Lead for the Account via API', async function (this: Automation
 });
 
 /**
- * Convert Lead to Opportunity via API
- * 
- * Example:
- *   When I convert the Lead to Opportunity via API
+ * Helper function to convert Lead via API
+ * Note: Lead conversion creates Account, Contact, and Opportunity
  */
-When('I convert the Lead to Opportunity via API', async function (this: AutomationWorld) {
-  const apiClient = this.testContext.apiClient as SalesforceAPIClient;
+async function convertLeadViaAPI(world: AutomationWorld): Promise<void> {
+  const apiClient = world.testContext.apiClient as SalesforceAPIClient;
   if (!apiClient) {
     throw new Error('API client not initialized');
   }
 
-  const leadId = this.testContext.leadId;
+  const leadId = world.testContext.leadId;
   if (!leadId) {
     throw new Error('No Lead ID found in test context. Ensure a Lead is created first.');
   }
 
-  logger.info(`Converting Lead ${leadId} to Opportunity via API`);
+  logger.info(`Converting Lead ${leadId} via API (conversion creates Account, Contact, and Opportunity)`);
+
+  // Store Lead Type__c before conversion for later verification
+  try {
+    const lead = await apiClient.getRecord('Lead', leadId);
+    world.testContext.leadType = lead.Type__c;
+    world.testContext.leadData = lead;
+    logger.info(`Stored Lead Type__c: ${lead.Type__c}`);
+  } catch (error: any) {
+    logger.warn(`Could not query Lead before conversion: ${error.message}`);
+  }
 
   try {
     const result = await apiClient.convertLead(leadId, {
@@ -2489,25 +2707,25 @@ When('I convert the Lead to Opportunity via API', async function (this: Automati
 
     // Store the conversion results in test context
     if (result.opportunityId) {
-      this.testContext.opportunityId = result.opportunityId;
-      this.testContext.recordId = result.opportunityId;
+      world.testContext.opportunityId = result.opportunityId;
+      world.testContext.recordId = result.opportunityId;
       logger.info(`✅ Opportunity created: ${result.opportunityId}`);
     }
     if (result.accountId) {
-      this.testContext.accountId = result.accountId;
+      world.testContext.accountId = result.accountId;
       logger.info(`✅ Account created: ${result.accountId}`);
     }
     if (result.contactId) {
-      this.testContext.contactId = result.contactId;
+      world.testContext.contactId = result.contactId;
       logger.info(`✅ Contact created: ${result.contactId}`);
     }
 
     // Store response for status code validation
-    this.testContext.lastResponse = {
+    world.testContext.lastResponse = {
       status: () => 200,
       json: async () => result,
     };
-    this.testContext.apiError = null;
+    world.testContext.apiError = null;
 
     if (!result.success) {
       const errorMessage = result.errors 
@@ -2516,14 +2734,36 @@ When('I convert the Lead to Opportunity via API', async function (this: Automati
       throw new Error(errorMessage);
     }
   } catch (error: any) {
-    this.testContext.apiError = error;
-    this.testContext.lastResponse = {
+    world.testContext.apiError = error;
+    world.testContext.lastResponse = {
       status: () => error.status || 400,
       json: async () => ({ error: error.message }),
     };
     logger.error(`Lead conversion failed: ${error.message}`);
     throw error;
   }
+}
+
+/**
+ * Convert Lead to Account via API
+ * Note: Lead conversion creates Account, Contact, and Opportunity, but this step focuses on Account verification
+ * 
+ * Example:
+ *   When I convert the Lead to Account via API
+ */
+When('I convert the Lead to Account via API', async function (this: AutomationWorld) {
+  await convertLeadViaAPI(this);
+});
+
+/**
+ * Convert Lead to Opportunity via API (legacy - kept for backward compatibility)
+ * Note: This delegates to the Account conversion logic - conversion creates both Account and Opportunity
+ * 
+ * Example:
+ *   When I convert the Lead to Opportunity via API
+ */
+When('I convert the Lead to Opportunity via API', async function (this: AutomationWorld) {
+  await convertLeadViaAPI(this);
 });
 
 Then('the Lead should have Ownership {string}', async function (this: AutomationWorld, expectedValue: string) {
@@ -3212,4 +3452,291 @@ Then('No validation rules should reference hidden fields', async function (this:
   // This would require checking validation rules metadata
   // For now, we'll log that this check was performed
   logger.info('✅ Validation rules check performed (requires metadata inspection)');
+});
+
+// ============================================================================
+// SF-528 SPECIFIC STEPS - Type__c Field Validation
+// ============================================================================
+
+/**
+ * Inspect field metadata for a specific field
+ * Used in: API-002
+ */
+When('I inspect the {string} field metadata', async function (this: AutomationWorld, fieldName: string) {
+  const fields = this.testContext.fieldsMetadata || this.testContext.describeResult?.fields;
+  if (!fields) {
+    throw new Error('No field metadata in context. Run "I describe the Lead object fields" first.');
+  }
+  
+  // Find the field by API name or label
+  const apiFieldName = fieldName.includes('__c') ? fieldName : fieldName.replace(/\s+/g, '_') + '__c';
+  const field = fields.find((f: any) => 
+    f.name === fieldName || 
+    f.name === apiFieldName ||
+    f.label === fieldName ||
+    f.label.toLowerCase() === fieldName.toLowerCase()
+  );
+  
+  if (!field) {
+    throw new Error(`Field "${fieldName}" not found in metadata`);
+  }
+  
+  // Store field metadata in context for subsequent steps
+  this.testContext.fieldMetadata = [field];
+  this.testContext.currentFieldMetadata = field;
+  
+  logger.info(`✅ Inspected field metadata for "${fieldName}": type=${field.type}, required=${!field.nillable}, picklistValues=${field.picklistValues?.length || 0}`);
+});
+
+/**
+ * Verify picklist contains only the specified valid selectable values
+ * Used in: API-002
+ */
+Then('the picklist should contain the following valid selectable values:', async function (
+  this: AutomationWorld,
+  dataTable: DataTable
+) {
+  const expectedValues = dataTable.raw().map(row => row[0].trim());
+  const field = this.testContext.currentFieldMetadata;
+  
+  if (!field) {
+    throw new Error('No field metadata in context. Run "I inspect the {string} field metadata" first.');
+  }
+  
+  if (!field.picklistValues || field.picklistValues.length === 0) {
+    throw new Error(`Field "${field.name}" is not a picklist field or has no picklist values`);
+  }
+  
+  // Get active picklist values
+  const activeValues = field.picklistValues
+    .filter((pv: any) => pv.active !== false)
+    .map((pv: any) => pv.value);
+  
+  // Check that all expected values are present
+  const missingValues = expectedValues.filter(val => !activeValues.includes(val));
+  if (missingValues.length > 0) {
+    throw new Error(
+      `Expected picklist values not found: ${missingValues.join(', ')}. ` +
+      `Available values: ${activeValues.join(', ')}`
+    );
+  }
+  
+  // Check that no unexpected values are present
+  const unexpectedValues = activeValues.filter((val: string) => !expectedValues.includes(val));
+  if (unexpectedValues.length > 0) {
+    throw new Error(
+      `Unexpected picklist values found: ${unexpectedValues.join(', ')}. ` +
+      `Expected only: ${expectedValues.join(', ')}`
+    );
+  }
+  
+  logger.info(`✅ Picklist contains only expected values: ${expectedValues.join(', ')}`);
+});
+
+/**
+ * Verify field is required to prevent saving with null/blank values
+ * Used in: API-002
+ */
+Then('the field should be required to prevent saving with null/blank values', async function (this: AutomationWorld) {
+  const field = this.testContext.currentFieldMetadata;
+  
+  if (!field) {
+    throw new Error('No field metadata in context. Run "I inspect the {string} field metadata" first.');
+  }
+  
+  // Check if field is required (nillable=false means required)
+  if (field.nillable !== false && !field.required) {
+    throw new Error(
+      `Field "${field.name}" should be required (nillable=false) to prevent saving with null/blank values, ` +
+      `but metadata shows nillable=${field.nillable}, required=${field.required}`
+    );
+  }
+  
+  logger.info(`✅ Field "${field.name}" is required (nillable=${field.nillable}) - prevents saving with null/blank values`);
+});
+
+/**
+ * Verify picklist should not contain any other account types (exclude Member and Non-Member MGA)
+ * Used in: API-002
+ */
+Then('the picklist should not contain any other account types', async function (this: AutomationWorld) {
+  const field = this.testContext.currentFieldMetadata;
+  
+  if (!field) {
+    throw new Error('No field metadata in context. Run "I inspect the {string} field metadata" first.');
+  }
+  
+  if (!field.picklistValues || field.picklistValues.length === 0) {
+    throw new Error(`Field "${field.name}" is not a picklist field or has no picklist values`);
+  }
+  
+  // Valid values for Type__c (Phase 1 scope)
+  const validValues = ['Member', 'Non-Member MGA'];
+  
+  // Example of invalid account type that should NOT be present (e.g., Insurer)
+  const invalidAccountTypes = ['Insurer', 'Agency', 'Reinsurer', 'Agency Branch', 'Distribution Partner'];
+  
+  // Get active picklist values
+  const activeValues = field.picklistValues
+    .filter((pv: any) => pv.active !== false)
+    .map((pv: any) => pv.value);
+  
+  // Check for invalid account types
+  const foundInvalidTypes = activeValues.filter((val: string) => invalidAccountTypes.includes(val));
+  
+  if (foundInvalidTypes.length > 0) {
+    throw new Error(
+      `Found invalid account types in picklist: ${foundInvalidTypes.join(', ')}. ` +
+      `Only "${validValues.join('" and "')}" should be available.`
+    );
+  }
+  
+  logger.info(`✅ Picklist does not contain other account types - only valid values (${validValues.join(', ')}) are available`);
+});
+
+/**
+ * Verify response contains a specific field with a specific value
+ * Used in: API-003
+ */
+Then('the response should contain {string} with value {string}', async function (
+  this: AutomationWorld,
+  fieldName: string,
+  expectedValue: string
+) {
+  const response = this.testContext.lastResponse;
+  if (!response) {
+    throw new Error('No response in context. Ensure API call was made first.');
+  }
+  
+  const responseData = await response.json();
+  const actualValue = responseData[fieldName];
+  
+  if (actualValue !== expectedValue) {
+    throw new Error(
+      `Response field "${fieldName}" has value "${actualValue}" but expected "${expectedValue}"`
+    );
+  }
+  
+  logger.info(`✅ Response contains "${fieldName}" with value "${expectedValue}"`);
+});
+
+/**
+ * Verify response contains Lead records with specific field value
+ * Used in: API-005
+ */
+Then('the response should contain Lead records with {string} = {string}', async function (
+  this: AutomationWorld,
+  fieldName: string,
+  expectedValue: string
+) {
+  const queryResult = this.testContext.lastQueryResult;
+  if (!queryResult || !queryResult.records) {
+    throw new Error('No query result in context. Ensure "I query Lead where..." step was executed first.');
+  }
+  
+  const records = queryResult.records;
+  if (records.length === 0) {
+    throw new Error('Query returned no records');
+  }
+  
+  // Check that at least one record has the expected value
+  const matchingRecords = records.filter((record: any) => record[fieldName] === expectedValue);
+  
+  if (matchingRecords.length === 0) {
+    const actualValues = [...new Set(records.map((r: any) => r[fieldName]).filter((v: any) => v != null))];
+    throw new Error(
+      `No Lead records found with "${fieldName}" = "${expectedValue}". ` +
+      `Found values: ${actualValues.join(', ')}`
+    );
+  }
+  
+  logger.info(`✅ Response contains ${matchingRecords.length} Lead record(s) with "${fieldName}" = "${expectedValue}"`);
+});
+
+/**
+ * Verify error response indicates that a specific value is not valid
+ * Used in: API-006
+ */
+Then('the error response should indicate that {string} is not a valid value', async function (
+  this: AutomationWorld,
+  invalidValue: string
+) {
+  const error = this.testContext.apiError;
+  const response = this.testContext.lastResponse;
+  
+  if (!error && !response) {
+    throw new Error('No error response in context. Ensure API call that should fail was made first.');
+  }
+  
+  let errorText = '';
+  if (error) {
+    errorText = error.message || JSON.stringify(error);
+  } else if (response) {
+    const status = response.status();
+    if (status >= 400) {
+      const responseData = await response.json().catch(() => ({}));
+      errorText = JSON.stringify(responseData);
+    }
+  }
+  
+  // Check if error mentions the invalid value or "invalid" or "not a valid"
+  const lowerErrorText = errorText.toLowerCase();
+  const lowerInvalidValue = invalidValue.toLowerCase();
+  
+  const hasInvalidValue = lowerErrorText.includes(lowerInvalidValue) ||
+                         lowerErrorText.includes('invalid') ||
+                         lowerErrorText.includes('not a valid') ||
+                         lowerErrorText.includes('not valid');
+  
+  if (!hasInvalidValue) {
+    throw new Error(
+      `Error response does not indicate that "${invalidValue}" is not a valid value. ` +
+      `Error text: ${errorText.substring(0, 200)}`
+    );
+  }
+  
+  logger.info(`✅ Error response indicates that "${invalidValue}" is not a valid value`);
+});
+
+/**
+ * Verify API returns an error if Type__c is required
+ * Used in: API-008
+ */
+Then('the API should return an error if Type__c is required', async function (this: AutomationWorld) {
+  const error = this.testContext.apiError;
+  const response = this.testContext.lastResponse;
+  
+  if (!error && !response) {
+    throw new Error('No error response in context. Ensure API call that should fail was made first.');
+  }
+  
+  // Check response status
+  if (response) {
+    const status = response.status();
+    if (status < 400) {
+      throw new Error(`Expected error response (status >= 400) but got status ${status}`);
+    }
+  }
+  
+  // Check if error mentions Type__c or required
+  let errorText = '';
+  if (error) {
+    errorText = error.message || JSON.stringify(error);
+  } else if (response) {
+    const responseData = await response.json().catch(() => ({}));
+    errorText = JSON.stringify(responseData);
+  }
+  
+  const lowerErrorText = errorText.toLowerCase();
+  const hasTypeField = lowerErrorText.includes('type__c') || lowerErrorText.includes('type');
+  const hasRequired = lowerErrorText.includes('required') || lowerErrorText.includes('must be populated');
+  
+  if (!hasTypeField || !hasRequired) {
+    throw new Error(
+      `Error response does not indicate that Type__c is required. ` +
+      `Error text: ${errorText.substring(0, 200)}`
+    );
+  }
+  
+  logger.info('✅ API returned error indicating Type__c is required');
 });

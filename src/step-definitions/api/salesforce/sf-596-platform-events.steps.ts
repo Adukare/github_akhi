@@ -53,7 +53,7 @@ Given('a new Account is created in Salesforce', async function (this: Automation
       Name: accountName,
       Type: accountType, // Use Type from context or default
       Region__c: 'US',
-      Account_Status__c: 'New', // Default, can be overridden by subsequent steps
+      Account_Status__c: 'Prospect', // Default, can be overridden by subsequent steps
     });
 
     if (!account.id) {
@@ -200,7 +200,7 @@ Given('an Account is created', async function (this: AutomationWorld) {
       Name: accountName,
       Type: accountType,
       Region__c: 'US',
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
     });
 
     if (!account.id) {
@@ -279,7 +279,7 @@ Given('an existing Account exists in Salesforce', async function (this: Automati
       Name: accountName,
       Type: accountType,
       Region__c: 'US',
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
     });
 
     if (!account.id) {
@@ -314,7 +314,7 @@ Given('an Account exists in Salesforce', async function (this: AutomationWorld) 
       Name: accountName,
       Type: accountType,
       Region__c: 'US',
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
     });
 
     if (!account.id) {
@@ -492,7 +492,7 @@ Given('an Account is updated', async function (this: AutomationWorld) {
       Name: accountName,
       Type: 'Agency',
       Region__c: 'US',
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
     });
 
     if (!account.id) {
@@ -524,7 +524,7 @@ Given('an Account is {string}', async function (this: AutomationWorld, operation
         Name: accountName,
         Type: 'Agency',
         Region__c: 'US',
-        Account_Status__c: 'New',
+        Account_Status__c: 'Prospect',
       });
 
       if (!account.id) {
@@ -554,7 +554,7 @@ Given('an Account is {string}', async function (this: AutomationWorld, operation
           Name: accountName,
           Type: 'Agency',
           Region__c: 'US',
-          Account_Status__c: 'New',
+          Account_Status__c: 'Prospect',
         });
 
         if (!account.id) {

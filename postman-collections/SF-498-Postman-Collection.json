@@ -391,7 +391,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity EU\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_eu}}\"\n}"
+              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity EU\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_eu}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
@@ -575,7 +575,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity US\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_us}}\"\n}"
+              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity US\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_us}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
@@ -692,7 +692,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity UK\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_uk}}\"\n}"
+              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity UK\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_uk}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
@@ -809,7 +809,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity CA\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_ca}}\"\n}"
+              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity CA\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_ca}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
@@ -932,7 +932,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity Null Region\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_null_region}}\"\n}"
+              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity Null Region\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_null_region}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
@@ -1117,7 +1117,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity ReadOnly\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_uk_for_readonly}}\"\n}"
+              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity ReadOnly\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_uk_for_readonly}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
@@ -1437,7 +1437,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity APAC\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_apac}}\"\n}"
+              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity APAC\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2026-12-31\",\n  \"AccountId\": \"{{account_id_apac}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
@@ -1575,7 +1575,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity Invalid\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2026-12-31\",\n  \"Region__c\": \"INVALID_VALUE_###\"\n}"
+              "raw": "{\n  \"Name\": \"SF-498 Test Opportunity Invalid\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2026-12-31\",\n  \"Region__c\": \"INVALID_VALUE_###\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",

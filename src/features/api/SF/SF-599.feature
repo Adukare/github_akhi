@@ -87,10 +87,10 @@ Feature: Publish Contact Platform Events from Salesforce
   # parent Account eligibility. Currently commented out pending BA clarification.
 
   # @SF-599 @SF-599-API-001n @create @p2 @ineligible @negative
-  # Scenario: Do not publish Create Platform Event when Contact is created for Member Account with Status "New"
+  # Scenario: Do not publish Create Platform Event when Contact is created for Member Account with Status "Prospect"
   #   Given I have a valid Salesforce API token
   #   And I subscribe to Contact Platform Events
-  #   And an existing Member Account exists in Salesforce with Status "New"
+  #   And an existing Member Account exists in Salesforce with Status "Prospect"
   #   And a new Contact is created in Salesforce for the Account
   #   When the Contact is saved successfully
   #   And I wait 3 seconds for Platform Event to be published

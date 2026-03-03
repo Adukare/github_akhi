@@ -1,0 +1,58 @@
+QA UI Scan – Account list & New Account form
+============================================
+Captured: 2026-02-16T22:54:23.705Z
+
+LIST VIEW (Account list)
+------------------------
+Header selectors that were visible: .slds-page-header
+Buttons (tag, name, title, text):
+  - {"tag":"button","text":"Search..."}
+  - {"tag":"button","text":"Add favorite"}
+  - {"tag":"button","text":"Favorites list"}
+  - {"tag":"button","text":"Guidance Center"}
+  - {"tag":"button","text":"Salesforce Help"}
+  - {"tag":"button","text":"0Notifications"}
+  - {"tag":"button","text":"View profile"}
+  - {"tag":"button","title":"Show Navigation Menu","text":"Show Navigation Menu"}
+  - {"tag":"button","text":"Actions"}
+  - {"tag":"button","title":"Close Tab","text":"Close Tab"}
+  - {"tag":"button","text":"Show menu"}
+  - {"tag":"button","title":"App Launcher","text":"App Launcher"}
+  - {"tag":"button","title":"Select a List View: Accounts","text":"Select a List View: Accounts"}
+  - {"tag":"button","title":"This list is pinned.","text":"This list is pinned."}
+  - {"tag":"button","title":"List View Controls","text":"List View Controls"}
+  - {"tag":"button","title":"Select list display","text":"Select list display"}
+  - {"tag":"button","name":"refreshButton","title":"Refresh","text":"Refresh"}
+  - {"tag":"button","name":"multiColumnSortButton","title":"Column sort","text":"Column sort"}
+  - {"tag":"button","name":"inlineEditButton","title":"Edit List","text":"Edit List"}
+  - {"tag":"button","title":"Charts are not available for this list view","text":"Charts","role":"button"}
+  - {"tag":"button","title":"Filters are not available for this list view","text":"Filters","role":"button"}
+  - {"tag":"button","text":"Edit Account Name"}
+  - {"tag":"button","text":"Edit Phone"}
+  - {"tag":"button","text":"Edit Account Name"}
+  - {"tag":"button","text":"Edit Phone"}
+  - {"tag":"button","text":"Edit Account Name"}
+  - {"tag":"button","text":"Edit Phone"}
+  - {"tag":"button","text":"Edit Account Name"}
+  - {"tag":"button","text":"Edit Phone"}
+  - {"tag":"button","text":"Edit Account Name"}
+  - {"tag":"button","text":"Edit Phone"}
+  - {"tag":"button","title":"Show Account Name column actions","text":"Show Account Name column actions"}
+  - {"tag":"button","title":"Show Phone column actions","text":"Show Phone column actions"}
+  - {"tag":"button","title":"Show Account Owner Alias column actions","text":"Show Account Owner Alias column actions"}
+  - {"tag":"button","text":"Show Actions"}
+  - {"tag":"button","text":"Show Actions"}
+  - {"tag":"button","text":"Show Actions"}
+  - {"tag":"button","text":"Show Actions"}
+  - {"tag":"button","text":"Show Actions"}
+  - {"tag":"button","text":"Dismiss"}
+
+NEW ACCOUNT FORM
+-----------------
+Form containers visible: (none)
+Fields (label, tag, role, name, data-field, aria-label):
+
+Next steps:
+1. Update src/page-objects/salesforce/AccountPage.ts selectors to match "New" button and list header.
+2. Update setComboboxField/setTextField and FieldRegistry to use discovered data-field / aria-label.
+3. If object or flow changed (e.g. new app, new layout), plan a step-def rewrite.

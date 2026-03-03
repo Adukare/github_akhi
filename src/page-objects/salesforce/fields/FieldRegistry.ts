@@ -97,16 +97,16 @@ export const FIELD_CONFIG: Record<string, FieldConfig> = {
     label: 'Account Status',
     apiName: 'Account_Status__c',
     type: 'combobox',
-    validValues: ['New', 'Prospect', 'Onboarding', 'Contracted', 'Active', 'Runoff', 'Offboarded'],
-    defaultValue: 'New',
+    validValues: ['Prospect', 'Onboarding', 'Contracted', 'Active', 'Runoff', 'Offboarded', 'Invalid'],
+    defaultValue: 'Prospect',
   },
   
   'Status': {
     label: 'Account Status',
     apiName: 'Account_Status__c',
     type: 'combobox',
-    validValues: ['New', 'Prospect', 'Onboarding', 'Contracted', 'Active', 'Runoff', 'Offboarded'],
-    defaultValue: 'New',
+    validValues: ['Prospect', 'Onboarding', 'Contracted', 'Active', 'Runoff', 'Offboarded', 'Invalid'],
+    defaultValue: 'Prospect',
   },
   
   'Type': {
@@ -485,7 +485,7 @@ export const FIELD_CONFIG: Record<string, FieldConfig> = {
     label: 'Ownership',
     apiName: 'Ownership',
     type: 'combobox',
-    validValues: ['Public', 'Private', 'Subsidiary', 'Other'],
+    validValues: ['Public', 'Private', 'Subsidiary', 'Other', 'Mission', 'Independent', 'Owned'],
   },
   
   'SIC Code': {
@@ -885,7 +885,7 @@ export class FieldRegistry {
     // Fallback: Use getByLabel but verify it's not a table header and is in a form context
     if (!inputFound) {
       // First, ensure we're in a form context (not list view)
-      // Try multiple form selectors
+      // Try multiple form selectors (use 5s timeout for form after previous field fill)
       const formSelectors = [
         'lightning-record-edit-form',
         'lightning-record-form',
@@ -898,7 +898,7 @@ export class FieldRegistry {
       
       for (const formSel of formSelectors) {
         const form = this.page.locator(formSel).first();
-        if (await form.isVisible({ timeout: 2000 }).catch(() => false)) {
+        if (await form.isVisible({ timeout: 5000 }).catch(() => false)) {
           isFormContext = true;
           formContext = form;
           logger.debug(`Form context found: ${formSel}`);
@@ -1048,15 +1048,37 @@ export class FieldRegistry {
     if (!validValues.includes(value)) {
       throw new Error(`Invalid Region value: ${value}. Valid values are: ${validValues.join(', ')}`);
     }
-    
+
     logger.info(`Setting Region field to: ${value}`);
-    
-    // Find the Region combobox button using the specific selector pattern
-    // Selector: button[role="combobox"][aria-label="Region"]
-    const regionButton = this.page.locator('button[role="combobox"][aria-label="Region"]')
-      .or(this.page.locator('button.slds-combobox__input[aria-label="Region"]'))
-      .first();
-    
+
+    // Try multiple selectors for QA/sandbox (aria-label, role, data-field)
+    const regionButtonSelectors = [
+      'button[role="combobox"][aria-label="Region"]',
+      'button.slds-combobox__input[aria-label="Region"]',
+      'lightning-combobox[data-field="Region__c"] button',
+      'lightning-combobox[data-field="Region"] button',
+      '[data-field="Region__c"] .slds-combobox__input',
+      '[data-field="Region"] .slds-combobox__input',
+    ];
+    let regionButton: Locator | null = null;
+    for (const sel of regionButtonSelectors) {
+      const loc = this.page.locator(sel).first();
+      if (await loc.isVisible({ timeout: 3000 }).catch(() => false)) {
+        regionButton = loc;
+        logger.debug(`Region combobox found with: ${sel}`);
+        break;
+      }
+    }
+    if (!regionButton) {
+      const byRole = this.page.getByRole('combobox', { name: 'Region' }).first();
+      if (await byRole.isVisible({ timeout: 3000 }).catch(() => false)) {
+        regionButton = byRole;
+      }
+    }
+    if (!regionButton) {
+      throw new Error('Region combobox not found. Tried aria-label, data-field=Region__c, data-field=Region, and role=combobox.');
+    }
+
     await regionButton.waitFor({ state: 'visible', timeout: 5000 });
     await regionButton.scrollIntoViewIfNeeded();
     

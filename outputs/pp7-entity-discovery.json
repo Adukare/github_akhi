@@ -1,0 +1,7 @@
+{
+  "masterAgreement": null,
+  "contract": {
+    "entitySetName": "accdev_contracts"
+  },
+  "relationships": []
+}

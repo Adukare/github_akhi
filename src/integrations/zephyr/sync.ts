@@ -226,12 +226,13 @@ export class ZephyrSync {
   }
 
   /**
-   * Test Case ID Regex - matches both UI and API formats:
+   * Test Case ID Regex - matches UI, API, and Smoke test formats:
    *   - UI format:  @SF-520-UI-001  -> SF-520-UI-001
    *   - API format: @SF-520-API-001 -> SF-520-API-001
-   * Pattern: @{PROJECT}-{NUMBER}-(UI|API)-{NUMBER}
+   *   - Smoke format: @SMOKE-001 -> SMOKE-001
+   * Pattern: @{PROJECT}-{NUMBER}-(UI|API)-{NUMBER} OR @SMOKE-{NUMBER}
    */
-  private static readonly TEST_CASE_ID_REGEX = /^@[A-Z]+-\d+-(UI|API)-\d+$/;
+  private static readonly TEST_CASE_ID_REGEX = /^@([A-Z]+-\d+-(UI|API)-\d+|SMOKE-\d+)$/;
 
   /**
    * Build Gherkin script from scenario for BDD test script in Zephyr
@@ -274,20 +275,27 @@ export class ZephyrSync {
     const jiraTag = scenario.tags.find((tag) => /^@[A-Z]+-\d+$/.test(tag));
     const jiraKey = jiraTag ? jiraTag.substring(1) : null;
     
-    // Extract test case ID - supports both formats:
+    // Extract test case ID - supports multiple formats:
     //   UI:  @SF-520-UI-001  -> SF-520-UI-001
     //   API: @SF-520-API-001 -> SF-520-API-001
+    //   Smoke: @SMOKE-001 -> SMOKE-001
     const testCaseIdTag = scenario.tags.find((tag) => ZephyrSync.TEST_CASE_ID_REGEX.test(tag));
     const testCaseId = testCaseIdTag ? testCaseIdTag.substring(1) : null;
 
     // Format test case name: "SF-520-UI-001: Account record types are configured"
     // or for API: "SF-520-API-001: API - Query Account by Status"
+    // or for Smoke: "SMOKE-001: Verify QA MRD User can create a Lead record"
+    // Zephyr API limits name to 255 characters
+    const MAX_NAME_LENGTH = 255;
     let testCaseName = scenario.name;
     if (testCaseId) {
       // Check if name already starts with the test case ID to avoid duplication
       if (!testCaseName.startsWith(`${testCaseId}:`) && !testCaseName.startsWith(`${testCaseId} -`)) {
         testCaseName = `${testCaseId}: ${scenario.name}`;
       }
+    }
+    if (testCaseName.length > MAX_NAME_LENGTH) {
+      testCaseName = testCaseName.slice(0, MAX_NAME_LENGTH - 3) + '...';
     }
 
     // Convert Gherkin steps to Step-by-Step format for Zephyr
@@ -347,9 +355,10 @@ export class ZephyrSync {
 
   /**
    * Extract test case ID from scenario tags
-   * Supports both UI and API formats:
+   * Supports UI, API, and Smoke test formats:
    *   - UI:  @SF-520-UI-001  -> SF-520-UI-001
    *   - API: @SF-520-API-001 -> SF-520-API-001
+   *   - Smoke: @SMOKE-001 -> SMOKE-001
    */
   private getTestCaseIdFromScenario(scenario: FeatureFile['scenarios'][0]): string | null {
     const testCaseIdTag = scenario.tags.find((tag) => ZephyrSync.TEST_CASE_ID_REGEX.test(tag));
@@ -406,6 +415,9 @@ export class ZephyrSync {
       logger.info(`📋 Filtering: Processing ${scenariosToSync.length} of ${feature.scenarios.length} scenarios for ${filterWorkItem}`);
     }
 
+    // Track scenario IDs already processed in this file to prevent duplicates (e.g. same scenario listed twice)
+    const processedScenarioIdsInThisFile = new Set<string>();
+
     for (const scenario of scenariosToSync) {
       try {
         const testCase = this.scenarioToTestCase(scenario, featureName);
@@ -417,6 +429,13 @@ export class ZephyrSync {
           logger.info(`✅ Created test case: ${testCase.name}`);
           continue;
         }
+        
+        // Skip if we already processed this scenario ID in this file (prevents duplicate uploads)
+        if (processedScenarioIdsInThisFile.has(testCaseId)) {
+          logger.debug(`⚠️  Skipping duplicate scenario "${testCaseId}" in same file (already processed in this run)`);
+          continue;
+        }
+        processedScenarioIdsInThisFile.add(testCaseId);
         
         // Check if we already created this test case in this run (prevent duplicates in same run)
         // This check MUST happen BEFORE any API calls to prevent race conditions
@@ -696,11 +715,22 @@ export class ZephyrSync {
       }
 
       // Find feature files with this tag
-      const featureFiles = globSync(`src/features/**/${jiraKey}.feature`);
+      const featureFilesRaw = globSync(`src/features/**/${jiraKey}.feature`);
 
-      if (featureFiles.length === 0) {
+      if (featureFilesRaw.length === 0) {
         logger.warn(`No feature file found for: ${jiraKey}`);
         continue;
+      }
+
+      // Deduplicate by canonical path (same file can appear with different path forms on Windows)
+      const seenPaths = new Set<string>();
+      const featureFiles: string[] = [];
+      for (const file of featureFilesRaw) {
+        const resolved = path.resolve(file);
+        const canonicalKey = process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+        if (seenPaths.has(canonicalKey)) continue;
+        seenPaths.add(canonicalKey);
+        featureFiles.push(file);
       }
 
       // Show summary before syncing
@@ -1092,12 +1122,27 @@ export class ZephyrSync {
     }
 
     // Find feature files with this tag
-    const featureFiles = globSync(`src/features/**/${parsedKey}.feature`);
+    const featureFilesRaw = globSync(`src/features/**/${parsedKey}.feature`);
 
-    if (featureFiles.length === 0) {
+    if (featureFilesRaw.length === 0) {
       logger.warn(`No feature file found for: ${parsedKey}`);
       return;
     }
+
+    // Deduplicate by canonical path (same file can appear with different path forms on Windows)
+    const seenPaths = new Set<string>();
+    const featureFiles: string[] = [];
+    for (const file of featureFilesRaw) {
+      const resolved = path.resolve(file);
+      const canonicalKey = process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+      if (seenPaths.has(canonicalKey)) {
+        logger.debug(`Skipping duplicate path for same file: ${file}`);
+        continue;
+      }
+      seenPaths.add(canonicalKey);
+      featureFiles.push(file);
+    }
+    logger.debug(`Deduplicated to ${featureFiles.length} unique feature file(s) (from ${featureFilesRaw.length} glob result(s))`);
 
     // Show summary before syncing
     await this.showSyncSummary(parsedKey, featureFiles);
@@ -1107,11 +1152,12 @@ export class ZephyrSync {
     logger.debug(`Found ${featureFiles.length} feature file(s) to process`);
     for (const file of featureFiles) {
       const normalizedPath = path.resolve(file);
-      if (processedFiles.has(normalizedPath)) {
+      const canonicalPath = process.platform === 'win32' ? normalizedPath.toLowerCase() : normalizedPath;
+      if (processedFiles.has(canonicalPath)) {
         logger.warn(`⚠️  Skipping duplicate file path: ${file} (already processed)`);
         continue;
       }
-      processedFiles.add(normalizedPath);
+      processedFiles.add(canonicalPath);
       logger.debug(`Processing feature file: ${file} (normalized: ${normalizedPath})`);
       await this.syncFeatureFile(file, parsedKey);
     }
@@ -1178,5 +1224,9 @@ async function main() {
   }
 }
 
-main();
+// Only run main() when this file is executed directly (e.g. npm run zephyr:UploadTestCase -- --work-item SF-646).
+// When sync.ts is imported by upload-and-link.ts, main() must NOT run or syncWorkItem would execute twice.
+if (typeof require !== 'undefined' && require.main === module) {
+  main();
+}
 

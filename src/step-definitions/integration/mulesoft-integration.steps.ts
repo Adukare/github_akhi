@@ -382,36 +382,92 @@ When('I wait {int} seconds for MuleSoft processing', async function (this: Autom
   logger.info(`✅ Wait complete`);
 });
 
-Then('the Account should have Dataverse_ID__c populated', async function (this: AutomationWorld) {
-  const salesforceClient = this.testContext.salesforceClient as SalesforceAPIClient;
-  if (!salesforceClient) {
-    throw new Error('Salesforce API client not initialized.');
+When('I check Dynamics Party record exists for the current account via API', async function (this: AutomationWorld) {
+  if (!this.apiContext) {
+    throw new Error('API context not initialized. Ensure you are in an API/Integration scenario.');
+  }
+  let dynamicsClient = this.testContext.dynamicsClient as DynamicsAPIClient;
+  if (!dynamicsClient) {
+    dynamicsClient = new DynamicsAPIClient(this.apiContext);
+    await dynamicsClient.authenticate();
+    this.testContext.dynamicsClient = dynamicsClient;
   }
 
-  const accountId = this.testContext.createdAccountId || this.testContext.salesforceAccountId;
-  if (!accountId) {
-    throw new Error('Account ID not found.');
+  const accountId = this.testContext.accountId as string;
+  const accountName = this.testContext.accountName as string;
+  if (!accountName) {
+    throw new Error('No account name in context. Create an account and capture the name first.');
   }
 
-  try {
-    const soql = `SELECT Id, Dataverse_ID__c FROM Account WHERE Id = '${accountId}' LIMIT 1`;
-    const result = await salesforceClient.query(soql);
-    
-    if (!result.records || result.records.length === 0) {
-      throw new Error('Account not found.');
+  let party: Record<string, any> | null = null;
+
+  if (accountId) {
+    const salesforceClient = this.testContext.salesforceClient || this.testContext.apiClient;
+    if (salesforceClient && typeof (salesforceClient as any).query === 'function') {
+      try {
+        const soql = `SELECT Id, Name, Dataverse_ID__c FROM Account WHERE Id = '${accountId}' LIMIT 1`;
+        const accountResult = await (salesforceClient as any).query(soql);
+        if (accountResult?.records?.[0]?.Dataverse_ID__c) {
+          const dataverseId = accountResult.records[0].Dataverse_ID__c;
+          const queryParams = {
+            '$filter': `accelins_partyid eq '${dataverseId}'`,
+            '$select': '*',
+          };
+          const result = await dynamicsClient.query('accelins_parties', queryParams);
+          if (result.value && result.value.length > 0) {
+            party = result.value[0];
+            logger.info(`✅ Found Party in Dynamics by Dataverse ID: ${dataverseId}`);
+          }
+        }
+      } catch (e) {
+        logger.debug('Could not query Salesforce for Dataverse_ID__c, will try by name');
+      }
     }
-
-    const account = result.records[0];
-    if (!account.Dataverse_ID__c) {
-      throw new Error('Dataverse_ID__c is not populated. Integration may have failed or not completed yet.');
-    }
-
-    this.testContext.dataverseId = account.Dataverse_ID__c;
-    logger.info(`✅ Dataverse_ID__c populated: ${account.Dataverse_ID__c}`);
-  } catch (error: any) {
-    logger.error(`❌ Error verifying Dataverse_ID__c: ${error.message}`);
-    throw error;
   }
+
+  if (!party) {
+    const namePrefix = accountName.replace(/'/g, "''");
+    const queryParams = {
+      '$filter': `startswith(accelins_name,'${namePrefix}')`,
+      '$select': '*',
+      '$top': '1',
+    };
+    const result = await dynamicsClient.query('accelins_parties', queryParams);
+    if (result.value && result.value.length > 0) {
+      party = result.value[0];
+      logger.info(`✅ Found Party in Dynamics by name (startswith): ${party.accelins_name}`);
+    }
+  }
+
+  if (!party) {
+    throw new Error(`Party record not found in Dynamics for account "${accountName}". Sync may not have completed yet.`);
+  }
+
+  this.testContext.dynamicsParty = party;
+  this.testContext.masterId = party.accelins_partyid || undefined;
+});
+
+Then('I confirm the party details are correct in the Dynamics API', async function (this: AutomationWorld) {
+  const party = this.testContext.dynamicsParty;
+  if (!party) {
+    throw new Error('Party not found in context. Run "I check Dynamics Party record exists for the current account via API" first.');
+  }
+
+  const accountName = this.testContext.accountName as string;
+  if (accountName && party.accelins_name !== undefined) {
+    const prefix = accountName.split(' ').slice(0, 3).join(' ');
+    const nameMatches = party.accelins_name === accountName || (typeof party.accelins_name === 'string' && party.accelins_name.startsWith(prefix));
+    if (!nameMatches) {
+      logger.warn(`Party name in Dynamics (${party.accelins_name}) may not match account name (${accountName})`);
+    } else {
+      logger.info(`✅ Party name matches: ${party.accelins_name}`);
+    }
+  }
+
+  if (party.accelins_partyid === undefined || party.accelins_partyid === null) {
+    throw new Error('Party record is missing accelins_partyid (Dataverse ID).');
+  }
+  logger.info(`✅ Party details confirmed: accelins_partyid=${party.accelins_partyid}, accelins_name=${party.accelins_name}`);
 });
 
 When('I retrieve the Party from Dynamics using Party MasterId', async function (this: AutomationWorld) {

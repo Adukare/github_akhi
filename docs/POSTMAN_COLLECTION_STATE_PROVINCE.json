@@ -95,7 +95,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"Name\": \"Test Account - No State\",\n  \"Region__c\": \"US\",\n  \"Type\": \"Agency\",\n  \"Account_Status__c\": \"New\"\n}",
+          "raw": "{\n  \"Name\": \"Test Account - No State\",\n  \"Region__c\": \"US\",\n  \"Type\": \"Agency\",\n  \"Account_Status__c\": \"Prospect\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -133,7 +133,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"Name\": \"Test Account - With State\",\n  \"Region__c\": \"US\",\n  \"Type\": \"Agency\",\n  \"Account_Status__c\": \"New\",\n  \"State_Province__c\": \"New York\"\n}",
+          "raw": "{\n  \"Name\": \"Test Account - With State\",\n  \"Region__c\": \"US\",\n  \"Type\": \"Agency\",\n  \"Account_Status__c\": \"Prospect\",\n  \"State_Province__c\": \"New York\"\n}",
           "options": {
             "raw": {
               "language": "json"

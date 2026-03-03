@@ -1,30 +1,26 @@
 # ══════════════════════════════════════════════════════════════════════════════
-# JIRA: SF-623 - Map Lead.Type__c to Account.Type
-# Type: Story | Status: In QA | Priority: Medium
-# Feature Type: auto-population
-# Generated: 2026-01-13T21:44:42.553Z (FeatureGenerator v3.1)
+# JIRA: SF-363 - IT Security Review Data Capture
+# Type: Story | Status: Ready for QA | Priority: Medium
+# Feature Type: field-visibility
+# Generated: 2026-02-28T11:03:26.144Z (FeatureGenerator v3.1)
 # ══════════════════════════════════════════════════════════════════════════════
 #
 # ═══════════════════════════════════════════════════════════════════════════
 # GENERATION MODE
 # ═══════════════════════════════════════════════════════════════════════════
-# Mode: 3
-# Description: Generator Only - Full automatic generation from Jira data (current behavior)
+# Mode: 4
+# Description: Risk-Based Testing (RBT) - UI test cases generated; API optional (minimal 1-2 or skip)
+# RBT: UI test cases generated; API optional (minimal 1-2 or skip).
 #
 # ═══════════════════════════════════════════════════════════════════════════
 # SUMMARY OF UNDERSTANDING
 # ═══════════════════════════════════════════════════════════════════════════
 #
-# Overview: Map Lead.Type__c to Account.Type
-# Primary Entity: Lead
+# Overview: IT Security Review Data Capture
+# Primary Entity: Task
 #
-# Fields Involved (1):
-#   • Type (Type__c) - modify
-#
-# Test Requirements (2):
-#   REQ-1: Verify "Type" behavior on Lead
-#     → Test Type: BOTH | Priority: p2
-#   REQ-2: a Lead exists with "Type__c" populatedWhen the Lead is convertedT
+# Test Requirements (1):
+#   REQ-1: IT Security fields become required once onboarding review startsG
 #     → Test Type: BOTH | Priority: p1
 #
 # ═══════════════════════════════════════════════════════════════════════════
@@ -36,11 +32,11 @@
 #
 # ══════════════════════════════════════════════════════════════════════════════
 
-@ui @salesforce @SF-623 @medium @auto-populate @field-mapping @lead
-Feature: SF-623 - Map Lead.Type__c to Account.Type
+@ui @salesforce @SF-363 @medium @salesforce @field-visibility @task
+Feature: SF-363 - IT Security Review Data Capture
   As a Salesforce user
-  I want to verify the Type__c functionality on Lead
-  So that Lead records are managed correctly
+  I want to verify the data functionality on Task
+  So that Task records are managed correctly
 
   Background:
     Given I am an authenticated Salesforce user
@@ -49,137 +45,97 @@ Feature: SF-623 - Map Lead.Type__c to Account.Type
   # ACCEPTANCE CRITERIA SCENARIOS
   # ══════════════════════════════════════════════════════════════════════════
 
-  @SF-623 @SF-623-UI-001 @p1 @smoke @negative @auto-population
-  Scenario: Scenario 1
+  @SF-363 @SF-363-UI-001 @p1 @smoke @positive @populate-it-security-fieldsgiven-a-it-security-review-task-existswhen-an-authorised-it-security @field-visibility @field-exists @update @visibility @permissions
+  Scenario: IT Security fields become required once onboarding review startsGiven the Member Onboarding Questionnaire has been submitted for reviewAnd the IT Security review task is activeWhen a IT Security reviewer accesses the OpportunityThen the required IT Security onboarding fields must be available for population (see attachment)Scenario 2: IT Security reviewers can populate IT Security fieldsGiven a IT Security review task existsWhen an authorised IT Security user populates the required IT Security onboarding fieldsThen the values must be saved successfullyAnd recorded against the OpportunityScenario 3: Onboarding review cannot be marked as complete if IT Security fields are missingGiven the Member Onboarding Questionnaire review is in progressAnd one or more required IT Security onboarding fields are not populatedWhen the IT Security approver attempts to mark their review of the Member Onboarding Questionnaire as completeThen the system must prevent completionAnd display a message indicating that IT Security fields must be completed firstScenario 4: Onboarding review can be completed once IT Security fields are populatedGiven the Member Onboarding Questionnaire review is in progressAnd all required IT Security onboarding fields are populatedWhen the IT Security approver attempts to mark their review of the Member Onboarding Questionnaire as completeThen the action must succeedScenario 5: Only IT Security users may populate IT Security fieldsGiven a user is not part of the IT Security role or teamWhen they attempt to populate or update the IT Security onboarding fieldsThen the action must be prevented
+    Given I am logged in as a "Populate It Security Fieldsgiven A It Security Review Task Existswhen An Authorised It Security" user
+    And I take a screenshot as evidence
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # FIELD VISIBILITY: 1 field(s) on Task
+  # ══════════════════════════════════════════════════════════════════════════
+
+  @SF-363 @SF-363-UI-002 @smoke @p1 @admin
+  Scenario: Verify "data" is visible for admin users
     Given I am logged in as a "Accelerant - System administrator" user
-    And the "Type__c" field should be blank or empty
-    And the Lead should be saved successfully
-    Given An Account validation rule exists that normally requires "Type" to be populatedWhen the Lead is converted
-    Given A new Account is createdThen the Lead conversion completes successfully
-    Given The Account Type validation rule is bypassed during conversion
-    Given The new Account is created even if "Type" is not populated at the point of conversion
-    Given A post-conversion Flow maps the Lead "Type__c" value to the Account "Type" after the account has been created Scenario: Account Type is populated by Flow after Account creationGiven a Lead exists with "Type__c" populated
-    Given An Account validation rule exists that normally requires "Type" to be populated
-    When The Lead is converted
-    When A new Account is created
-    Then The Lead conversion completes successfully
-    Then The Account Type validation rule is bypassed during conversion
-    Then The created Account has "Type" populated to the mapped value derived from Lead "Type__c" after account creation
+    When I navigate to the Task object list
+    And I click New to create a Task
+    Then the "data" field should be visible
     And I take a screenshot as evidence
 
-  # ══════════════════════════════════════════════════════════════════════════
-  # LEAD CONVERSION: Type__c mapping from Lead to Opportunity
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-623 @SF-623-UI-002 @smoke @p1 @lead-conversion
-  Scenario: Verify Type__c maps from Lead to Opportunity during conversion
-    Given I have a test Lead created via API with:
-      | field   | value    |
-      | Type__c | EU       |
-    When I convert the Lead to Opportunity
-    Then the Opportunity should have Type__c "EU"
-    And I take a screenshot as evidence
-
-  @SF-623 @SF-623-UI-003 @p1 @lead-conversion @negative
-  Scenario: Verify Type__c does NOT map to Account during Lead conversion
-    Given I have a test Lead created via API with:
-      | field   | value    |
-      | Type__c | UK       |
-    When I convert the Lead to Opportunity
-    Then the Opportunity should have Type__c "UK"
-    And the Account should NOT have Type__c
-    And I take a screenshot as evidence
-
-  @SF-623 @SF-623-UI-004 @p2 @lead-conversion
-  Scenario: Verify Type__c value is preserved during Lead conversion
-    Given I have a test Lead created via API with Type__c "US"
-    When I convert the Lead to Opportunity
-    Then the Opportunity should have Type__c "US"
-    And the Type__c value should match exactly what was on the Lead
-    And I take a screenshot as evidence
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # FIELD BEHAVIOR: Type__c on Lead
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-623 @SF-623-UI-005 @smoke @p1 @read-only
-  Scenario: Verify Type__c is read-only on Lead
+  @SF-363 @SF-363-UI-003 @p2 @edit-form
+  Scenario: Verify "data" is visible on Task edit form
     Given I am logged in as a "Accelerant - System administrator" user
-    And I have an existing Lead record
-    When I navigate to the Lead record
-    And I click Edit on the Lead
-    Then the "Type__c" field should not be editable
-    And I take a screenshot as evidence
-
-  @SF-623 @SF-623-UI-006 @p1 @negative
-  Scenario: Verify user cannot modify Type__c after Lead creation
-    Given I am logged in as a "Accelerant - System administrator" user
-    And I have an existing Lead record
-    When I navigate to the Lead record
-    And I click Edit on the Lead
-    Then the "Type__c" field should be read-only
-    And attempting to edit the Type__c should not be possible
+    And I have an existing Task record
+    When I navigate to the Task record
+    And I click Edit on the Task
+    Then the "data" field should be visible
     And I take a screenshot as evidence
 
   # ══════════════════════════════════════════════════════════════════════════
   # NEGATIVE / BOUNDARY SCENARIOS
   # ══════════════════════════════════════════════════════════════════════════
 
-  @SF-623 @SF-623-UI-007 @p2 @negative @blank-value
-  Scenario: Verify behavior when Type__c is blank
+  @SF-363 @SF-363-UI-004 @p2 @negative @blank-value
+  Scenario: Verify behavior when data is blank
     Given I am logged in as a "Accelerant - System administrator" user
-    And I have a test Lead created via API without "Type__c"
-    When I navigate to the Lead record
-    Then the "Type__c" field should be visible
-    And the "Type__c" field should be blank or empty
+    And I have a test Task created via API without "data"
+    When I navigate to the Task record
+    Then the "data" field should be visible
+    And the "data" field should be blank or empty
     And I take a screenshot as evidence
 
-  @SF-623 @SF-623-UI-008 @p2 @negative @permissions
-  Scenario: Verify restricted user cannot modify Type__c
+  @SF-363 @SF-363-UI-005 @p2 @negative @permissions
+  Scenario: Verify restricted user cannot modify data
     Given I am logged in as a read-only user
-    And I have a test Lead created via API
-    When I navigate to the Lead record
+    And I have a test Task created via API
+    When I navigate to the Task record
     Then the Edit button should not be visible
+    And I take a screenshot as evidence
+
+  @SF-363 @SF-363-UI-006 @p2 @negative @standard-user
+  Scenario: Verify standard user has restricted access to data
+    Given I am logged in as a standard user
+    And I have a test Task created via API
+    When I navigate to the Task record
+    Then the "data" field should not be visible or should be read-only
     And I take a screenshot as evidence
 
   # ══════════════════════════════════════════════════════════════════════════
   # UI DATA CREATION (V3.0 Requirement)
   # ══════════════════════════════════════════════════════════════════════════
 
-  @SF-623 @SF-623-UI-009 @p2 @ui-data-creation
-  Scenario: Create Lead record via UI
+  @SF-363 @SF-363-UI-007 @p2 @ui-data-creation
+  Scenario: Create Task record via UI
     Given I am logged in as a "Accelerant - System administrator" user
-    When I navigate to the Lead object list
-    And I click New to create a Lead
-    And I fill in required Lead fields
+    When I navigate to the Task object list
+    And I click New to create a Task
+    And I fill in required Task fields
     And I save the record
-    Then the Lead should be created successfully
+    Then the Task should be created successfully
     And I take a screenshot as evidence
 
 
   # ══════════════════════════════════════════════════════════════════════════
   # V3.0 COVERAGE ANALYSIS (Based on Summary of Understanding)
   # ══════════════════════════════════════════════════════════════════════════
-  # Total Requirements: 2
+  # Total Requirements: 1
   # Covered Requirements: 0
   # Coverage: 0%
 
-  # ⚠️  UNCOVERED REQUIREMENTS (2):
-  #   REQ-1: Verify "Type" behavior on Lead
-  #     → Should be tested via BOTH | Priority: p2
-  #   REQ-2: a Lead exists with "Type__c" populatedWhen the Lead is convertedT
+  # ⚠️  UNCOVERED REQUIREMENTS (1):
+  #   REQ-1: IT Security fields become required once onboarding review startsG
   #     → Should be tested via BOTH | Priority: p1
 
 
   # ══════════════════════════════════════════════════════════════════════════
   # V3.0 STEP DEFINITION ANALYSIS
   # ══════════════════════════════════════════════════════════════════════════
-  # Total Steps Analyzed: 60
-  # Existing Steps Used: 60
+  # Total Steps Analyzed: 36
+  # Existing Steps Used: 36
   # Missing Steps: 0
 
   # ✅ All steps use existing step definitions!
 
   # Step Reuse Statistics:
-  #   - Common Steps Used: 60/60 (100%)
+  #   - Common Steps Used: 36/36 (100%)
   #   - Feature-Specific Steps Used: 0

@@ -1,0 +1,1721 @@
+{
+  "key": "ENG-45",
+  "summary": "Build new TAGETIK loader table for Lloyds Written data for actuals & exceptions",
+  "description": "Build new TAGETIK loader table for Lloyds Written data for actuals & exceptions. AC1 - New table to be built for actuals   AC2 - New table to be built for exceptions AC3 - Update the RnA view to include the new Lloyds/ADP tables   Abhishek Dubey agreed he will source the data directly from the Snowflake tables ",
+  "issuetype": "Story",
+  "status": "In Progress",
+  "priority": "Highest",
+  "labels": [
+    "Code_Complete"
+  ],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1046941",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941",
+    "key": "ENG-45",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p>Build new TAGETIK loader table for Lloyds Written data for actuals &amp; exceptions.</p>\n\n<p><b>AC1 - New table to be built for actuals</b> </p>\n\n<ol>\n\t<li><span class=\"error\">&#91;TDS&#93;</span>.<span class=\"error\">&#91;tagetik&#93;</span>.<span class=\"error\">&#91;TagetikWrittenforDataLoaderADP&#93;</span></li>\n\t<li>Must have the same fields and data types as the existing written loader table for actuals</li>\n\t<li>Must not be populated by the current month-end process</li>\n</ol>\n\n\n<p><b>AC2 - New table to be built for exceptions</b></p>\n\n<ol>\n\t<li><span class=\"error\">&#91;TDS&#93;</span>.<span class=\"error\">&#91;tagetik&#93;</span>.<span class=\"error\">&#91;TagetikWrittenExceptionforDataLoaderADP&#93;</span></li>\n\t<li>Must have the same fields and data types as the existing written loader table for actuals</li>\n\t<li>Must not be populated by the current month-end process</li>\n</ol>\n\n\n\n\n<p><b><del>AC3 - Update the RnA view to include the new Lloyds/ADP tables</del></b>  <b>Abhishek Dubey agreed he will source the data directly from the Snowflake tables</b> <tt>2026-02-11</tt></p>\n\n<ol>\n\t<li><del>RnA view should include written data from the new actuals and exceptions tables</del></li>\n\t<li><del>Must be sign-off and tested by RnA team</del></li>\n</ol>\n",
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2622635",
+            "id": "2622635",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p>Minimal QA effort and deemed highest priority by business engagement team. This is the table creation process and nothing more.</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "10/Feb/26 2:37 PM",
+            "updated": "10/Feb/26 2:37 PM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2622641",
+            "id": "2622641",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p>R&amp;A needs to be able to consume as data is coming from different source. Will regroup with Jas and Abhishek</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "10/Feb/26 2:39 PM",
+            "updated": "10/Feb/26 2:39 PM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2623593",
+            "id": "2623593",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" class=\"user-hover\" rel=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" data-account-id=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" accountid=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" rel=\"noreferrer\">Vincent Dapolito</a> hey Vince, just finished a call with Abhishek - he has confirmed that they will source the data directly from Snowflake and no change required here.</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "11/Feb/26 11:40 AM",
+            "updated": "11/Feb/26 11:40 AM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2623655",
+            "id": "2623655",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d\" class=\"user-hover\" rel=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" data-account-id=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" accountid=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" rel=\"noreferrer\">Jasbir Deo</a> Got it! Thanks Jas</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "11/Feb/26 12:57 PM",
+            "updated": "11/Feb/26 12:57 PM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2623658",
+            "id": "2623658",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968\" class=\"user-hover\" rel=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" data-account-id=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" accountid=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" rel=\"noreferrer\">Rajendra Das</a> - Jas met with Abhishek. R&amp;A will source directly from Snowflake. There is no change required on Engineering team. </p>\n\n<p>OK to close this one out <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A1241594d-8479-4007-9f72-3330c703cda6\" class=\"user-hover\" rel=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" data-account-id=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" accountid=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" rel=\"noreferrer\">Daniel Pepermans</a> ?</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "11/Feb/26 12:58 PM",
+            "updated": "11/Feb/26 12:58 PM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2625501",
+            "id": "2625501",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" class=\"user-hover\" rel=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" data-account-id=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" accountid=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" rel=\"noreferrer\">Vincent Dapolito</a> Fab, that's what he has confirmed with me too!!</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "13/Feb/26 4:23 PM",
+            "updated": "13/Feb/26 4:23 PM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2631355",
+            "id": "2631355",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968\" class=\"user-hover\" rel=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" data-account-id=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" accountid=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" rel=\"noreferrer\">Rajendra Das</a> - Hey Raj, please can you take a copy of the February close data from Prod and insert it into these tables for me - this will allow the TAGETIK team to test the ingestion and calculations downstream.  Let me knwo if you have any questions.  Thanks</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Monday 11:10 AM",
+            "updated": "Monday 11:10 AM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2631357",
+            "id": "2631357",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" class=\"user-hover\" rel=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" data-account-id=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" accountid=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" rel=\"noreferrer\">Vincent Dapolito</a> can you help me understand which environments these new tables are available in please?</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Monday 11:10 AM",
+            "updated": "Monday 11:10 AM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2631366",
+            "id": "2631366",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" class=\"user-hover\" rel=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" data-account-id=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" accountid=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" rel=\"noreferrer\">Vincent Dapolito</a> <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968\" class=\"user-hover\" rel=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" data-account-id=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" accountid=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" rel=\"noreferrer\">Rajendra Das</a> <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A1241594d-8479-4007-9f72-3330c703cda6\" class=\"user-hover\" rel=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" data-account-id=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" accountid=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" rel=\"noreferrer\">Daniel Pepermans</a> </p>\n\n<p>Hi All, Just for clarity - AC1 and AC2 are STILL required - only AC3 has been removed for the RnA team.  These new tables are fundamental for the MuleSoft and TAKETIK Integration!!  If there is any confusion, please let’s get some time in the diary.</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Monday 11:19 AM",
+            "updated": "Monday 11:19 AM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2632173",
+            "id": "2632173",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "accountId": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "emailAddress": "rajendra.das@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "24x24": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "16x16": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "32x32": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png"
+              },
+              "displayName": "Rajendra Das",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p>Hi <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d\" class=\"user-hover\" rel=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" data-account-id=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" accountid=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" rel=\"noreferrer\">Jasbir Deo</a> - I’ve loaded the February close data from prod to the DEV01 DB into these 2 new tables. Please find the count comparisons bellow. Thanks </p>\n\n<p><span class=\"image-wrap\" style=\"\"><img src=\"/rest/api/3/attachment/content/881250\" alt=\"image-20260224-093308.png\" width=\"459\" style=\"border: 0px solid black\" /></span></p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "accountId": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "emailAddress": "rajendra.das@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "24x24": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "16x16": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "32x32": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png"
+              },
+              "displayName": "Rajendra Das",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Yesterday 9:33 AM",
+            "updated": "Yesterday 9:33 AM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2632379",
+            "id": "2632379",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968\" class=\"user-hover\" rel=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" data-account-id=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" accountid=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" rel=\"noreferrer\">Rajendra Das</a> Thank you, TAGETIK team will be ingesting and testing this now.</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Yesterday 11:03 AM",
+            "updated": "Yesterday 11:03 AM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2632505",
+            "id": "2632505",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d\" class=\"user-hover\" rel=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" data-account-id=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" accountid=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" rel=\"noreferrer\">Jasbir Deo</a> Thanks all. Once TAGETIK team ingests and tests, will we know if Miguel and team have proper access to the tables at that point?</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Yesterday 1:41 PM",
+            "updated": "Yesterday 1:41 PM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2632850",
+            "id": "2632850",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p>Do we know who from Tagetik team is handling the ingest/test bit <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968\" class=\"user-hover\" rel=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" data-account-id=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" accountid=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" rel=\"noreferrer\">Rajendra Das</a> <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d\" class=\"user-hover\" rel=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" data-account-id=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" accountid=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" rel=\"noreferrer\">Jasbir Deo</a> ?</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Yesterday 6:53 PM",
+            "updated": "Yesterday 6:53 PM",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment",
+        "maxResults": 13,
+        "total": 13,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "parent": "Parent",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "Build new TAGETIK loader table for Lloyds Written data for actuals & exceptions",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10004",
+        "id": "10004",
+        "description": "Functionality or a feature expressed as a user goal.",
+        "iconUrl": "https://accelins.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+        "name": "Story",
+        "subtask": false,
+        "avatarId": 10315,
+        "hierarchyLevel": 0
+      },
+      "parent": {
+        "id": "1026869",
+        "key": "ENG-1",
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1026869",
+        "fields": {
+          "summary": "Lloyds Syndicate - ODS & TDS Changes",
+          "status": {
+            "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+            "description": "",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
+            "name": "In Progress",
+            "id": "3",
+            "statusCategory": {
+              "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
+              "id": 4,
+              "key": "indeterminate",
+              "colorName": "yellow",
+              "name": "In Progress"
+            }
+          },
+          "priority": {
+            "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+            "name": "Highest",
+            "id": "1"
+          },
+          "issuetype": {
+            "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+            "id": "10000",
+            "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+            "name": "Epic",
+            "subtask": false,
+            "hierarchyLevel": 1
+          }
+        }
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Build new TAGETIK loader table for Lloyds Written data for actuals & exceptions."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "AC1 - New table to be built for actuals",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " "
+              }
+            ]
+          },
+          {
+            "type": "orderedList",
+            "attrs": {
+              "order": 1
+            },
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "[TDS].[tagetik].[TagetikWrittenforDataLoaderADP]"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Must have the same fields and data types as the existing written loader table for actuals"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Must not be populated by the current month-end process"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "AC2 - New table to be built for exceptions",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "orderedList",
+            "attrs": {
+              "order": 1
+            },
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "[TDS].[tagetik].[TagetikWrittenExceptionforDataLoaderADP]"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Must have the same fields and data types as the existing written loader table for actuals"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Must not be populated by the current month-end process"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph"
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "AC3 - Update the RnA view to include the new Lloyds/ADP tables ",
+                "marks": [
+                  {
+                    "type": "strong"
+                  },
+                  {
+                    "type": "strike"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " Abhishek Dubey agreed he will source the data directly from the Snowflake tables ",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              },
+              {
+                "type": "date",
+                "attrs": {
+                  "timestamp": "1770768000000"
+                }
+              }
+            ]
+          },
+          {
+            "type": "orderedList",
+            "attrs": {
+              "order": 1
+            },
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "RnA view should include written data from the new actuals and exceptions tables",
+                        "marks": [
+                          {
+                            "type": "strike"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Must be sign-off and tested by RnA team",
+                        "marks": [
+                          {
+                            "type": "strike"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2622635",
+            "id": "2622635",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Minimal QA effort and deemed highest priority by business engagement team. This is the table creation process and nothing more."
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-10T14:37:18.804+0000",
+            "updated": "2026-02-10T14:37:18.804+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2622641",
+            "id": "2622641",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "R&A needs to be able to consume as data is coming from different source. Will regroup with Jas and Abhishek"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-10T14:39:44.635+0000",
+            "updated": "2026-02-10T14:39:44.635+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2623593",
+            "id": "2623593",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+                        "text": "@Vincent Dapolito",
+                        "accessLevel": ""
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " hey Vince, just finished a call with Abhishek - he has confirmed that they will source the data directly from Snowflake and no change required here."
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-11T11:40:17.714+0000",
+            "updated": "2026-02-11T11:40:17.714+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2623655",
+            "id": "2623655",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+                        "text": "@Jasbir Deo",
+                        "accessLevel": ""
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " Got it! Thanks Jas"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-11T12:57:37.665+0000",
+            "updated": "2026-02-11T12:57:37.665+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2623658",
+            "id": "2623658",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+                        "text": "@Rajendra Das",
+                        "accessLevel": "",
+                        "localId": "8ebe707c-4c3f-4f95-95ad-37f8cbccfa02"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " - Jas met with Abhishek. R&A will source directly from Snowflake. There is no change required on Engineering team. "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "OK to close this one out "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:1241594d-8479-4007-9f72-3330c703cda6",
+                        "text": "@Daniel Pepermans",
+                        "accessLevel": "",
+                        "localId": "71a33e8d-ec39-42ed-90f1-d5d49c174be9"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " ?"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-11T12:58:30.143+0000",
+            "updated": "2026-02-11T12:58:30.143+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2625501",
+            "id": "2625501",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+                        "text": "@Vincent Dapolito",
+                        "accessLevel": ""
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " Fab, that's what he has confirmed with me too!!"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-13T16:23:21.309+0000",
+            "updated": "2026-02-13T16:23:21.309+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2631355",
+            "id": "2631355",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+                        "text": "@Rajendra Das",
+                        "accessLevel": "",
+                        "localId": "615a9bc3-f4f8-460e-ad7d-455d487e5356"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " - Hey Raj, please can you take a copy of the February close data from Prod and insert it into these tables for me - this will allow the TAGETIK team to test the ingestion and calculations downstream.  Let me knwo if you have any questions.  Thanks"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-23T11:10:02.856+0000",
+            "updated": "2026-02-23T11:10:02.856+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2631357",
+            "id": "2631357",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+                        "text": "@Vincent Dapolito",
+                        "accessLevel": "",
+                        "localId": "03871dd8-4918-41d4-bde4-983d83ff987e"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " can you help me understand which environments these new tables are available in please?"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-23T11:10:45.461+0000",
+            "updated": "2026-02-23T11:10:45.461+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2631366",
+            "id": "2631366",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+                        "text": "@Vincent Dapolito",
+                        "accessLevel": "",
+                        "localId": "2379f1af-605c-405e-bd73-b9f14245323f"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+                        "text": "@Rajendra Das",
+                        "accessLevel": "",
+                        "localId": "194d19cd-23f1-40dd-9151-eb9f68e2b9de"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:1241594d-8479-4007-9f72-3330c703cda6",
+                        "text": "@Daniel Pepermans",
+                        "accessLevel": "",
+                        "localId": "e0b38613-8b67-4533-b505-0ae21afcc82f"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Hi All, Just for clarity - AC1 and AC2 are STILL required - only AC3 has been removed for the RnA team.  These new tables are fundamental for the MuleSoft and TAKETIK Integration!!  If there is any confusion, please let’s get some time in the diary."
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-23T11:19:08.297+0000",
+            "updated": "2026-02-23T11:19:08.297+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2632173",
+            "id": "2632173",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "accountId": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "emailAddress": "rajendra.das@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "24x24": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "16x16": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "32x32": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png"
+              },
+              "displayName": "Rajendra Das",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Hi "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+                        "text": "@Jasbir Deo",
+                        "accessLevel": "",
+                        "localId": "34242d63-ebd6-4612-897e-a8451d1a16da"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " - I’ve loaded the February close data from prod to the DEV01 DB into these 2 new tables. Please find the count comparisons bellow. Thanks "
+                    }
+                  ]
+                },
+                {
+                  "type": "mediaSingle",
+                  "attrs": {
+                    "width": 459,
+                    "widthType": "pixel",
+                    "layout": "align-start"
+                  },
+                  "content": [
+                    {
+                      "type": "media",
+                      "attrs": {
+                        "type": "file",
+                        "id": "fbfc5f3a-0e29-4301-9bed-6a00c8ac3cc9",
+                        "alt": "image-20260224-093308.png",
+                        "collection": "",
+                        "height": 667,
+                        "width": 1266
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "accountId": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "emailAddress": "rajendra.das@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "24x24": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "16x16": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "32x32": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png"
+              },
+              "displayName": "Rajendra Das",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-24T09:33:27.594+0000",
+            "updated": "2026-02-24T09:33:27.594+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2632379",
+            "id": "2632379",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+                        "text": "@Rajendra Das",
+                        "accessLevel": ""
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " Thank you, TAGETIK team will be ingesting and testing this now."
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-24T11:03:44.572+0000",
+            "updated": "2026-02-24T11:03:44.572+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2632505",
+            "id": "2632505",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+                        "text": "@Jasbir Deo",
+                        "accessLevel": ""
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " Thanks all. Once TAGETIK team ingests and tests, will we know if Miguel and team have proper access to the tables at that point?"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-24T13:41:26.220+0000",
+            "updated": "2026-02-24T13:41:26.220+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2632850",
+            "id": "2632850",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Do we know who from Tagetik team is handling the ingest/test bit "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+                        "text": "@Rajendra Das",
+                        "accessLevel": "",
+                        "localId": "f4ba8868-9f19-43ec-8159-9261bac5d551"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+                        "text": "@Jasbir Deo",
+                        "accessLevel": "",
+                        "localId": "df35587f-5c26-4e90-ad31-b93fd51d6028"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " ?"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-24T18:53:54.110+0000",
+            "updated": "2026-02-24T18:53:54.110+0000",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment",
+        "maxResults": 13,
+        "total": 13,
+        "startAt": 0
+      },
+      "issuelinks": [],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+        "name": "Highest",
+        "id": "1"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
+        "name": "In Progress",
+        "id": "3",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
+          "id": 4,
+          "key": "indeterminate",
+          "colorName": "yellow",
+          "name": "In Progress"
+        }
+      },
+      "labels": [
+        "Code_Complete"
+      ]
+    }
+  }
+}

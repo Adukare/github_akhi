@@ -62,7 +62,7 @@ Feature: API - ST-241 - Salesforce Mastered Contact (Internal) Integration
 
   @ST-241 @ST-241-API-002 @negative @integration @api @internal_contact @dataverse_id_gate
   Scenario: API - Do not create internal contact when parent Account has no Dataverse ID
-    Given I have a parent Account in Salesforce with Status "New" and Dataverse_ID__c as null
+    Given I have a parent Account in Salesforce with Status "Prospect" and Dataverse_ID__c as null
     And I have captured the Account SalesforceID
     And I have a Salesforce User with Azure_AD_Object_ID__c populated
     When I add an AccountTeamMember to the Account via API with:

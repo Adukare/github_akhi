@@ -37,6 +37,7 @@ Feature: API - SF-575 - Validate Dataverse values in Custom Metadata
 
   Background:
     Given I have a valid Salesforce API token
+    And I have a valid Salesforce API token with Custom Metadata access
 
   # ══════════════════════════════════════════════════════════════════════════
   # CUSTOM METADATA QUERY VERIFICATION

@@ -3,7 +3,7 @@
  * Mirrors the Salesforce API step definitions pattern
  */
 
-import { Given, When, Then } from '@cucumber/cucumber';
+import { Given, When, Then, DataTable } from '@cucumber/cucumber';
 import { AutomationWorld } from '../../../hooks/world';
 import { DynamicsAPIClient } from '../../../api-clients/dynamics/DynamicsAPIClient';
 import { logger } from '../../../utils/logger';
@@ -178,6 +178,26 @@ Given('I have created a Dynamics account with name {string}', async function (th
     logger.error(`Failed to create Dynamics account: ${error.message}`);
     throw error;
   }
+});
+
+Given('I have created a Dynamics Account with:', async function (this: AutomationWorld, dataTable: DataTable) {
+  const apiClient = this.testContext.apiClient as DynamicsAPIClient;
+  if (!apiClient) {
+    throw new Error('Dynamics API client not initialized. Ensure "Given I have a valid Dynamics 365 API token" is executed first.');
+  }
+  const row = dataTable.hashes()[0];
+  if (!row) throw new Error('Dynamics Account table must have at least one data row.');
+  const payload: Record<string, string> = {};
+  if (row['name'] != null) payload.name = String(row['name']);
+  if (row['accountnumber'] != null) payload.accountnumber = String(row['accountnumber']);
+  if (row['telephone1'] != null) payload.telephone1 = String(row['telephone1']);
+  if (!payload.name) throw new Error('Dynamics Account table must include name.');
+  const result = await apiClient.createAccount(payload);
+  const accountId = result.accountid || result.id;
+  this.testContext.accountId = accountId;
+  this.testContext.accountName = payload.name;
+  this.testContext.dynamicsAccount = { accountid: accountId, name: payload.name, accountnumber: payload.accountnumber, telephone1: payload.telephone1 };
+  logger.info(`Dynamics Account created: ${accountId} (${payload.name})`);
 });
 
 Then('the account should be created successfully', async function (this: AutomationWorld) {

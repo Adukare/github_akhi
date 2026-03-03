@@ -18,7 +18,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as readline from 'readline';
-import { JiraClient } from '../src/integrations/jira/client';
+import { JiraClient, JiraIssue } from '../src/integrations/jira/client';
 import { config } from '../src/config/config';
 import { logger } from '../src/utils/logger';
 
@@ -81,11 +81,11 @@ function promptUser(question: string): Promise<string> {
 /**
  * Append work items to jira-work-items.txt file
  */
-function appendWorkItemsToFile(workItems: any[], existingKeys: Set<string>): void {
+function appendWorkItemsToFile(workItems: JiraIssue[], existingKeys: Set<string>): void {
   const filePath = path.resolve(process.cwd(), WORK_ITEMS_FILE);
   
   // Filter out work items that already exist
-  const newWorkItems = workItems.filter(issue => {
+  const newWorkItems = workItems.filter((issue: JiraIssue) => {
     const issueKey = issue.key.toUpperCase();
     return !existingKeys.has(issueKey);
   });
@@ -97,7 +97,7 @@ function appendWorkItemsToFile(workItems: any[], existingKeys: Set<string>): voi
 
   // Prepare content to append (only work item IDs)
   const linesToAppend: string[] = [];
-  newWorkItems.forEach(issue => {
+  newWorkItems.forEach((issue: JiraIssue) => {
     linesToAppend.push(issue.key);
   });
 
@@ -111,7 +111,7 @@ function appendWorkItemsToFile(workItems: any[], existingKeys: Set<string>): voi
 /**
  * Append selected work items to jira-work-items.txt file
  */
-function appendSelectedWorkItems(selectedItems: any[]): void {
+function appendSelectedWorkItems(selectedItems: JiraIssue[]): void {
   if (selectedItems.length === 0) {
     logger.info('⚠️  No items selected to add');
     return;
@@ -121,7 +121,7 @@ function appendSelectedWorkItems(selectedItems: any[]): void {
   
   // Prepare content to append (only work item IDs)
   const linesToAppend: string[] = [];
-  selectedItems.forEach(issue => {
+  selectedItems.forEach((issue: JiraIssue) => {
     linesToAppend.push(issue.key);
   });
 
@@ -160,7 +160,8 @@ async function findMissingWorkItems(): Promise<void> {
     logger.info(`🔎 Searching JIRA with JQL: ${jql}`);
     
     // Fetch work items from JIRA
-    const jiraIssues = await jiraClient.searchIssues(jql);
+    const searchResult = await jiraClient.searchIssues(jql);
+    const jiraIssues: JiraIssue[] = searchResult.issues;
     
     logger.info(`✅ Found ${jiraIssues.length} work items in JIRA`);
     
@@ -173,10 +174,10 @@ async function findMissingWorkItems(): Promise<void> {
     
     // Debug: Show some items from file for verification
     logger.debug(`Sample file work items: ${fileWorkItems.slice(0, 5).join(', ')}`);
-    logger.debug(`Sample JIRA work items: ${jiraIssues.slice(0, 5).map(i => i.key).join(', ')}`);
+    logger.debug(`Sample JIRA work items: ${jiraIssues.slice(0, 5).map((i: JiraIssue) => i.key).join(', ')}`);
     
     // Find missing work items
-    const missingWorkItems = jiraIssues.filter(issue => {
+    const missingWorkItems = jiraIssues.filter((issue: JiraIssue) => {
       const issueKey = issue.key.toUpperCase();
       const isMissing = !fileWorkItemsSet.has(issueKey);
       if (!isMissing) {
@@ -199,7 +200,7 @@ async function findMissingWorkItems(): Promise<void> {
       console.log('\n📋 Missing Work Items:');
       console.log('-'.repeat(80));
       
-      missingWorkItems.forEach((issue, index) => {
+      missingWorkItems.forEach((issue: JiraIssue, index: number) => {
         const status = issue.fields.status.name;
         const summary = issue.fields.summary || 'No summary';
         console.log(`${index + 1}. ${issue.key} - ${summary}`);
@@ -242,13 +243,13 @@ async function findMissingWorkItems(): Promise<void> {
             console.log('\n⚠️  No valid work item keys provided');
           } else {
             // Create a map for quick lookup
-            const missingItemsMap = new Map<string, any>();
-            missingWorkItems.forEach(issue => {
+            const missingItemsMap = new Map<string, JiraIssue>();
+            missingWorkItems.forEach((issue: JiraIssue) => {
               missingItemsMap.set(issue.key.toUpperCase(), issue);
             });
             
             // Find requested items that are actually missing
-            const selectedItems: any[] = [];
+            const selectedItems: JiraIssue[] = [];
             const invalidKeys: string[] = [];
             
             requestedKeys.forEach(key => {

@@ -8,11 +8,13 @@
  * 3. Generate step definitions for missing steps
  * 
  * Usage:
- *   npm run process:new-qa-items                    # Process all new items
+ *   npm run process:new-qa-items                    # Process all new items (default: mode 3)
  *   npm run process:new-qa-items -- SF-600         # Process specific item
  *   npm run process:new-qa-items -- --dry-run      # Show what would be done
  *   npm run process:new-qa-items -- --steps-only   # Only generate step definitions
  *   npm run process:new-qa-items -- --overwrite    # Overwrite existing feature files
+ *   npm run process:new-qa-items -- --mode 4       # Use Risk-Based Testing (RBT) mode
+ *   npm run process:new-qa-items -- --mode=4 SF-600 # RBT mode for specific item
  */
 
 import * as fs from 'fs';
@@ -127,7 +129,8 @@ async function queryQAWorkItems(jiraClient: JiraClient, projectKey: string): Pro
   const jql = `project = ${projectKey} AND issuetype = Story AND status IN ("Ready for QA", "In QA") ORDER BY key ASC`;
   
   logger.info(`🔍 Querying Jira with JQL: ${jql}`);
-  const issues = await jiraClient.searchIssues(jql);
+  const searchResult = await jiraClient.searchIssues(jql);
+  const issues = searchResult.issues;
   logger.info(`✅ Found ${issues.length} work items in QA queue`);
   
   return issues;
@@ -138,10 +141,11 @@ async function queryQAWorkItems(jiraClient: JiraClient, projectKey: string): Pro
  */
 async function generateFeatureFiles(
   workItemKey: string,
-  overwrite: boolean = false
+  overwrite: boolean = false,
+  mode: 1 | 2 | 3 | 4 = 3
 ): Promise<{ uiGenerated: boolean; apiGenerated: boolean; error?: string }> {
   try {
-    const generator = new FeatureGenerator();
+    const generator = new FeatureGenerator('src/features', mode);
     
     // Check if files exist
     const existing = findFeatureFiles(workItemKey);
@@ -261,6 +265,7 @@ async function processWorkItem(
     dryRun: boolean;
     stepsOnly: boolean;
     overwrite: boolean;
+    mode: 1 | 2 | 3 | 4;
   }
 ): Promise<ProcessingResult> {
   const result: ProcessingResult = {
@@ -288,9 +293,9 @@ async function processWorkItem(
       return result;
     }
     
-    // Generate feature files if needed
-    if (!options.stepsOnly && workItem.needsFeatureGeneration) {
-      const featureResult = await generateFeatureFiles(workItem.key, options.overwrite);
+    // Generate feature files if needed (or when overwrite requested)
+    if (!options.stepsOnly && (workItem.needsFeatureGeneration || options.overwrite)) {
+      const featureResult = await generateFeatureFiles(workItem.key, options.overwrite, options.mode);
       result.uiFeatureGenerated = featureResult.uiGenerated;
       result.apiFeatureGenerated = featureResult.apiGenerated;
       
@@ -401,7 +406,37 @@ async function main() {
   const dryRun = args.includes('--dry-run') || args.includes('-d');
   const stepsOnly = args.includes('--steps-only') || args.includes('-s');
   const overwrite = args.includes('--overwrite') || args.includes('-o');
-  const specificItems = args.filter(arg => !arg.startsWith('--') && !arg.startsWith('-'));
+
+  // Mode selection (1: User Only, 2: User + Augmentation, 3: Generator Only, 4: Risk-Based Testing)
+  let generationMode: 1 | 2 | 3 | 4 = 3;
+  const modeIndex = args.findIndex(arg => arg === '--mode' || arg.startsWith('--mode='));
+  if (modeIndex !== -1) {
+    const modeArg = args[modeIndex];
+    const modeValue = modeArg.includes('=') ? modeArg.split('=')[1] : args[modeIndex + 1];
+    const modeNum = parseInt(modeValue, 10);
+    if (modeNum === 1 || modeNum === 2 || modeNum === 3 || modeNum === 4) {
+      generationMode = modeNum as 1 | 2 | 3 | 4;
+    }
+  } else if (process.env.FEATURE_GENERATOR_MODE) {
+    const envMode = parseInt(process.env.FEATURE_GENERATOR_MODE, 10);
+    if (envMode === 1 || envMode === 2 || envMode === 3 || envMode === 4) {
+      generationMode = envMode as 1 | 2 | 3 | 4;
+    }
+  }
+
+  const modeNames: Record<number, string> = {
+    1: 'User Scenarios Only',
+    2: 'User Scenarios + Augmentation',
+    3: 'Generator Only',
+    4: 'Risk-Based Testing (RBT)',
+  };
+  logger.info(`📋 Generation Mode: ${generationMode} - ${modeNames[generationMode]}\n`);
+
+  const specificItems = args.filter(arg => 
+    !arg.startsWith('--') && 
+    !arg.startsWith('-') &&
+    !(modeIndex !== -1 && !args[modeIndex].includes('=') && args.indexOf(arg) === modeIndex + 1)
+  );
   
   if (dryRun) {
     logger.info('🔍 DRY RUN MODE: No changes will be made\n');
@@ -477,6 +512,7 @@ async function main() {
         dryRun,
         stepsOnly,
         overwrite,
+        mode: generationMode,
       });
       
       summary.results.push(result);

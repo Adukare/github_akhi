@@ -1,34 +1,27 @@
-import { When, Then } from '@cucumber/cucumber';
+import { Given, When, Then, DataTable } from '@cucumber/cucumber';
 import { AutomationWorld } from '../../../hooks/world';
 import { SalesforceAPIClient } from '../../../api-clients/salesforce/SalesforceAPIClient';
 import { logger } from '../../../utils/logger';
 
-When('I create an account with name {string}', async function (this: AutomationWorld, accountName: string) {
+Given('I have created a Salesforce Account with:', async function (this: AutomationWorld, dataTable: DataTable) {
   const apiClient = this.testContext.apiClient as SalesforceAPIClient;
   if (!apiClient) {
     throw new Error('API client not initialized. Ensure "Given I have a valid Salesforce API token" step is executed first.');
   }
-
-  try {
-    // CRITICAL: Type is REQUIRED - always set it
-    const result = await apiClient.createAccount({ 
-      Name: accountName,
-      Type: 'Agency', // Type is REQUIRED - set default
-    });
-    this.testContext.lastResponse = { status: () => 201, json: async () => result };
-    this.testContext.accountId = result.id;
-    this.testContext.accountName = accountName;
-    this.testContext.accountCreatedViaAPI = true; // Mark as API-created - Type cannot be changed
-    logger.info(`Account created with ID: ${result.id} (Type: Agency)`);
-    logger.info(`⚠️  Note: Type cannot be changed on API-created accounts`);
-  } catch (error: any) {
-    this.testContext.lastError = error;
-    this.testContext.lastResponse = {
-      status: () => error.status || 400,
-      json: async () => ({ error: error.message })
-    };
-    throw error;
-  }
+  const row = dataTable.hashes()[0];
+  if (!row) throw new Error('Salesforce Account table must have at least one data row.');
+  const payload: Record<string, any> = {};
+  if (row['Name'] != null) payload.Name = row['Name'];
+  if (row['Type'] != null) payload.Type = row['Type'];
+  if (row['Industry'] != null) payload.Industry = row['Industry'];
+  if (!payload.Name) throw new Error('Salesforce Account table must include Name.');
+  if (!payload.Type) payload.Type = 'Agency';
+  const result = await apiClient.createAccount(payload);
+  this.testContext.accountId = result.id;
+  this.testContext.accountName = payload.Name;
+  this.testContext.salesforceAccount = { Id: result.id, Name: payload.Name, Type: payload.Type, Industry: payload.Industry };
+  this.testContext.accountCreatedViaAPI = true;
+  logger.info(`Salesforce Account created: ${result.id} (${payload.Name}, Type: ${payload.Type})`);
 });
 
 // Removed: 'I create an account with name ""' - covered by 'I create an account with name {string}'

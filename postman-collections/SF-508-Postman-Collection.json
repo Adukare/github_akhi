@@ -229,7 +229,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"API Test Opportunity\",\n  \"AccountId\": \"{{account_id}}\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2026-12-31\",\n  \"Win_reason_details__c\": \"Custom win reason details for API testing\"\n}"
+              "raw": "{\n  \"Name\": \"API Test Opportunity\",\n  \"AccountId\": \"{{account_id}}\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2026-12-31\",\n  \"Win_reason_details__c\": \"Custom win reason details for API testing\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
@@ -245,7 +245,7 @@
                 ""
               ]
             },
-            "description": "Create Opportunity with Win_reason_details__c field populated\n\n**Test:** SF-508-API-002\n**Fields:**\n- Name: API Test Opportunity\n- AccountId: Required (from previous request)\n- StageName: Prospecting\n- CloseDate: 2026-12-31\n- Win_reason_details__c: Custom win reason details"
+            "description": "Create Opportunity with Win_reason_details__c field populated\n\n**Test:** SF-508-API-002\n**Fields:**\n- Name: API Test Opportunity\n- AccountId: Required (from previous request)\n- StageName: Pipeline\n- CloseDate: 2026-12-31\n- Win_reason_details__c: Custom win reason details"
           },
           "response": []
         },
@@ -596,7 +596,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"Invalid Test\",\n  \"AccountId\": \"{{account_id}}\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2026-12-31\",\n  \"Win_reason_details__c\": \"INVALID_VALUE_###\"\n}"
+              "raw": "{\n  \"Name\": \"Invalid Test\",\n  \"AccountId\": \"{{account_id}}\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2026-12-31\",\n  \"Win_reason_details__c\": \"INVALID_VALUE_###\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",
@@ -663,7 +663,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"Name\": \"Opportunity Without Win Reason Details\",\n  \"AccountId\": \"{{account_id}}\",\n  \"StageName\": \"Prospecting\",\n  \"CloseDate\": \"2026-12-31\"\n}"
+              "raw": "{\n  \"Name\": \"Opportunity Without Win Reason Details\",\n  \"AccountId\": \"{{account_id}}\",\n  \"StageName\": \"Pipeline\",\n  \"CloseDate\": \"2026-12-31\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/services/data/{{api_version}}/sobjects/Opportunity/",

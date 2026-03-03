@@ -1,0 +1,253 @@
+﻿Accelins_CurrencyCode__c,Alpha2_Code__c,Alpha3_Code__c,Business_Area_Name__c,Dataverse_ID__c,Distribution_Region_Name__c,ISO_Number__c,Name,Status__c,UNSD_Region__c,UNSD_Sub_region__c
+AFN,AF,AFG,Asia,CD6021FE-80CF-EB11-BACC-000D3AD63AA8,Asia,4,Afghanistan,Active,Asia,Southern Asia
+EUR,AX,ALA,Europe,CE6021FE-80CF-EB11-BACC-000D3AD63AA8,EU,248,Aland Islands,Active,Europe,Northern Europe
+ALL,AL,ALB,Europe,CF6021FE-80CF-EB11-BACC-000D3AD63AA8,EU,8,Albania,Active,Europe,Southern Europe
+DZD,DZ,DZA,Africa,D06021FE-80CF-EB11-BACC-000D3AD63AA8,Africa,12,Algeria,Active,Africa,Northern Africa
+USD,AS,ASM,Oceania,D16021FE-80CF-EB11-BACC-000D3AD63AA8,Oceania,16,American Samoa,Active,Oceania,Polynesia
+EUR,AD,AND,Europe,D26021FE-80CF-EB11-BACC-000D3AD63AA8,EU,20,Andorra,Active,Europe,Southern Europe
+AOA,AO,AGO,Africa,D36021FE-80CF-EB11-BACC-000D3AD63AA8,Africa,24,Angola,Active,Africa,Sub-Saharan Africa
+XCD,AI,AIA,The Caribbean,D46021FE-80CF-EB11-BACC-000D3AD63AA8,Americas,660,Anguilla,Active,Americas,Latin America and the Caribbean
+XCD,AG,ATG,The Caribbean,D56021FE-80CF-EB11-BACC-000D3AD63AA8,Americas,28,Antigua and Barbuda,Active,Americas,Latin America and the Caribbean
+ARS,AR,ARG,South America,D66021FE-80CF-EB11-BACC-000D3AD63AA8,Americas,32,Argentina,Active,Americas,Latin America and the Caribbean
+AMD,AM,ARM,Europe,D76021FE-80CF-EB11-BACC-000D3AD63AA8,Asia,51,Armenia,Active,Asia,Western Asia
+AWG,AW,ABW,The Caribbean,D86021FE-80CF-EB11-BACC-000D3AD63AA8,Americas,533,Aruba,Active,Americas,Latin America and the Caribbean
+AUD,AU,AUS,Oceania,D96021FE-80CF-EB11-BACC-000D3AD63AA8,Oceania,36,Australia,Active,Oceania,Australia and New Zealand
+EUR,AT,AUT,Europe,DA6021FE-80CF-EB11-BACC-000D3AD63AA8,EU,40,Austria,Active,Europe,Western Europe
+AZN,AZ,AZE,Asia,DB6021FE-80CF-EB11-BACC-000D3AD63AA8,Asia,31,Azerbaijan,Active,Asia,Western Asia
+BSD,BS,BHS,The Caribbean,DC6021FE-80CF-EB11-BACC-000D3AD63AA8,Americas,44,Bahamas,Active,Americas,Latin America and the Caribbean
+BHD,BH,BHR,Middle East,DD6021FE-80CF-EB11-BACC-000D3AD63AA8,Asia,48,Bahrain,Active,Asia,Western Asia
+BDT,BD,BGD,Asia,DE6021FE-80CF-EB11-BACC-000D3AD63AA8,Asia,50,Bangladesh,Active,Asia,Southern Asia
+BBD,BB,BRB,The Caribbean,DF6021FE-80CF-EB11-BACC-000D3AD63AA8,Caribbean,52,Barbados,Active,Americas,Latin America and the Caribbean
+BYR,BY,BLR,Europe,E06021FE-80CF-EB11-BACC-000D3AD63AA8,EU,112,Belarus,Active,Europe,Eastern Europe
+EUR,BE,BEL,Europe,E16021FE-80CF-EB11-BACC-000D3AD63AA8,EU,56,Belgium,Active,Europe,Western Europe
+BZD,BZ,BLZ,Central America,E26021FE-80CF-EB11-BACC-000D3AD63AA8,Americas,84,Belize,Active,Americas,Latin America and the Caribbean
+XOF,BJ,BEN,Africa,E36021FE-80CF-EB11-BACC-000D3AD63AA8,Africa,204,Benin,Active,Africa,Sub-Saharan Africa
+BMD,BM,BMU,North America,E46021FE-80CF-EB11-BACC-000D3AD63AA8,Caribbean,60,Bermuda,Active,Americas,Northern America
+BTN,BT,BTN,Asia,E56021FE-80CF-EB11-BACC-000D3AD63AA8,Asia,64,Bhutan,Active,Asia,Southern Asia
+BOB,BO,BOL,South America,EB6021FE-80CF-EB11-BACC-000D3AD63AA8,Americas,68,Bolivia,Active,Americas,Latin America and the Caribbean
+BAM,BA,BIH,Europe,EE6021FE-80CF-EB11-BACC-000D3AD63AA8,EU,70,Bosnia and Herzegovina,Active,Europe,Southern Europe
+BWP,BW,BWA,Africa,F86021FE-80CF-EB11-BACC-000D3AD63AA8,Africa,72,Botswana,Active,Africa,Sub-Saharan Africa
+NOK,BV,BVT,Antarctica,086121FE-80CF-EB11-BACC-000D3AD63AA8,Americas,74,Bouvet island,Active,Americas,Latin America and the Caribbean
+BRL,BR,BRA,South America,0F6121FE-80CF-EB11-BACC-000D3AD63AA8,Americas,76,Brazil,Active,Americas,Latin America and the Caribbean
+USD,IO,IOT,Asia,166121FE-80CF-EB11-BACC-000D3AD63AA8,Africa,86,British Indian Ocean Territory,Active,Africa,Sub-Saharan Africa
+BND,BN,BRN,Asia,1D6121FE-80CF-EB11-BACC-000D3AD63AA8,Asia,96,Brunei,Active,Asia,South-eastern Asia
+BGN,BG,BGR,Europe,206121FE-80CF-EB11-BACC-000D3AD63AA8,EU,100,Bulgaria,Active,Europe,Eastern Europe
+XOF,BF,BFA,Africa,266121FE-80CF-EB11-BACC-000D3AD63AA8,Africa,854,Burkina Faso,Active,Africa,Sub-Saharan Africa
+BIF,BI,BDI,Africa,296121FE-80CF-EB11-BACC-000D3AD63AA8,Africa,108,Burundi,Active,Africa,Sub-Saharan Africa
+KHR,KH,KHM,Asia,2F6121FE-80CF-EB11-BACC-000D3AD63AA8,Asia,116,Cambodia,Active,Asia,South-eastern Asia
+XAF,CM,CMR,Africa,336121FE-80CF-EB11-BACC-000D3AD63AA8,Africa,120,Cameroon,Active,Africa,Sub-Saharan Africa
+CAD,CA,CAN,North America,376121FE-80CF-EB11-BACC-000D3AD63AA8,CA,124,Canada,Active,Americas,Northern America
+CVE,CV,CPV,Africa,3E6121FE-80CF-EB11-BACC-000D3AD63AA8,Africa,132,Cape Verde,Active,Africa,Sub-Saharan Africa
+KYD,KY,CYM,The Caribbean,416121FE-80CF-EB11-BACC-000D3AD63AA8,Americas,136,Cayman Islands,Active,Americas,Latin America and the Caribbean
+XAF,CF,CAF,Africa,486121FE-80CF-EB11-BACC-000D3AD63AA8,Africa,140,Central African Republic,Active,Africa,Sub-Saharan Africa
+XAF,TD,TCD,Africa,4D6121FE-80CF-EB11-BACC-000D3AD63AA8,Africa,148,Chad,Active,Africa,Sub-Saharan Africa
+CLP,CL,CHL,South America,4F6121FE-80CF-EB11-BACC-000D3AD63AA8,Americas,152,Chile,Active,Americas,Latin America and the Caribbean
+CNY,CN,CHN,Asia,506121FE-80CF-EB11-BACC-000D3AD63AA8,Asia,156,China,Active,Asia,Eastern Asia
+AUD,CX,CXR,Oceania,516121FE-80CF-EB11-BACC-000D3AD63AA8,Oceania,162,Christmas Island,Active,Oceania,Australia and New Zealand
+AUD,CC,CCK,Oceania,546121FE-80CF-EB11-BACC-000D3AD63AA8,Oceania,166,Cocos (keeling) islands,Active,Oceania,Australia and New Zealand
+COP,CO,COL,South America,556121FE-80CF-EB11-BACC-000D3AD63AA8,Americas,170,Colombia,Active,Americas,Latin America and the Caribbean
+KMF,KM,COM,Africa,566121FE-80CF-EB11-BACC-000D3AD63AA8,Africa,174,Comoros,Active,Africa,Sub-Saharan Africa
+XAF,CG,COG,Africa,576121FE-80CF-EB11-BACC-000D3AD63AA8,Africa,178,Congo,Active,Africa,Sub-Saharan Africa
+NZD,CK,COK,Oceania,586121FE-80CF-EB11-BACC-000D3AD63AA8,Oceania,184,Cook Islands,Active,Oceania,Polynesia
+CRC,CR,CRI,Central America,596121FE-80CF-EB11-BACC-000D3AD63AA8,Americas,188,Costa Rica,Active,Americas,Latin America and the Caribbean
+XOF,CI,CIV,Africa,720D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,384,Cote d'Ivoire,Active,Africa,Sub-Saharan Africa
+HRK,HR,HRV,Europe,750D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,191,Croatia,Active,Europe,Southern Europe
+CUC,CU,CUB,The Caribbean,770D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,192,Cuba,Active,Americas,Latin America and the Caribbean
+EUR,CY,CYP,Europe,7C0D1C04-81CF-EB11-BACC-000D3AD63AA8,Asia,196,Cyprus,Active,Asia,Western Asia
+CZK,CZ,CZE,Europe,830D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,203,Czech Republic,Active,Europe,Eastern Europe
+KPW,KP,PRK,Asia,8E0D1C04-81CF-EB11-BACC-000D3AD63AA8,Asia,408,Democratic People's Republic Of Korea,Active,Asia,Eastern Asia
+CDF,CD,COD,Africa,910D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,180,Democratic Republic Of The Congo,Active,Africa,Sub-Saharan Africa
+DKK,DK,DNK,Europe,990D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,208,Denmark,Active,Europe,Northern Europe
+DJF,DJ,DJI,Africa,9E0D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,262,Djibouti,Active,Africa,Sub-Saharan Africa
+XCD,DM,DMA,The Caribbean,A40D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,212,Dominica,Active,Americas,Latin America and the Caribbean
+DOP,DO,DOM,The Caribbean,A80D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,214,Dominican Republic,Active,Americas,Latin America and the Caribbean
+USD,EC,ECU,South America,AB0D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,218,Ecuador,Active,Americas,Latin America and the Caribbean
+EGP,EG,EGY,Africa,AF0D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,818,Egypt,Active,Africa,Northern Africa
+SVC,SV,SLV,Central America,B30D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,222,El Salvador,Active,Americas,Latin America and the Caribbean
+XAF,GQ,GNQ,Africa,B60D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,226,Equatorial Guinea,Active,Africa,Sub-Saharan Africa
+ERN,ER,ERI,Africa,BB0D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,232,Eritrea,Active,Africa,Sub-Saharan Africa
+EEK,EE,EST,Europe,BE0D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,233,Estonia,Active,Europe,Northern Europe
+ETB,ET,ETH,Africa,C00D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,231,Ethiopia,Active,Africa,Sub-Saharan Africa
+EUR,EU,EUR,Europe,C20D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,0,European Union,Active,,
+FKP,FK,FLK,South America,C60D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,238,Falkland Islands (Malvinas),Active,Americas,Latin America and the Caribbean
+DKK,FO,FRO,Europe,C90D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,234,Faroe Islands,Active,Europe,Northern Europe
+FJD,FJ,FJI,Oceania,CD0D1C04-81CF-EB11-BACC-000D3AD63AA8,Oceania,242,Fiji,Active,Oceania,Melanesia
+EUR,FI,FIN,Europe,CE0D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,246,Finland,Active,Europe,Northern Europe
+EUR,FR,FRA,Europe,CF0D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,250,France,Active,Europe,Western Europe
+EUR,GF,GUF,South America,D10D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,254,French Guiana,Active,Americas,Latin America and the Caribbean
+XPF,PF,PYF,Oceania,D30D1C04-81CF-EB11-BACC-000D3AD63AA8,Oceania,258,French Polynesia,Active,Oceania,Polynesia
+EUR,TF,ATF,Antarctica,D50D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,260,French Southern Territories,Active,Africa,Sub-Saharan Africa
+XAF,GA,GAB,Africa,D60D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,266,Gabon,Active,Africa,Sub-Saharan Africa
+GEL,GE,GEO,Europe,D80D1C04-81CF-EB11-BACC-000D3AD63AA8,Asia,268,Georgia,Active,Asia,Western Asia
+EUR,DE,DEU,Europe,DC0D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,276,Germany,Active,Europe,Western Europe
+GHS,GH,GHA,Africa,DE0D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,288,Ghana,Active,Africa,Sub-Saharan Africa
+GIP,GI,GIB,Europe,E10D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,292,Gibraltar,Active,Europe,Southern Europe
+EUR,GR,GRC,Europe,E40D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,300,Greece,Active,Europe,Southern Europe
+DKK,GL,GRL,Europe,E50D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,304,Greenland,Active,Americas,Northern America
+XCD,GD,GRD,The Caribbean,E80D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,308,Grenada,Active,Americas,Latin America and the Caribbean
+EUR,GP,GLP,The Caribbean,E90D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,312,Guadeloupe,Active,Americas,Latin America and the Caribbean
+USD,GU,GUM,Oceania,EB0D1C04-81CF-EB11-BACC-000D3AD63AA8,Oceania,316,Guam,Active,Oceania,Micronesia
+GTQ,GT,GTM,Central America,ED0D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,320,Guatemala,Active,Americas,Latin America and the Caribbean
+GBP,GG,GGY,Europe,EE0D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,826,Guernsey,Active,Europe,Northern Europe
+GNF,GN,GIN,Africa,F10D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,324,Guinea,Active,Africa,Sub-Saharan Africa
+GWP,GW,GNB,Africa,F20D1C04-81CF-EB11-BACC-000D3AD63AA8,Africa,624,Guinea-bissau,Active,Africa,Sub-Saharan Africa
+GYD,GY,GUY,South America,F30D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,328,Guyana,Active,Americas,Latin America and the Caribbean
+HTG,HT,HTI,The Caribbean,F40D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,332,Haiti,Active,Americas,Latin America and the Caribbean
+AUD,HM,HMD,Antarctica,F60D1C04-81CF-EB11-BACC-000D3AD63AA8,Oceania,334,Heard Island and McDonald Islands,Active,Oceania,Australia and New Zealand
+EUR,VA,VAT,Europe,F80D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,336,Holy See (Vatican City State),Active,Europe,Southern Europe
+HNL,HN,HND,Central America,F90D1C04-81CF-EB11-BACC-000D3AD63AA8,Americas,340,Honduras,Active,Americas,Latin America and the Caribbean
+HKD,HK,HKG,Asia,FA0D1C04-81CF-EB11-BACC-000D3AD63AA8,Asia,344,Hong Kong,Active,Asia,Eastern Asia
+HUF,HU,HUN,Europe,FB0D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,348,Hungary,Active,Europe,Eastern Europe
+ISK,IS,ISL,Europe,FC0D1C04-81CF-EB11-BACC-000D3AD63AA8,EU,352,Iceland,Active,Europe,Northern Europe
+INR,IN,IND,Asia,F7A21E05-81CF-EB11-BACC-000D3A7FD928,Asia,356,India,Active,Asia,Southern Asia
+IDR,ID,IDN,Asia,F9A21E05-81CF-EB11-BACC-000D3A7FD928,Asia,360,Indonesia,Active,Asia,South-eastern Asia
+IQD,IQ,IRQ,Middle East,FBA21E05-81CF-EB11-BACC-000D3A7FD928,Asia,368,Iraq,Active,Asia,Western Asia
+EUR,IE,IRL,Europe,FEA21E05-81CF-EB11-BACC-000D3A7FD928,UK,372,Ireland,Active,Europe,Northern Europe
+IMP,IM,IMN,Europe,00A31E05-81CF-EB11-BACC-000D3A7FD928,EU,833,Isle of Man,Active,Europe,Northern Europe
+ILS,IL,ISR,Europe,01A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,376,Israel,Active,Asia,Western Asia
+EUR,IT,ITA,Europe,02A31E05-81CF-EB11-BACC-000D3A7FD928,EU,380,Italy,Active,Europe,Southern Europe
+JMD,JM,JAM,The Caribbean,03A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,388,Jamaica,Active,Americas,Latin America and the Caribbean
+JPY,JP,JPN,Asia,04A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,392,Japan,Active,Asia,Eastern Asia
+GBP,JE,JEY,Europe,05A31E05-81CF-EB11-BACC-000D3A7FD928,EU,826,Jersey,Active,Europe,Northern Europe
+JOD,JO,JOR,Middle East,06A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,400,Jordan,Active,Asia,Western Asia
+KZT,KZ,KAZ,Asia,07A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,398,Kazakhstan,Active,Asia,Central Asia
+KES,KE,KEN,Africa,08A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,404,Kenya,Active,Africa,Sub-Saharan Africa
+AUD,KI,KIR,Oceania,09A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,296,Kiribati,Active,Oceania,Micronesia
+EUR,XK,XKK,Europe,0AA31E05-81CF-EB11-BACC-000D3A7FD928,EU,412,Kosovo,Active,Europe,Southern Europe
+KWD,KW,KWT,Middle East,0BA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,414,Kuwait,Active,Asia,Western Asia
+KGS,KG,KGZ,Asia,0CA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,417,Kyrgyzstan,Active,Asia,Central Asia
+LAK,LA,LAO,Asia,0DA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,418,Laos,Active,Asia,South-eastern Asia
+LVL,LV,LVA,Europe,0EA31E05-81CF-EB11-BACC-000D3A7FD928,EU,428,Latvia,Active,Europe,Northern Europe
+LBP,LB,LBN,Middle East,0FA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,422,Lebanon,Active,Asia,Western Asia
+LSL,LS,LSO,Africa,10A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,426,Lesotho,Active,Africa,Sub-Saharan Africa
+LRD,LR,LBR,Africa,11A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,430,Liberia,Active,Africa,Sub-Saharan Africa
+LYD,LY,LBY,Middle East,12A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,434,Libya,Active,Africa,Northern Africa
+CHF,LI,LIE,Europe,13A31E05-81CF-EB11-BACC-000D3A7FD928,EU,438,Liechtenstein,Active,Europe,Western Europe
+LTL,LT,LTU,Europe,14A31E05-81CF-EB11-BACC-000D3A7FD928,EU,440,Lithuania,Active,Europe,Northern Europe
+EUR,LU,LUX,Europe,15A31E05-81CF-EB11-BACC-000D3A7FD928,EU,442,Luxembourg,Active,Europe,Western Europe
+MOP,MO,MAC,Asia,16A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,446,Macao,Active,Asia,Eastern Asia
+MKD,MK,MKD,Europe,17A31E05-81CF-EB11-BACC-000D3A7FD928,EU,807,Macedonia,Active,Europe,Southern Europe
+MGA,MG,MDG,Africa,18A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,450,Madagascar,Active,Africa,Sub-Saharan Africa
+MWK,MW,MWI,Africa,19A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,454,Malawi,Active,Africa,Sub-Saharan Africa
+MYR,MY,MYS,Asia,1AA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,458,Malaysia,Active,Asia,South-eastern Asia
+MVR,MV,MDV,Asia,1BA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,462,Maldives,Active,Asia,Southern Asia
+XOF,ML,MLI,Africa,1CA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,466,Mali,Active,Africa,Sub-Saharan Africa
+EUR,MT,MLT,Europe,1DA31E05-81CF-EB11-BACC-000D3A7FD928,EU,470,Malta,Active,Europe,Southern Europe
+USD,MH,MHL,Oceania,1EA31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,584,Marshall islands,Active,Oceania,Micronesia
+EUR,MQ,MTQ,The Caribbean,1FA31E05-81CF-EB11-BACC-000D3A7FD928,Americas,474,Martinique,Active,Americas,Latin America and the Caribbean
+MRO,MR,MRT,Africa,20A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,478,Mauritania,Active,Africa,Sub-Saharan Africa
+MUR,MU,MUS,Africa,21A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,480,Mauritius,Active,Africa,Sub-Saharan Africa
+EUR,YT,MYT,Africa,22A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,175,Mayotte,Active,Africa,Sub-Saharan Africa
+MXN,MX,MEX,Central America,23A31E05-81CF-EB11-BACC-000D3A7FD928,Latin America,484,Mexico,Active,Americas,Latin America and the Caribbean
+USD,FM,FSM,Oceania,24A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,583,"Micronesia, Federated States of",Active,Oceania,Micronesia
+MDL,MD,MDA,Europe,25A31E05-81CF-EB11-BACC-000D3A7FD928,EU,498,Moldova,Active,Europe,Eastern Europe
+EUR,MC,MCO,Europe,26A31E05-81CF-EB11-BACC-000D3A7FD928,EU,492,Monaco,Active,Europe,Western Europe
+MNT,MN,MNG,Asia,27A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,496,Mongolia,Active,Asia,Eastern Asia
+EUR,ME,MNE,Europe,28A31E05-81CF-EB11-BACC-000D3A7FD928,EU,978,Montenegro,Active,Europe,Southern Europe
+XCD,MS,MSR,The Caribbean,29A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,500,Montserrat,Active,Americas,Latin America and the Caribbean
+MAD,MA,MAR,Africa,2AA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,504,Morocco,Active,Africa,Northern Africa
+MZN,MZ,MOZ,Africa,2BA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,508,Mozambique,Active,Africa,Sub-Saharan Africa
+MMK,MM,MMR,Asia,2CA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,104,Myanmar,Active,Asia,South-eastern Asia
+NAD,NA,NAM,Africa,2DA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,516,Namibia,Active,Africa,Sub-Saharan Africa
+AUD,NR,NRU,Oceania,2EA31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,520,Nauru,Active,Oceania,Micronesia
+NPR,NP,NPL,Asia,2FA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,524,Nepal,Active,Asia,Southern Asia
+EUR,NL,NLD,Europe,30A31E05-81CF-EB11-BACC-000D3A7FD928,EU,528,Netherlands,Active,Europe,Western Europe
+ANG,AN,ANT,The Caribbean,31A31E05-81CF-EB11-BACC-000D3A7FD928,Caribbean,530,Netherlands Antilles,Active,,
+XPF,NC,NCL,Oceania,32A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,540,New Caledonia,Active,Oceania,Melanesia
+NZD,NZ,NZL,Oceania,33A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,554,New Zealand,Active,Oceania,Australia and New Zealand
+NIO,NI,NIC,Central America,34A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,558,Nicaragua,Active,Americas,Latin America and the Caribbean
+XOF,NE,NER,Africa,35A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,562,Niger,Active,Africa,Sub-Saharan Africa
+NGN,NG,NGA,Africa,36A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,566,Nigeria,Active,Africa,Sub-Saharan Africa
+NZD,NU,NIU,Oceania,37A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,570,Niue,Active,Oceania,Polynesia
+AUD,NF,NFK,Oceania,38A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,574,Norfolk Island,Active,Oceania,Australia and New Zealand
+USD,MP,MNP,Oceania,39A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,580,Northern Mariana Islands,Active,Oceania,Micronesia
+NOK,NO,NOR,Europe,3AA31E05-81CF-EB11-BACC-000D3A7FD928,EU,578,Norway,Active,Europe,Northern Europe
+OMR,OM,OMN,Middle East,3BA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,512,Oman,Active,Asia,Western Asia
+PKR,PK,PAK,Asia,3CA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,586,Pakistan,Active,Asia,Southern Asia
+USD,PW,PLW,Oceania,3DA31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,585,Palau,Active,Oceania,Micronesia
+ILS,PS,PSE,Middle East,3EA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,275,Palestine,Active,Asia,Western Asia
+USD,PA,PAN,Central America,3FA31E05-81CF-EB11-BACC-000D3A7FD928,Latin America,591,Panama,Active,Americas,Latin America and the Caribbean
+PGK,PG,PNG,Oceania,42A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,598,Papua New Guinea,Active,Oceania,Melanesia
+PYG,PY,PRY,South America,43A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,600,Paraguay,Active,Americas,Latin America and the Caribbean
+PEN,PE,PER,South America,44A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,604,Peru,Active,Americas,Latin America and the Caribbean
+PHP,PH,PHL,Asia,45A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,608,Philippines,Active,Asia,South-eastern Asia
+NZD,PN,PCN,Oceania,46A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,612,Pitcairn,Active,Oceania,Polynesia
+PLN,PL,POL,Europe,47A31E05-81CF-EB11-BACC-000D3A7FD928,EU,616,Poland,Active,Europe,Eastern Europe
+EUR,PT,PRT,Europe,49A31E05-81CF-EB11-BACC-000D3A7FD928,EU,620,Portugal,Active,Europe,Southern Europe
+USD,PR,PRI,The Caribbean,4AA31E05-81CF-EB11-BACC-000D3A7FD928,Americas,630,Puerto Rico,Active,Americas,Latin America and the Caribbean
+QAR,QA,QAT,Middle East,4BA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,634,Qatar,Active,Asia,Western Asia
+KRW,KR,KOR,Asia,4CA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,410,Republic of Korea,Active,Asia,Eastern Asia
+EUR,RE,REU,Africa,4DA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,638,Reunion,Active,Africa,Sub-Saharan Africa
+RON,RO,ROU,Europe,4EA31E05-81CF-EB11-BACC-000D3A7FD928,EU,642,Romania,Active,Europe,Eastern Europe
+RUB,RU,RUS,Europe,4FA31E05-81CF-EB11-BACC-000D3A7FD928,EU,643,Russian Federation,Active,Europe,Eastern Europe
+RWF,RW,RWA,Africa,50A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,646,Rwanda,Active,Africa,Sub-Saharan Africa
+EUR,BL,BLM,The Caribbean,51A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,978,Saint Barthelemy,Active,Americas,Latin America and the Caribbean
+SHP,SH,SHN,Africa,52A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,654,Saint Helena,Active,Africa,Sub-Saharan Africa
+XCD,KN,KNA,The Caribbean,53A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,659,Saint Kitts and Nevis,Active,Americas,Latin America and the Caribbean
+XCD,LC,LCA,The Caribbean,54A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,662,Saint Lucia,Active,Americas,Latin America and the Caribbean
+EUR,MF,MAF,The Caribbean,56A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,978,Saint Martin,Active,Americas,Latin America and the Caribbean
+EUR,PM,SPM,North America,57A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,666,Saint Pierre and Miquelon,Active,Americas,Northern America
+XCD,VC,VCT,The Caribbean,58A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,670,Saint Vincent and the Grenadines,Active,Americas,Latin America and the Caribbean
+WST,WS,WSM,Oceania,59A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,882,Samoa,Active,Oceania,Polynesia
+EUR,SM,SMR,Europe,5AA31E05-81CF-EB11-BACC-000D3A7FD928,EU,674,San Marino,Active,Europe,Southern Europe
+STD,ST,STP,Africa,5BA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,678,Sao Tome and Principe,Active,Africa,Sub-Saharan Africa
+SAR,SA,SAU,Middle East,5CA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,682,Saudi Arabia,Active,Asia,Western Asia
+XOF,SN,SEN,Africa,5DA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,686,Senegal,Active,Africa,Sub-Saharan Africa
+RSD,RS,SRB,Europe,5EA31E05-81CF-EB11-BACC-000D3A7FD928,EU,941,Serbia,Active,Europe,Southern Europe
+SCR,SC,SYC,Africa,5FA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,690,Seychelles,Active,Africa,Sub-Saharan Africa
+SLL,SL,SLE,Africa,60A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,694,Sierra Leone,Active,Africa,Sub-Saharan Africa
+SGD,SG,SGP,Asia,61A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,702,Singapore,Active,Asia,South-eastern Asia
+EUR,SK,SVK,Europe,62A31E05-81CF-EB11-BACC-000D3A7FD928,EU,703,Slovakia,Active,Europe,Eastern Europe
+EUR,SI,SVN,Europe,63A31E05-81CF-EB11-BACC-000D3A7FD928,EU,705,Slovenia,Active,Europe,Southern Europe
+SBD,SB,SLB,Oceania,64A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,90,Solomon Islands,Active,Oceania,Melanesia
+SOS,SO,SOM,Africa,65A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,706,Somalia,Active,Africa,Sub-Saharan Africa
+ZAR,ZA,ZAF,Africa,66A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,710,South Africa,Active,Africa,Sub-Saharan Africa
+GBP,GS,SGS,Asia,67A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,239,South Georgia and the South Sandwich Islands,Active,Americas,Latin America and the Caribbean
+EUR,ES,ESP,Europe,68A31E05-81CF-EB11-BACC-000D3A7FD928,EU,724,Spain,Active,Europe,Southern Europe
+LKR,LK,LKA,Asia,69A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,144,Sri Lanka,Active,Asia,Southern Asia
+SRD,SR,SUR,South America,6BA31E05-81CF-EB11-BACC-000D3A7FD928,Americas,740,Suriname,Active,Americas,Latin America and the Caribbean
+NOK,SJ,SJM,Europe,6CA31E05-81CF-EB11-BACC-000D3A7FD928,EU,744,Svalbard,Active,Europe,Northern Europe
+SZL,SZ,SWZ,Africa,6DA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,748,Swaziland (Eswatini),Active,Africa,Sub-Saharan Africa
+SEK,SE,SWE,Europe,6EA31E05-81CF-EB11-BACC-000D3A7FD928,EU,752,Sweden,Active,Europe,Northern Europe
+CHE,CH,CHE,Europe,6FA31E05-81CF-EB11-BACC-000D3A7FD928,EU,756,Switzerland,Active,Europe,Western Europe
+SYR,SY,SYR,Middle East,70A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,760,Syria,Active,Asia,Western Asia
+TWD,TW,TWN,Asia,71A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,158,Taiwan,Active,,
+TJS,TJ,TJK,Asia,72A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,762,Tajikistan,Active,Asia,Central Asia
+TZS,TZ,TZA,Africa,73A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,834,Tanzania,Active,Africa,Sub-Saharan Africa
+THB,TH,THA,Asia,75A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,764,Thailand,Active,Asia,South-eastern Asia
+GMD,GM,GMB,Africa,76A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,270,The Gambia,Active,Africa,Sub-Saharan Africa
+USD,TL,TLS,Asia,77A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,626,Timor-Leste,Active,Asia,South-eastern Asia
+XOF,TG,TGO,Africa,79A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,768,Togo,Active,Africa,Sub-Saharan Africa
+NZD,TK,TKL,Oceania,7AA31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,772,Tokelau,Active,Oceania,Polynesia
+TOP,TO,TON,Oceania,7BA31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,776,Tonga,Active,Oceania,Polynesia
+TTD,TT,TTO,The Caribbean,7CA31E05-81CF-EB11-BACC-000D3A7FD928,Americas,780,Trinidad and Tobago,Active,Americas,Latin America and the Caribbean
+TND,TN,TUN,Africa,7DA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,788,Tunisia,Active,Africa,Northern Africa
+TRY,TR,TUR,Europe,7EA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,792,Turkey,Active,Asia,Western Asia
+TMT,TM,TKM,Asia,7FA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,795,Turkmenistan,Active,Asia,Central Asia
+USD,TC,TCA,The Caribbean,80A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,796,Turks and Caicos Islands,Active,Americas,Latin America and the Caribbean
+AUD,TV,TUV,Oceania,81A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,798,Tuvalu,Active,Oceania,Polynesia
+UGX,UG,UGA,Africa,82A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,800,Uganda,Active,Africa,Sub-Saharan Africa
+UAH,UA,UKR,Europe,83A31E05-81CF-EB11-BACC-000D3A7FD928,EU,804,Ukraine,Active,Europe,Eastern Europe
+AED,AE,ARE,Middle East,85A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,784,United Arab Emirates,Active,Asia,Western Asia
+GBP,GB,GBR,Europe,87A31E05-81CF-EB11-BACC-000D3A7FD928,UK,826,United Kingdom,Active,Europe,Northern Europe
+USD,US,USA,North America,89A31E05-81CF-EB11-BACC-000D3A7FD928,US,840,United States of America,Active,Americas,Northern America
+USD,UM,UMI,Oceania,8AA31E05-81CF-EB11-BACC-000D3A7FD928,,581,United states minor outlying islands,Active,Oceania,Micronesia
+UYI,UY,URY,South America,8EA31E05-81CF-EB11-BACC-000D3A7FD928,Americas,858,Uruguay,Active,Americas,Latin America and the Caribbean
+UZS,UZ,UZB,Asia,8FA31E05-81CF-EB11-BACC-000D3A7FD928,Asia,860,Uzbekistan,Active,Asia,Central Asia
+VUV,VU,VUT,Oceania,91A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,548,Vanuatu,Active,Oceania,Melanesia
+VEF,VE,VEN,South America,92A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,862,Venezuela,Active,Americas,Latin America and the Caribbean
+VND,VN,VNM,Asia,93A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,704,VietNam,Active,Asia,South-eastern Asia
+USD,VG,VGB,The Caribbean,94A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,92,Virgin Islands (British),Active,Americas,Latin America and the Caribbean
+USD,VI,VIR,The Caribbean,95A31E05-81CF-EB11-BACC-000D3A7FD928,Americas,850,Virgin Islands (U.S.),Active,Americas,Latin America and the Caribbean
+XPF,WF,WLF,Oceania,96A31E05-81CF-EB11-BACC-000D3A7FD928,Oceania,876,Wallis and Futuna,Active,Oceania,Polynesia
+MAD,EH,ESH,Africa,97A31E05-81CF-EB11-BACC-000D3A7FD928,Africa,732,Western Sahara,Active,Africa,Northern Africa
+USD,WW,WWI,,98A31E05-81CF-EB11-BACC-000D3A7FD928,Global,0,World Wide,Active,,
+YER,YE,YEM,Middle East,99A31E05-81CF-EB11-BACC-000D3A7FD928,Asia,887,Yemen,Active,Asia,Western Asia
+ZMK,ZM,ZMB,Africa,9AA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,894,Zambia,Active,Africa,Sub-Saharan Africa
+ZWL,ZW,ZWE,Africa,9BA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,716,Zimbabwe,Active,Africa,Sub-Saharan Africa
+USD,BQ,BES,,EA3542A0-977E-F011-B4CC-7C1E5265E689,EU,535,"Bonaire, Sint Eustatius and Saba",Active,Americas,Latin America and the Caribbean
+ANG,CW,CUW,,34567A1A-15A9-F011-BBD2-6045BDC1BE88,Caribbean,531,Curaçao,Active,Americas,Latin America and the Caribbean
+ANG,SX,SXM,,1D385144-15A9-F011-BBD2-6045BDC1BE88,Caribbean,534,Sint Maarten,Active,Americas,Latin America and the Caribbean
+SSP,SS,SSD,,8A3E595C-15A9-F011-BBD2-6045BDC1BE88,Africa,728,South Sudan,Active,Africa,Sub-Saharan Africa
+IRR,IR,IRN,Middle East,FAA21E05-81CF-EB11-BACC-000D3A7FD928,Asia,364,Iran,Active,Asia,Southern Asia
+SDG,SD,SDN,Africa,6AA31E05-81CF-EB11-BACC-000D3A7FD928,Africa,729,Sudan,Active,Africa,Northern Africa

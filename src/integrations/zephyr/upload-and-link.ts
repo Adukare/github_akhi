@@ -174,7 +174,10 @@ class UploadAndLinkUtility {
       logger.info('\n' + '='.repeat(80));
 
       // Step 4: Ask for user confirmation (unless non-interactive mode)
-      const isNonInteractive = process.env.ZEPHYR_NON_INTERACTIVE === 'true' || process.env.CI === 'true';
+      const isNonInteractive =
+        process.env.ZEPHYR_NON_INTERACTIVE === 'true' ||
+        process.env.CI === 'true' ||
+        !process.stdin.isTTY;
       
       if (!isNonInteractive) {
         const confirmed = await this.promptConfirmation(`\n❓ Proceed with uploading ${featureCounts.total} test case(s) to Zephyr?`);
@@ -392,9 +395,10 @@ class UploadAndLinkUtility {
           }));
       }
 
-      // If no upload results or fallback needed, search for test cases
+      // Fallback: when upload results empty (e.g. Zephyr indexing delay after upload),
+      // find test cases by work item so linking still runs.
       if (testCasesToLink.length === 0) {
-        logger.warn(`⚠️  No upload results to link. Searching for test cases in Zephyr...`);
+        logger.warn(`⚠️  No upload results to link (upload may have just finished). Searching Zephyr for test cases with work item "${workItem}"...`);
         const parsedKey = parseJiraKey(workItem);
         if (parsedKey) {
           testCasesToLink = await this.linker.findTestCasesForWorkItem(workItem);
@@ -529,7 +533,10 @@ async function processWorkItems(utility: UploadAndLinkUtility, workItems: string
       allUploadResults.set(workItem, uploadResults);
 
       // Step 2: Link test cases (if not skipped)
-      if (!skipLink && uploadResults.length > 0) {
+      // Always run link step when !skipLink so that we link even when uploadResults
+      // is empty (e.g. Zephyr indexing delay); linkTestCases falls back to finding
+      // test cases by work item when uploadResults is empty.
+      if (!skipLink) {
         const linkResults = await utility.linkTestCases(workItem, uploadResults);
         allLinkResults.set(workItem, linkResults);
       } else if (skipLink) {
@@ -692,7 +699,7 @@ async function main() {
       const uploadResults = await utility.uploadSingleTestCase(options.testCase);
       let linkResults: LinkResult[] = [];
       
-      if (!options.skipLink && uploadResults.length > 0) {
+      if (!options.skipLink) {
         linkResults = await utility.linkTestCases(workItem, uploadResults);
       }
       

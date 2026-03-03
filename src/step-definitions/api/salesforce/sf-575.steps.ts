@@ -12,9 +12,11 @@ import { logger } from '../../../utils/logger';
 let customMetadataValidator: CustomMetadataValidator | null = null;
 
 /**
- * Initialize Custom Metadata Validator
+ * Initialize Custom Metadata Validator (SF-575 specific)
+ * Note: The common "I have a valid Salesforce API token" step lives in authentication.steps.ts.
+ * This step initializes the CustomMetadataValidator on top of the already-authenticated API context.
  */
-Given('I have a valid Salesforce API token', async function (this: AutomationWorld) {
+Given('I have a valid Salesforce API token with Custom Metadata access', async function (this: AutomationWorld) {
   if (!this.apiContext) {
     throw new Error('API context not initialized');
   }
@@ -22,7 +24,6 @@ Given('I have a valid Salesforce API token', async function (this: AutomationWor
   customMetadataValidator = new CustomMetadataValidator(this.apiContext);
   await customMetadataValidator.authenticate();
   
-  // Store in test context for reuse
   this.testContext.customMetadataValidator = customMetadataValidator;
   
   logger.info('✅ Custom Metadata Validator initialized');

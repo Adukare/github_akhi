@@ -9,7 +9,7 @@
 
 import { Given, When, Then } from '@cucumber/cucumber';
 import { AutomationWorld } from '../../hooks/world';
-import { testDataFactory } from '../../test-data/TestDataFactory';
+import { testDataFactory, COUNTRY_DEFAULTS } from '../../test-data/TestDataFactory';
 import { logger } from '../../utils/logger';
 import { SalesforceAPIClient } from '../../api-clients/salesforce/SalesforceAPIClient';
 
@@ -75,7 +75,7 @@ Given('I have a test Account created via API with all required fields', async fu
     // REQUIRED FIELDS (Type is ALWAYS included by default)
     // ─────────────────────────────────────────────────────────────────────────
     Type: 'Agency',                                    // DEFAULT TYPE - always set
-    Account_Status__c: 'New',                          // Default status
+    Account_Status__c: 'Prospect',                          // Default status
     Functional_Currency__c: 'USD',                     // Required for certain types
     Region__c: 'EU',                                   // Required field
     
@@ -89,18 +89,21 @@ Given('I have a test Account created via API with all required fields', async fu
     // ─────────────────────────────────────────────────────────────────────────
     // BILLING ADDRESS (Complete)
     // ─────────────────────────────────────────────────────────────────────────
+    // NOTE: BillingState must be blank unless BillingCountry is "United States" or "Canada"
+    // Validation rule: "Billing State/Province must be blank unless the country is United States or Canada"
     BillingStreet: '123 Automation Test Street\nSuite 100',
     BillingCity: 'Munich',
-    BillingState: 'Bavaria',
+    // BillingState: 'Bavaria', // REMOVED - Germany is not US/Canada, so BillingState must be blank
     BillingPostalCode: '80331',
     BillingCountry: 'Germany',
     
     // ─────────────────────────────────────────────────────────────────────────
     // SHIPPING ADDRESS (Complete)
     // ─────────────────────────────────────────────────────────────────────────
+    // NOTE: ShippingState should match BillingState logic (blank for non-US/Canada)
     ShippingStreet: '456 Test Shipping Lane\nBuilding B',
     ShippingCity: 'Munich',
-    ShippingState: 'Bavaria',
+    // ShippingState: 'Bavaria', // REMOVED - Germany is not US/Canada, so ShippingState must be blank
     ShippingPostalCode: '80333',
     ShippingCountry: 'Germany',
     
@@ -165,7 +168,7 @@ Given('I have a test Account created via API', async function (this: AutomationW
   const accountData: Record<string, any> = {
     Name: uniqueName,
     Type: 'Agency',
-    Account_Status__c: 'New',
+    Account_Status__c: 'Prospect',
     Functional_Currency__c: 'USD',
     Region__c: 'EU',
     Phone: '+1-555-0100',
@@ -173,12 +176,12 @@ Given('I have a test Account created via API', async function (this: AutomationW
     Website: 'https://test-automation.example.com',
     BillingStreet: '123 Automation Test Street\nSuite 100',
     BillingCity: 'Munich',
-    BillingState: 'Bavaria',
+    // BillingState: 'Bavaria', // REMOVED - Germany is not US/Canada, so BillingState must be blank per validation rule
     BillingPostalCode: '80331',
     BillingCountry: 'Germany',
     ShippingStreet: '456 Test Shipping Lane\nBuilding B',
     ShippingCity: 'Munich',
-    ShippingState: 'Bavaria',
+    // ShippingState: 'Bavaria', // REMOVED - Germany is not US/Canada, so ShippingState must be blank
     ShippingPostalCode: '80333',
     ShippingCountry: 'Germany',
     Industry: 'Insurance',
@@ -234,9 +237,10 @@ Given('I have an Account with status {string}', async function (this: Automation
     Website: 'https://test-automation.example.com',
     
     // Billing Address
+    // NOTE: BillingState must be blank unless BillingCountry is "United States" or "Canada"
     BillingStreet: '123 Automation Test Street',
     BillingCity: 'Munich',
-    BillingState: 'Bavaria',
+    // BillingState: 'Bavaria', // REMOVED - Germany is not US/Canada, so BillingState must be blank per validation rule
     BillingPostalCode: '80331',
     BillingCountry: 'Germany',
     
@@ -268,7 +272,7 @@ Given('I have an Account with Type {string} created via API', async function (th
   const account = await testDataFactory.createAccount({
     Name: uniqueName,
     Type: accountType,                                 // Use specified type
-    Account_Status__c: 'New',
+    Account_Status__c: 'Prospect',
     Functional_Currency__c: 'USD',
     Region__c: 'EU',
     
@@ -278,9 +282,10 @@ Given('I have an Account with Type {string} created via API', async function (th
     Website: 'https://test-automation.example.com',
     
     // Billing Address
+    // NOTE: BillingState must be blank unless BillingCountry is "United States" or "Canada"
     BillingStreet: '123 Automation Test Street',
     BillingCity: 'Munich',
-    BillingState: 'Bavaria',
+    // BillingState: 'Bavaria', // REMOVED - Germany is not US/Canada, so BillingState must be blank per validation rule
     BillingPostalCode: '80331',
     BillingCountry: 'Germany',
     
@@ -314,7 +319,7 @@ Given('I have multiple Account records', async function (this: AutomationWorld) 
     const account = await testDataFactory.createAccount({
       Name: `${uniqueId}_${timestamp}_${i}`,
       Type: 'Agency',                                  // DEFAULT TYPE
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
       Functional_Currency__c: 'USD',
       Region__c: 'EU',
       BillingCountry: 'Germany',
@@ -369,28 +374,111 @@ Given('I have a test Contact created via API', async function (this: AutomationW
 // TEST DATA FACTORY - LEADS
 // ============================================================================
 
-Given('I have a test Lead created via API', async function (this: AutomationWorld) {
+/**
+ * Helper function to create a comprehensive Lead with all fields populated
+ */
+async function createComprehensiveLead(world: AutomationWorld): Promise<void> {
   await testDataFactory.initialize();
   
   const timestamp = Date.now();
   const uniqueId = Math.random().toString(36).substring(2, 10).toUpperCase();
   
-  const lead = await testDataFactory.createLead({
-    FirstName: uniqueId,
-    LastName: `Lead_${timestamp}`,
-    Company: 'Test Company',
-    Email: `${uniqueId.toLowerCase()}@test.example.com`,
-    Phone: '+1-555-0100',
-    Title: 'Test Lead',
-    Industry: 'Insurance',
-    LeadSource: 'Web',
-    Status: 'Open - Not Contacted',
-    Region__c: 'EU', // Required field
-  });
+  // Cycle through different countries for variety
+  const countries = ['United States', 'United Kingdom', 'Germany', 'France', 'Canada', 'Australia', 'Netherlands', 'Switzerland'];
+  const leadCount = (world.testContext.leadCount || 0) % countries.length;
+  const selectedCountry = countries[leadCount];
+  world.testContext.leadCount = (world.testContext.leadCount || 0) + 1;
+  
+  // Get region and currency from country
+  const region = getRegionFromCountry(selectedCountry);
+  const currency = getCurrencyFromCountry(selectedCountry);
+  const countryDefaults = COUNTRY_DEFAULTS[selectedCountry] || { city: 'New York', state: 'New York', postalCode: '10001', phone: '+1-555-0100' };
+  const coordinates = getCoordinatesForCountry(selectedCountry);
+  
+  // Generate unique names with variety
+  const firstNames = ['John', 'Jane', 'Michael', 'Sarah', 'David', 'Emily', 'Robert', 'Jessica'];
+  const uniqueFirstName = `${firstNames[leadCount % firstNames.length]}${uniqueId.substring(0, 3)}`;
+  const companyTypes = ['Insurance', 'Agency', 'Brokerage', 'Consulting', 'Services', 'Group', 'Partners', 'Associates'];
+  const uniqueCompanyName = `${companyTypes[leadCount % companyTypes.length]}${uniqueId}_${timestamp}`;
+  
+  // Generate unique address
+  const streetNumber = Math.floor(Math.random() * 9999) + 1000;
+  const suiteNumber = Math.floor(Math.random() * 999) + 100;
+  const streetNames = ['Main', 'Oak', 'Elm', 'Park', 'First', 'Second', 'Broadway', 'Washington'];
+  const uniqueStreet = `${streetNumber} ${streetNames[leadCount % streetNames.length]} Street\nSuite ${suiteNumber}`;
+  const uniquePostalCode = `${countryDefaults.postalCode}-${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
+  const uniqueEmail = `lead.${uniqueId.toLowerCase()}.${timestamp}@testcompany${leadCount}.com`;
+  const phoneBase = countryDefaults.phone.replace(/\d{4}$/, '');
+  const uniquePhone = `${phoneBase}${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
+  
+  // Comprehensive Lead data with all fields populated
+  const leadData: Record<string, any> = {
+    FirstName: uniqueFirstName,
+    LastName: `Lead_${uniqueId}_${timestamp}`,
+    Company: uniqueCompanyName,
+    Status: ['Open - Not Contacted', 'Working - Contacted', 'Qualified', 'Unqualified'][leadCount % 4],
+    Email: uniqueEmail,
+    Phone: uniquePhone,
+    MobilePhone: uniquePhone,
+    Title: ['CEO', 'CFO', 'VP Sales', 'Director', 'Manager', 'President', 'VP Operations', 'Chief Technology Officer'][leadCount % 8],
+    Industry: ['Insurance', 'Financial Services', 'Healthcare', 'Technology', 'Manufacturing'][leadCount % 5],
+    LeadSource: ['Paid Ads', 'Website', 'Purchased List', 'Referrals - COI', 'Referral - Internal Staff', 'Research', 'Conference', 'Trade Show'][leadCount % 8],
+    Rating: ['Hot', 'Warm', 'Cold'][leadCount % 3],
+    Website: `https://www.${uniqueCompanyName.toLowerCase().replace(/\s+/g, '')}.com`,
+    
+    // Address fields
+    Street: uniqueStreet,
+    City: countryDefaults.city,
+    State: countryDefaults.state,
+    PostalCode: uniquePostalCode,
+    Country: selectedCountry,
+    
+    // Required custom fields
+    Region__c: region,
+    Distribution_Region__c: region,
+    Type__c: ['Member', 'Non-Member MGA'][leadCount % 2], // Cycle through valid Type__c values
+    Is_Record_Duplicate__c: false,
+    Duplicate_Override_Reason__c: `Test data creation - Comprehensive Lead for automation testing. Created: ${new Date().toISOString()}`,
+    
+    // Additional comprehensive fields
+    CurrencyIsoCode: currency,
+    NumberOfEmployees: Math.floor(Math.random() * 1000) + 10,
+    GeocodeAccuracy: 'Address',
+    Latitude: coordinates.latitude,
+    Longitude: coordinates.longitude,
+    MiddleName: ['A', 'B', 'C', 'D', 'E'][leadCount % 5],
+    Suffix: ['Jr.', 'Sr.', 'II', 'III', ''][leadCount % 5],
+    Salutation: ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.', 'Mx.'][leadCount % 6],
+    
+    // Custom Lead fields
+    Annual_GWP_Estimate_Year_1__c: Math.floor(Math.random() * 5000000) + 100000,
+    Submission_folder_link__c: `https://sharepoint.example.com/folders/test-lead-${uniqueId.toLowerCase()}-${timestamp}`,
+    Estimated_Onboarding_Date__c: new Date(Date.now() + (90 + leadCount * 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    Proposed_Effective_Date__c: new Date(Date.now() + (30 + leadCount * 15) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    Product_Overview__c: ['Property & Casualty', 'Life Insurance', 'Health Insurance', 'Reinsurance', 'Specialty Lines'][leadCount % 5],
+    Prior_Incumbent__c: ['Competitor A', 'Competitor B', 'Self-Insured', 'Unknown'][leadCount % 4],
+    Series_Entity__c: `Series ${leadCount + 1}`,
+  };
+  
+  // Add description after Type__c is defined
+  leadData.Description = `Comprehensive test Lead with variety.\nCountry: ${selectedCountry}\nRegion: ${region}\nCurrency: ${currency}\nType: ${leadData.Type__c}\nCreated: ${new Date().toISOString()}`;
+  
+  const lead = await testDataFactory.createLead(leadData);
 
-  this.testContext.leadId = lead.id;
-  this.testContext.leadName = lead.name;
-  logger.info(`✅ Lead created: ${lead.id} (${uniqueId})`);
+  world.testContext.leadId = lead.id;
+  world.testContext.leadName = lead.name;
+  world.testContext.leadData = leadData;
+  world.testContext.leadType = leadData.Type__c;
+  logger.info(`✅ Lead created with comprehensive data: ${lead.id} (Country: ${selectedCountry}, Region: ${region}, Type: ${leadData.Type__c})`);
+}
+
+Given('I have an existing Lead record', async function (this: AutomationWorld) {
+  await createComprehensiveLead(this);
+});
+
+// Alias for backward compatibility
+Given('I have a test Lead created via API', async function (this: AutomationWorld) {
+  await createComprehensiveLead(this);
 });
 
 // ============================================================================
@@ -463,7 +551,7 @@ Given('I have a test Opportunity created via API', async function (this: Automat
   
   const opportunity = await testDataFactory.createOpportunity({
     Name: `${uniqueId}_Opp_${timestamp}`,
-    StageName: 'Prospecting',  // API field name is StageName, not Stage
+    StageName: 'Pipeline',  // API field name is StageName, not Stage
     CloseDate: closeDate,
     Amount: 50000,
     Type: 'New Business',
@@ -476,11 +564,93 @@ Given('I have a test Opportunity created via API', async function (this: Automat
   logger.info(`✅ Opportunity created: ${opportunity.id} (${uniqueId})`);
 });
 
+/**
+ * Reusable: Create an Opportunity in a given stage and type (e.g. Pipeline, New Business).
+ * Uses testContext.accountId or creates an Account if needed.
+ */
+Given(
+  'an Opportunity exists in stage {string} with Type {string}',
+  async function (this: AutomationWorld, stage: string, type: string) {
+    try {
+      await testDataFactory.initialize();
+      if (!this.testContext.accountId) {
+        const ts = Date.now();
+        const uid = Math.random().toString(36).substring(2, 10).toUpperCase();
+        const accName = `OppParent_${uid}_${ts}`;
+        const acc = await testDataFactory.createAccount({
+          Name: accName,
+          Type: 'Agency',
+          Functional_Currency__c: 'USD',
+          Account_Status__c: 'Prospect',
+          BillingCountry: 'United States',
+          BillingCity: 'New York',
+          BillingState: 'New York',
+          BillingPostalCode: '10001',
+          BillingStreet: '123 Test St',
+          ShippingCountry: 'United States',
+          ShippingCity: 'New York',
+          ShippingPostalCode: '10001',
+          ShippingStreet: '456 Test Shipping Lane',
+        });
+        this.testContext.accountId = acc.id;
+        this.testContext.accountName = acc.name || accName;
+      }
+      const closeDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      const uid = Math.random().toString(36).substring(2, 10).toUpperCase();
+      const ts = Date.now();
+      const opp = await testDataFactory.createOpportunity(
+        {
+          Name: `Opp_${uid}_${ts}`,
+          Stage: stage,
+          Type: type,
+          CloseDate: closeDate,
+        },
+        this.testContext.accountId
+      );
+      this.testContext.opportunityId = opp.id;
+      this.testContext.opportunityName = opp.name;
+      this.testContext.instanceUrl = process.env.SF_INSTANCE_URL || '';
+      logger.info(`✅ Opportunity created: ${opp.id} (Stage=${stage}, Type=${type})`);
+    } catch (e: any) {
+      const msg = e?.message ?? String(e);
+      logger.error(`Step failed (Account or Opportunity create): ${msg}`);
+      throw e;
+    }
+  }
+);
+
+/**
+ * Reusable: Ensure the Opportunity has a related Opportunity_Readiness__c record (find or create).
+ */
+Given('the Opportunity has an Opportunity Readiness record', async function (this: AutomationWorld) {
+  await testDataFactory.initialize();
+  const opportunityId = this.testContext.opportunityId;
+  const opportunityName = this.testContext.opportunityName || opportunityId;
+  if (!opportunityId) throw new Error('No Opportunity ID in context. Create an Opportunity first.');
+
+  let readiness = await testDataFactory.findOpportunityReadinessByOpportunity(opportunityId);
+  if (!readiness) {
+    try {
+      readiness = await testDataFactory.createOpportunityReadiness(opportunityId, opportunityName);
+    } catch (e: any) {
+      logger.warn(`Could not create Opportunity_Readiness__c: ${e.message}. Assuming one exists or is auto-created.`);
+      readiness = await testDataFactory.findOpportunityReadinessByOpportunity(opportunityId);
+      if (!readiness) throw new Error(`No Opportunity Readiness record for Opportunity ${opportunityId}.`);
+    }
+  }
+  this.testContext.opportunityReadinessId = readiness.id;
+  this.testContext.opportunityReadinessName = readiness.name;
+  logger.info(`✅ Opportunity Readiness record: ${readiness.id}`);
+});
+
 // ============================================================================
 // GENERIC ENTITY STEPS
 // ============================================================================
 
-Given('I have an existing {word} record', async function (this: AutomationWorld, entityType: string) {
+Given(/^I have an existing (?!Lead\b|lead\b)(\w+) record$/, async function (this: AutomationWorld, entityType: string) {
+  // Explicitly exclude 'lead' (case-insensitive) to avoid ambiguity with the specific "I have an existing Lead record" step
+  // Using negative lookahead regex to prevent matching 'Lead' or 'lead'
+  
   await testDataFactory.initialize();
   
   const entity = entityType.toLowerCase();
@@ -497,7 +667,7 @@ Given('I have an existing {word} record', async function (this: AutomationWorld,
       const account = await testDataFactory.createAccount({ 
         Name: uniqueName,
         Type: 'Agency',                                // DEFAULT TYPE
-        Account_Status__c: 'New',
+        Account_Status__c: 'Prospect',
         Functional_Currency__c: 'USD',
         Region__c: 'EU',
         
@@ -507,9 +677,10 @@ Given('I have an existing {word} record', async function (this: AutomationWorld,
         Website: 'https://test-automation.example.com',
         
         // Billing Address
+        // NOTE: BillingState must be blank unless BillingCountry is "United States" or "Canada"
         BillingStreet: '123 Automation Test Street',
         BillingCity: 'Munich',
-        BillingState: 'Bavaria',
+        // BillingState: 'Bavaria', // REMOVED - Germany is not US/Canada, so BillingState must be blank per validation rule
         BillingPostalCode: '80331',
         BillingCountry: 'Germany',
         
@@ -548,21 +719,10 @@ Given('I have an existing {word} record', async function (this: AutomationWorld,
       this.testContext.instanceUrl = process.env.SF_INSTANCE_URL || '';
       break;
       
-    case 'lead':
-      const lead = await testDataFactory.createLead({ 
-        FirstName: uniqueId,
-        LastName: `Lead_${timestamp}`, 
-        Company: 'Test Company',
-        Email: `${uniqueId.toLowerCase()}@test.example.com`,
-        Phone: '+1-555-0100',
-        Region__c: 'EU', // Required field
-      });
-      this.testContext.recordId = lead.id;
-      this.testContext.recordType = 'Lead';
-      this.testContext.leadId = lead.id; // FIXED: Set leadId for navigation steps
-      this.testContext.leadName = lead.name;
-      this.testContext.instanceUrl = process.env.SF_INSTANCE_URL || '';
-      break;
+    // NOTE: 'lead' case removed - use "I have an existing Lead record" step instead
+    // This avoids ambiguity with the specific comprehensive Lead creation step
+    // case 'lead':
+    //   ... removed to avoid step definition ambiguity ...
       
     case 'opportunity':
       // Need an Account first
@@ -579,7 +739,7 @@ Given('I have an existing {word} record', async function (this: AutomationWorld,
       const closeDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
       const opportunity = await testDataFactory.createOpportunity({
         Name: `${uniqueId}_Opp_${timestamp}`,
-        StageName: 'Prospecting',
+        StageName: 'Pipeline',
         CloseDate: closeDate,
         Amount: 50000,
         Type: 'New Business',
@@ -731,7 +891,7 @@ Given('I have a test Account created via API with:', async function (
   const accountData: Record<string, any> = {
     Name: `Test_${uniqueId}_${timestamp}`,
     Type: 'Agency',
-    Account_Status__c: 'New',
+    Account_Status__c: 'Prospect',
   };
   
   // Merge with provided data
@@ -767,13 +927,16 @@ Given(/^I have a test (\w+) created via API without (.+)$/, async function (
   const uniqueId = Math.random().toString(36).substring(2, 10).toUpperCase();
   
   // Convert field name to API format
+  // Standard fields (Name, Type, Industry, Ownership, etc.) should not have __c appended
+  const standardFields = ['Name', 'Type', 'Industry', 'Ownership', 'Phone', 'Fax', 'Website', 'Description'];
   const apiFieldName = fieldName.includes('__c') ? fieldName : 
-    ['Name', 'Type', 'Industry'].includes(fieldName) ? fieldName : `${fieldName.replace(/\s+/g, '_')}__c`;
+    standardFields.includes(fieldName) ? fieldName : `${fieldName.replace(/\s+/g, '_')}__c`;
   
   if (objectType.toLowerCase() === 'account') {
     const accountData: Record<string, any> = {
       Name: `NoField_${uniqueId}_${timestamp}`,
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
+      Region__c: 'US', // CRITICAL: Region__c is required for Account creation
     };
     
     // CRITICAL: Only set Type if we're NOT testing without Type
@@ -782,15 +945,28 @@ Given(/^I have a test (\w+) created via API without (.+)$/, async function (
       accountData.Type = 'Agency'; // Set Type only if we're not testing without it
     }
     
+    // CRITICAL: Only set Ownership if we're NOT testing without Ownership
+    // For negative test cases where Ownership is missing, don't set it
+    if (apiFieldName !== 'Ownership' && fieldName.toLowerCase() !== 'ownership') {
+      // Ownership is required, but we'll let the test verify it fails without it
+      // Don't set it here if we're testing without it
+    }
+    
     // Remove the specified field (if it was set)
     delete accountData[apiFieldName];
     
-    // For negative test cases (especially without Type), use direct API call
-    // TestDataFactory will try to add Type, so we need to bypass it
-    if (apiFieldName === 'Type' || fieldName.toLowerCase() === 'type') {
-      // This is a negative test - create account without Type and expect error
-      logger.info(`⚠️  Creating Account WITHOUT Type for negative test case`);
-      logger.info(`⚠️  This should fail with: "Account Type is required. Please select a value before saving"`);
+    // For negative test cases (especially without Type or Ownership), use direct API call
+    // TestDataFactory will try to add Type and Ownership, so we need to bypass it
+    if (apiFieldName === 'Type' || fieldName.toLowerCase() === 'type' ||
+        apiFieldName === 'Ownership' || fieldName.toLowerCase() === 'ownership') {
+      // This is a negative test - create account without Type or Ownership and expect error
+      const fieldLabel = apiFieldName === 'Type' ? 'Type' : 'Ownership';
+      logger.info(`⚠️  Creating Account WITHOUT ${fieldLabel} for negative test case`);
+      if (apiFieldName === 'Type') {
+        logger.info(`⚠️  This should fail with: "Account Type is required. Please select a value before saving"`);
+      } else {
+        logger.info(`⚠️  This should fail with: "Ownership is required" or similar validation error`);
+      }
       
       // Use direct API call to bypass TestDataFactory's Type enforcement
       // Initialize API context if needed
@@ -807,20 +983,22 @@ Given(/^I have a test (\w+) created via API without (.+)$/, async function (
       const apiClient = new SalesforceAPIClient(this.apiContext);
       await apiClient.authenticate();
       
-      // Use direct API call (bypasses TestDataFactory which would add Type)
+      // Use direct API call (bypasses TestDataFactory which would add Type/Ownership)
       try {
         const result = await apiClient.createRecord('Account', accountData);
-        logger.warn(`⚠️  Account created despite missing Type - this may indicate Type is not required`);
+        const fieldLabel = apiFieldName === 'Type' ? 'Type' : 'Ownership';
+        logger.warn(`⚠️  Account created despite missing ${fieldLabel} - this may indicate ${fieldLabel} is not required`);
         this.testContext.accountId = result.id;
         this.testContext.accountName = accountData.Name;
       } catch (error: any) {
         // Expected error - store it for verification
+        const fieldLabel = apiFieldName === 'Type' ? 'Type' : 'Ownership';
         this.testContext.apiError = error;
         this.testContext.lastResponse = {
           status: () => error.status || 400,
           json: async () => ({ error: error.message })
         };
-        logger.info(`✅ Account creation correctly rejected without Type: ${error.message}`);
+        logger.info(`✅ Account creation correctly rejected without ${fieldLabel}: ${error.message}`);
         throw error; // Re-throw so test can verify the error
       }
     } else {
@@ -845,7 +1023,7 @@ Given(/^I have a test (\w+) created via API without (.+)$/, async function (
     const oppData: Record<string, any> = {
       Name: `Opp_${uniqueId}_${timestamp}`,
       AccountId: this.testContext.accountId,
-      StageName: 'Prospecting',
+      StageName: 'Pipeline',
       CloseDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     };
     
@@ -879,7 +1057,7 @@ Given(/^I have a test (\w+) created via API without (.+)$/, async function (
     const leadData: Record<string, any> = {
       FirstName: uniqueId.substring(0, 8),
       LastName: `Lead_${timestamp}`,
-      Company: `Company_${uniqueId}`,
+      Company: `Company_${uniqueId}_${timestamp}`,
       Email: `${uniqueId.toLowerCase()}@test.example.com`,
       Phone: '+1-555-0100',
       Status: 'Open - Not Contacted',
@@ -1003,7 +1181,7 @@ Given(/^I have a test Account created via API with (?!Type\b)(\w+) "([^"]+)"$/, 
   const accountData: Record<string, any> = {
     Name: `${fieldName}_${uniqueId}_${timestamp}`,
     Type: 'Agency',
-    Account_Status__c: 'New',
+    Account_Status__c: 'Prospect',
     [apiFieldName]: value,
   };
   
@@ -1018,72 +1196,78 @@ Given(/^I have a test Account created via API with (?!Type\b)(\w+) "([^"]+)"$/, 
 
 /**
  * Create Account without a specific field
+ * NOTE: This step definition is commented out to avoid ambiguity with the generic
+ * step definition "I have a test (\w+) created via API without (.+)$" in the same file.
+ * The generic step definition handles all object types including Account.
  */
-Given(/^I have a test Account created via API without ([\w_]+)$/, async function (
-  this: AutomationWorld,
-  fieldName: string
-) {
-  await testDataFactory.initialize();
-  
-  const timestamp = Date.now();
-  const uniqueId = Math.random().toString(36).substring(2, 10).toUpperCase();
-  
-  // Convert field name to API format
-  const apiFieldName = fieldName.includes('__c') ? fieldName : `${fieldName.replace(/\s+/g, '_')}__c`;
-  
-  // If creating without Region, use API client directly to bypass testDataFactory defaults
-  if (apiFieldName === 'Region__c' || fieldName.toLowerCase() === 'region') {
-    const apiClient = this.testContext.apiClient;
-    if (!apiClient) {
-      throw new Error('API client not initialized');
-    }
-    
-    const accountData: Record<string, any> = {
-      Name: `NoField_${uniqueId}_${timestamp}`,
-      Type: 'Agency',
-      Account_Status__c: 'New',
-      Functional_Currency__c: 'USD',
-      // Explicitly NOT including Region__c
-    };
-    
-    logger.info(`Creating Account without ${apiFieldName} via direct API call`);
-    
-    try {
-      const result = await apiClient.createRecord('Account', accountData);
-      this.testContext.accountId = result.id;
-      this.testContext.accountName = accountData.Name;
-      this.testContext.instanceUrl = process.env.SF_INSTANCE_URL || '';
-      this.testContext.recordId = result.id;
-      
-      logger.info(`Created Account without ${apiFieldName}: ${result.id}`);
-    } catch (error: any) {
-      logger.error(`Failed to create Account without ${apiFieldName}: ${error.message}`);
-      throw error;
-    }
-  } else {
-    // For other fields, use testDataFactory (which will add Region__c)
-    const accountData: Record<string, any> = {
-      Name: `NoField_${uniqueId}_${timestamp}`,
-      Type: 'Agency',
-      Account_Status__c: 'New',
-      Region__c: 'US',
-    };
-    
-    // Explicitly exclude the specified field
-    delete accountData[apiFieldName];
-    
-    logger.info(`Creating Account without ${apiFieldName}`);
-    
-    const account = await testDataFactory.createAccount(accountData);
-    
-    this.testContext.accountId = account.id;
-    this.testContext.accountName = account.name;
-    this.testContext.instanceUrl = process.env.SF_INSTANCE_URL || '';
-    this.testContext.recordId = account.id;
-    
-    logger.info(`Created Account without ${apiFieldName}: ${account.id}`);
-  }
-});
+// Given(/^I have a test Account created via API without ([\w_]+)$/, async function (
+//   this: AutomationWorld,
+//   fieldName: string
+// ) {
+//   await testDataFactory.initialize();
+//   
+//   const timestamp = Date.now();
+//   const uniqueId = Math.random().toString(36).substring(2, 10).toUpperCase();
+//   
+//   // Convert field name to API format
+//   // Standard fields (Name, Type, Industry, Ownership, etc.) should not have __c appended
+//   const standardFields = ['Name', 'Type', 'Industry', 'Ownership', 'Phone', 'Fax', 'Website', 'Description'];
+//   const apiFieldName = fieldName.includes('__c') ? fieldName : 
+//     standardFields.includes(fieldName) ? fieldName : `${fieldName.replace(/\s+/g, '_')}__c`;
+//   
+//   // If creating without Region, use API client directly to bypass testDataFactory defaults
+//   if (apiFieldName === 'Region__c' || fieldName.toLowerCase() === 'region') {
+//     const apiClient = this.testContext.apiClient;
+//     if (!apiClient) {
+//       throw new Error('API client not initialized');
+//     }
+//     
+//     const accountData: Record<string, any> = {
+//       Name: `NoField_${uniqueId}_${timestamp}`,
+//       Type: 'Agency',
+//       Account_Status__c: 'Prospect',
+//       Functional_Currency__c: 'USD',
+//       // Explicitly NOT including Region__c
+//     };
+//     
+//     logger.info(`Creating Account without ${apiFieldName} via direct API call`);
+//     
+//     try {
+//       const result = await apiClient.createRecord('Account', accountData);
+//       this.testContext.accountId = result.id;
+//       this.testContext.accountName = accountData.Name;
+//       this.testContext.instanceUrl = process.env.SF_INSTANCE_URL || '';
+//       this.testContext.recordId = result.id;
+//       
+//       logger.info(`Created Account without ${apiFieldName}: ${result.id}`);
+//     } catch (error: any) {
+//       logger.error(`Failed to create Account without ${apiFieldName}: ${error.message}`);
+//       throw error;
+//     }
+//   } else {
+//     // For other fields, use testDataFactory (which will add Region__c)
+//     const accountData: Record<string, any> = {
+//       Name: `NoField_${uniqueId}_${timestamp}`,
+//       Type: 'Agency',
+//       Account_Status__c: 'Prospect',
+//       Region__c: 'US',
+//     };
+//     
+//     // Explicitly exclude the specified field
+//     delete accountData[apiFieldName];
+//     
+//     logger.info(`Creating Account without ${apiFieldName}`);
+//     
+//     const account = await testDataFactory.createAccount(accountData);
+//     
+//     this.testContext.accountId = account.id;
+//     this.testContext.accountName = account.name;
+//     this.testContext.instanceUrl = process.env.SF_INSTANCE_URL || '';
+//     this.testContext.recordId = account.id;
+//     
+//     logger.info(`Created Account without ${apiFieldName}: ${account.id}`);
+//   }
+// });
 
 /**
  * Create Opportunity with specific field value
@@ -1112,7 +1296,7 @@ Given('I have a test Opportunity created via API with {word} {string}', async fu
   
   const oppData: Record<string, any> = {
     Name: `Opp_${fieldName}_${uniqueId}_${timestamp}`,
-    StageName: 'Prospecting',
+    StageName: 'Pipeline',
     CloseDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     [apiFieldName]: value,
   };
@@ -1141,7 +1325,7 @@ Given('I have a test Opportunity created via API for the Account', async functio
   
   const oppData: Record<string, any> = {
     Name: `Opp_${uniqueId}_${timestamp}`,
-    StageName: 'Prospecting',
+    StageName: 'Pipeline',
     CloseDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
   };
   
@@ -1189,6 +1373,7 @@ Given('I have a test Lead created via API for the Account', async function (this
 
 /**
  * Create Lead with specific data
+ * Enhanced to populate comprehensive Lead data with variety (countries, regions, etc.)
  */
 Given('I have a test Lead created via API with:', async function (
   this: AutomationWorld,
@@ -1199,26 +1384,202 @@ Given('I have a test Lead created via API with:', async function (
   const timestamp = Date.now();
   const uniqueId = Math.random().toString(36).substring(2, 10).toUpperCase();
   
-  const leadData: Record<string, any> = {
-    LastName: `Lead_${uniqueId}_${timestamp}`,
-    Company: `Company_${uniqueId}`,
-    Status: 'Open - Not Contacted',
-  };
-  
+  // Parse user-provided data from table
+  const userProvidedData: Record<string, any> = {};
   const rows = dataTable.hashes();
   rows.forEach((row: any) => {
     const apiFieldName = row.field.includes('__c') ? row.field : 
-      ['LastName', 'FirstName', 'Company', 'Status', 'Email', 'Phone'].includes(row.field) ? row.field : `${row.field.replace(/\s+/g, '_')}__c`;
-    leadData[apiFieldName] = row.value;
+      ['LastName', 'FirstName', 'Company', 'Status', 'Email', 'Phone', 'Title', 'Industry', 'LeadSource', 'Rating', 'Website', 'MobilePhone', 'Street', 'City', 'State', 'PostalCode', 'Country', 'Description'].includes(row.field) ? row.field : `${row.field.replace(/\s+/g, '_')}__c`;
+    userProvidedData[apiFieldName] = row.value;
   });
   
-  const lead = await testDataFactory.createLead(leadData);
+  // Determine country for variety (cycle through different countries)
+  const countries = ['United States', 'United Kingdom', 'Germany', 'France', 'Canada', 'Australia', 'Netherlands', 'Switzerland'];
+  const countryIndex = (this.testContext.leadCount || 0) % countries.length;
+  const selectedCountry = userProvidedData.Country || countries[countryIndex];
+  this.testContext.leadCount = (this.testContext.leadCount || 0) + 1;
+  
+  // Get region and currency from country
+  const region = getRegionFromCountry(selectedCountry);
+  const currency = getCurrencyFromCountry(selectedCountry);
+  const countryDefaults = COUNTRY_DEFAULTS[selectedCountry] || { city: 'New York', state: 'New York', postalCode: '10001', phone: '+1-555-0100' };
+  const coordinates = getCoordinatesForCountry(selectedCountry);
+  
+  // Base Lead data with defaults
+  // CRITICAL: Always append timestamp to LastName to ensure uniqueness, even if user provided it
+  const baseLastName = userProvidedData.LastName 
+    ? `${userProvidedData.LastName}_${timestamp}` 
+    : `Lead_${uniqueId}_${timestamp}`;
+  
+  // CRITICAL: Always append timestamp to Company to ensure uniqueness, even if user provided it
+  const baseCompany = userProvidedData.Company 
+    ? `${userProvidedData.Company}_${timestamp}` 
+    : `Company_${uniqueId}_${timestamp}`;
+  
+  // Generate unique first name with variety
+  const firstNames = ['John', 'Jane', 'Michael', 'Sarah', 'David', 'Emily', 'Robert', 'Jessica', 'William', 'Amanda', 'James', 'Lisa', 'Richard', 'Jennifer', 'Joseph', 'Michelle'];
+  const uniqueFirstName = userProvidedData.FirstName || `${firstNames[countryIndex % firstNames.length]}${uniqueId.substring(0, 3)}`;
+  
+  // Generate unique company name with variety
+  const companyTypes = ['Insurance', 'Agency', 'Brokerage', 'Consulting', 'Services', 'Group', 'Partners', 'Associates', 'Solutions', 'Enterprises'];
+  const uniqueCompanyName = userProvidedData.Company 
+    ? `${userProvidedData.Company}_${timestamp}` 
+    : `${companyTypes[countryIndex % companyTypes.length]}${uniqueId}_${timestamp}`;
+  
+  // Generate unique address with variety (different street numbers, suite numbers, etc.)
+  const streetNumber = Math.floor(Math.random() * 9999) + 1000; // Random 4-digit number
+  const suiteNumber = Math.floor(Math.random() * 999) + 100; // Random 3-digit suite
+  const streetNames = ['Main', 'Oak', 'Elm', 'Park', 'First', 'Second', 'Broadway', 'Washington', 'Lincoln', 'Madison'];
+  const uniqueStreet = userProvidedData.Street || `${streetNumber} ${streetNames[countryIndex % streetNames.length]} Street\nSuite ${suiteNumber}`;
+  
+  // Generate unique postal code (add random suffix to base)
+  const uniquePostalCode = userProvidedData.PostalCode || `${countryDefaults.postalCode}-${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
+  
+  // Generate unique email with timestamp
+  const uniqueEmail = userProvidedData.Email || `lead.${uniqueId.toLowerCase()}.${timestamp}@testcompany${countryIndex}.com`;
+  
+  // Generate unique phone number (add random suffix)
+  const phoneBase = countryDefaults.phone.replace(/\d{4}$/, ''); // Remove last 4 digits
+  const uniquePhone = userProvidedData.Phone || `${phoneBase}${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
+  
+  const baseLeadData: Record<string, any> = {
+    LastName: baseLastName,
+    FirstName: uniqueFirstName,
+    Company: uniqueCompanyName,
+    Status: userProvidedData.Status || 'Open - Not Contacted',
+    Email: uniqueEmail,
+    Phone: uniquePhone,
+    MobilePhone: userProvidedData.MobilePhone || uniquePhone,
+    Title: userProvidedData.Title || ['CEO', 'CFO', 'VP Sales', 'Director', 'Manager', 'President', 'VP Operations', 'Chief Technology Officer'][countryIndex % 8],
+    Industry: userProvidedData.Industry || ['Insurance', 'Financial Services', 'Healthcare', 'Technology', 'Manufacturing'][countryIndex % 5],
+    LeadSource: userProvidedData.LeadSource || ['Paid Ads', 'Website', 'Purchased List', 'Referrals - COI', 'Referral - Internal Staff', 'Research', 'Conference', 'Trade Show'][countryIndex % 8],
+    Rating: userProvidedData.Rating || ['Hot', 'Warm', 'Cold'][countryIndex % 3],
+    Website: userProvidedData.Website || `https://www.${uniqueCompanyName.toLowerCase().replace(/\s+/g, '')}.com`,
+    
+    // Address fields with country variety and uniqueness
+    Street: uniqueStreet,
+    City: userProvidedData.City || countryDefaults.city,
+    State: userProvidedData.State || countryDefaults.state, // CRITICAL: State must be set when Country is set (required for Region field)
+    PostalCode: uniquePostalCode,
+    Country: selectedCountry,
+    
+    // Required custom fields
+    Region__c: userProvidedData.Region__c || region,
+    Distribution_Region__c: userProvidedData.Distribution_Region__c || region, // Required for Lead conversion
+    Type__c: userProvidedData.Type__c || 'Member',
+    Is_Record_Duplicate__c: userProvidedData.Is_Record_Duplicate__c !== undefined ? userProvidedData.Is_Record_Duplicate__c : false,
+    Duplicate_Override_Reason__c: userProvidedData.Duplicate_Override_Reason__c || `Test data creation - Unique Lead for automation testing. Created: ${new Date().toISOString()}`,
+    
+    // Additional comprehensive fields
+    CurrencyIsoCode: currency,
+    NumberOfEmployees: Math.floor(Math.random() * 1000) + 10,
+    GeocodeAccuracy: 'Address',
+    Latitude: coordinates.latitude,
+    Longitude: coordinates.longitude,
+    MiddleName: ['A', 'B', 'C', 'D', 'E'][countryIndex % 5],
+    Suffix: ['Jr.', 'Sr.', 'II', 'III', ''][countryIndex % 5],
+    Salutation: ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.', 'Mx.'][countryIndex % 6],
+    
+    // Custom Lead fields (comprehensive coverage)
+    // CRITICAL: Required fields for Lead conversion
+    Annual_GWP_Estimate_Year_1__c: userProvidedData.Annual_GWP_Estimate_Year_1__c || Math.floor(Math.random() * 5000000) + 100000,
+    Submission_folder_link__c: userProvidedData.Submission_folder_link__c || `https://sharepoint.example.com/folders/test-lead-${uniqueId.toLowerCase()}-${timestamp}`,
+    // Delegated_Limits_Initial__c: Removed - field does not exist on Lead object in org
+    Estimated_Onboarding_Date__c: userProvidedData.Estimated_Onboarding_Date__c || new Date(Date.now() + (90 + countryIndex * 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    Proposed_Effective_Date__c: userProvidedData.Proposed_Effective_Date__c || new Date(Date.now() + (30 + countryIndex * 15) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    // Current_Policy_Expiration_Date__c: Removed - field does not exist on Lead object in this org
+    // Only set if explicitly provided by user
+    ...(userProvidedData.Current_Policy_Expiration_Date__c ? { Current_Policy_Expiration_Date__c: userProvidedData.Current_Policy_Expiration_Date__c } : {}),
+    Product_Overview__c: userProvidedData.Product_Overview__c || ['Property & Casualty', 'Life Insurance', 'Health Insurance', 'Reinsurance', 'Specialty Lines'][countryIndex % 5],
+    Prior_Incumbent__c: userProvidedData.Prior_Incumbent__c || ['Competitor A', 'Competitor B', 'Self-Insured', 'Unknown'][countryIndex % 4],
+    // Legal_Entity__c: Removed - field does not exist on Lead object in this org
+    // Only set if explicitly provided by user
+    ...(userProvidedData.Legal_Entity__c ? { Legal_Entity__c: userProvidedData.Legal_Entity__c } : {}),
+    Series_Entity__c: userProvidedData.Series_Entity__c || `Series ${countryIndex + 1}`,
+    Description: userProvidedData.Description || `Comprehensive test Lead with variety.\nCountry: ${selectedCountry}\nRegion: ${region}\nCurrency: ${currency}\nCreated: ${new Date().toISOString()}`,
+    
+    // Override with any user-provided values (user data takes precedence)
+    ...userProvidedData,
+  };
+  
+  const lead = await testDataFactory.createLead(baseLeadData);
   
   this.testContext.leadId = lead.id;
+  this.testContext.leadData = baseLeadData; // Store lead data for later access
+  this.testContext.leadType = baseLeadData.Type__c; // Store Type__c if present
   this.testContext.instanceUrl = process.env.SF_INSTANCE_URL || '';
   
-  logger.info(`Created Lead with custom data: ${lead.id}`);
+  logger.info(`Created Lead with comprehensive data: ${lead.id} (Country: ${selectedCountry}, Region: ${region})`);
+  
+  // INTERIM FIX: Ensure Distribution_Region__c is saved (bug fix - Distribution Region not always saved on creation)
+  // Verify and update Distribution Region if missing
+  try {
+    const apiClient = this.testContext.apiClient;
+    if (apiClient) {
+      const leadRecord = await apiClient.getRecord('Lead', lead.id);
+      const currentDistributionRegion = leadRecord.Distribution_Region__c;
+      const expectedDistributionRegion = baseLeadData.Distribution_Region__c || region;
+      
+      if (!currentDistributionRegion || currentDistributionRegion !== expectedDistributionRegion) {
+        logger.warn(`⚠️  Distribution_Region__c not saved correctly on Lead creation. Current: ${currentDistributionRegion}, Expected: ${expectedDistributionRegion}. Updating...`);
+        await apiClient.updateRecord('Lead', lead.id, {
+          Distribution_Region__c: expectedDistributionRegion
+        });
+        logger.info(`✅ Updated Distribution_Region__c to ${expectedDistributionRegion} for Lead ${lead.id}`);
+      } else {
+        logger.info(`✅ Distribution_Region__c verified: ${currentDistributionRegion}`);
+      }
+    }
+  } catch (error: any) {
+    logger.warn(`Could not verify/update Distribution_Region__c: ${error.message}. This is an interim fix and may need investigation.`);
+  }
 });
+
+/**
+ * Helper function to get region from country
+ */
+function getRegionFromCountry(country?: string): string {
+  if (!country) return 'US';
+  const countryLower = String(country).toLowerCase();
+  if (countryLower.includes('united states') || countryLower.includes('usa')) return 'US';
+  if (countryLower.includes('united kingdom') || countryLower.includes('uk')) return 'UK';
+  if (countryLower.includes('canada')) return 'CA';
+  if (['germany', 'france', 'netherlands', 'belgium', 'austria', 'switzerland'].some(c => countryLower.includes(c))) return 'EU';
+  if (['australia', 'new zealand'].some(c => countryLower.includes(c))) return 'APAC';
+  return 'EU'; // Default to EU
+}
+
+/**
+ * Helper function to get currency from country
+ */
+function getCurrencyFromCountry(country?: string): string {
+  if (!country) return 'USD';
+  const countryLower = country.toLowerCase();
+  if (countryLower.includes('united kingdom') || countryLower.includes('uk')) return 'GBP';
+  if (['germany', 'france', 'netherlands', 'belgium', 'austria', 'switzerland', 'spain', 'italy', 'europe'].some(c => countryLower.includes(c))) return 'EUR';
+  if (countryLower.includes('canada')) return 'CAD';
+  return 'USD';
+}
+
+/**
+ * Helper function to get coordinates for country
+ */
+function getCoordinatesForCountry(country: string): { latitude: number; longitude: number } {
+  const countryCoords: Record<string, { latitude: number; longitude: number }> = {
+    'United States': { latitude: 39.8283, longitude: -98.5795 },
+    'United Kingdom': { latitude: 51.5074, longitude: -0.1278 },
+    'Canada': { latitude: 56.1304, longitude: -106.3468 },
+    'Germany': { latitude: 51.1657, longitude: 10.4515 },
+    'France': { latitude: 46.2276, longitude: 2.2137 },
+    'Australia': { latitude: -25.2744, longitude: 133.7751 },
+    'Netherlands': { latitude: 52.1326, longitude: 5.2913 },
+    'Switzerland': { latitude: 46.8182, longitude: 8.2275 },
+    'Belgium': { latitude: 50.5039, longitude: 4.4699 },
+    'Singapore': { latitude: 1.3521, longitude: 103.8198 },
+  };
+  const defaultCoords = { latitude: 40.7128, longitude: -74.0060 }; // New York default
+  return countryCoords[country] || defaultCoords;
+}
 
 /**
  * Create Lead with specific field value
@@ -1269,10 +1630,70 @@ Given('I have a test Lead created via API with {word} {string}', async function 
     }
   }
   
+  // Use comprehensive field data with the specified field value
+  const countries = ['United States', 'United Kingdom', 'Germany', 'France', 'Canada', 'Australia', 'Netherlands', 'Switzerland'];
+  const leadCount = (this.testContext.leadCount || 0) % countries.length;
+  const selectedCountry = countries[leadCount];
+  this.testContext.leadCount = (this.testContext.leadCount || 0) + 1;
+  
+  const region = getRegionFromCountry(selectedCountry);
+  const currency = getCurrencyFromCountry(selectedCountry);
+  const countryDefaults = COUNTRY_DEFAULTS[selectedCountry] || { city: 'New York', state: 'New York', postalCode: '10001', phone: '+1-555-0100' };
+  const coordinates = getCoordinatesForCountry(selectedCountry);
+  
+  const firstNames = ['John', 'Jane', 'Michael', 'Sarah', 'David', 'Emily', 'Robert', 'Jessica'];
+  const uniqueFirstName = `${firstNames[leadCount % firstNames.length]}${uniqueId.substring(0, 3)}`;
+  const companyTypes = ['Insurance', 'Agency', 'Brokerage', 'Consulting', 'Services', 'Group', 'Partners', 'Associates'];
+  const uniqueCompanyName = `${companyTypes[leadCount % companyTypes.length]}${uniqueId}_${timestamp}`;
+  const uniqueEmail = `lead.${uniqueId.toLowerCase()}.${timestamp}@testcompany${leadCount}.com`;
+  const phoneBase = countryDefaults.phone.replace(/\d{4}$/, '');
+  const uniquePhone = `${phoneBase}${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
+  const streetNumber = Math.floor(Math.random() * 9999) + 1000;
+  const suiteNumber = Math.floor(Math.random() * 999) + 100;
+  const streetNames = ['Main', 'Oak', 'Elm', 'Park', 'First', 'Second', 'Broadway', 'Washington'];
+  const uniqueStreet = `${streetNumber} ${streetNames[leadCount % streetNames.length]} Street\nSuite ${suiteNumber}`;
+  const uniquePostalCode = `${countryDefaults.postalCode}-${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
+  
   const leadData: Record<string, any> = {
+    FirstName: uniqueFirstName,
     LastName: `Lead_${uniqueId}_${timestamp}`,
-    Company: `Company_${uniqueId}`,
-    Status: 'Open - Not Contacted',
+    Company: uniqueCompanyName,
+    Status: ['Open - Not Contacted', 'Working - Contacted', 'Qualified', 'Unqualified'][leadCount % 4],
+    Email: uniqueEmail,
+    Phone: uniquePhone,
+    MobilePhone: uniquePhone,
+    Title: ['CEO', 'CFO', 'VP Sales', 'Director', 'Manager', 'President', 'VP Operations', 'Chief Technology Officer'][leadCount % 8],
+    Industry: ['Insurance', 'Financial Services', 'Healthcare', 'Technology', 'Manufacturing'][leadCount % 5],
+    LeadSource: ['Paid Ads', 'Website', 'Purchased List', 'Referrals - COI', 'Referral - Internal Staff', 'Research', 'Conference', 'Trade Show'][leadCount % 8],
+    Rating: ['Hot', 'Warm', 'Cold'][leadCount % 3],
+    Website: `https://www.${uniqueCompanyName.toLowerCase().replace(/\s+/g, '')}.com`,
+    Street: uniqueStreet,
+    City: countryDefaults.city,
+    State: countryDefaults.state,
+    PostalCode: uniquePostalCode,
+    Country: selectedCountry,
+    Region__c: region,
+    Distribution_Region__c: region,
+    Type__c: ['Member', 'Non-Member MGA'][leadCount % 2],
+    Is_Record_Duplicate__c: false,
+    Duplicate_Override_Reason__c: `Test data creation - Comprehensive Lead for automation testing. Created: ${new Date().toISOString()}`,
+    CurrencyIsoCode: currency,
+    NumberOfEmployees: Math.floor(Math.random() * 1000) + 10,
+    GeocodeAccuracy: 'Address',
+    Latitude: coordinates.latitude,
+    Longitude: coordinates.longitude,
+    MiddleName: ['A', 'B', 'C', 'D', 'E'][leadCount % 5],
+    Suffix: ['Jr.', 'Sr.', 'II', 'III', ''][leadCount % 5],
+    Salutation: ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.', 'Mx.'][leadCount % 6],
+    Annual_GWP_Estimate_Year_1__c: Math.floor(Math.random() * 5000000) + 100000,
+    Submission_folder_link__c: `https://sharepoint.example.com/folders/test-lead-${uniqueId.toLowerCase()}-${timestamp}`,
+    Estimated_Onboarding_Date__c: new Date(Date.now() + (90 + leadCount * 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    Proposed_Effective_Date__c: new Date(Date.now() + (30 + leadCount * 15) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    Product_Overview__c: ['Property & Casualty', 'Life Insurance', 'Health Insurance', 'Reinsurance', 'Specialty Lines'][leadCount % 5],
+    Prior_Incumbent__c: ['Competitor A', 'Competitor B', 'Self-Insured', 'Unknown'][leadCount % 4],
+    Series_Entity__c: `Series ${leadCount + 1}`,
+    Description: `Comprehensive test Lead with variety.\nCountry: ${selectedCountry}\nRegion: ${region}\nCurrency: ${currency}\nCreated: ${new Date().toISOString()}`,
+    // Override with the specified field value
     [apiFieldName]: fieldValue,
   };
   
@@ -1287,6 +1708,95 @@ Given('I have a test Lead created via API with {word} {string}', async function 
   }
   
   logger.info(`Created Lead with ${fieldName}=${fieldValue} (original: ${value}): ${lead.id}`);
+});
+
+/**
+ * Create Lead with specific Type__c value
+ * Used for testing Type__c field scenarios with comprehensive field data
+ */
+Given(/^I have an existing Lead record with "Type__c" = "([^"]+)"$/, async function (
+  this: AutomationWorld,
+  typeValue: string
+) {
+  await testDataFactory.initialize();
+  
+  const timestamp = Date.now();
+  const uniqueId = Math.random().toString(36).substring(2, 10).toUpperCase();
+  
+  // Cycle through different countries for variety
+  const countries = ['United States', 'United Kingdom', 'Germany', 'France', 'Canada', 'Australia', 'Netherlands', 'Switzerland'];
+  const leadCount = (this.testContext.leadCount || 0) % countries.length;
+  const selectedCountry = countries[leadCount];
+  this.testContext.leadCount = (this.testContext.leadCount || 0) + 1;
+  
+  const region = getRegionFromCountry(selectedCountry);
+  const currency = getCurrencyFromCountry(selectedCountry);
+  const countryDefaults = COUNTRY_DEFAULTS[selectedCountry] || { city: 'New York', state: 'New York', postalCode: '10001', phone: '+1-555-0100' };
+  const coordinates = getCoordinatesForCountry(selectedCountry);
+  
+  const firstNames = ['John', 'Jane', 'Michael', 'Sarah', 'David', 'Emily', 'Robert', 'Jessica'];
+  const uniqueFirstName = `${firstNames[leadCount % firstNames.length]}${uniqueId.substring(0, 3)}`;
+  const companyTypes = ['Insurance', 'Agency', 'Brokerage', 'Consulting', 'Services', 'Group', 'Partners', 'Associates'];
+  const uniqueCompanyName = `${companyTypes[leadCount % companyTypes.length]}${uniqueId}_${timestamp}`;
+  const uniqueEmail = `lead.${uniqueId.toLowerCase()}.${timestamp}@testcompany${leadCount}.com`;
+  const phoneBase = countryDefaults.phone.replace(/\d{4}$/, '');
+  const uniquePhone = `${phoneBase}${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
+  const streetNumber = Math.floor(Math.random() * 9999) + 1000;
+  const suiteNumber = Math.floor(Math.random() * 999) + 100;
+  const streetNames = ['Main', 'Oak', 'Elm', 'Park', 'First', 'Second', 'Broadway', 'Washington'];
+  const uniqueStreet = `${streetNumber} ${streetNames[leadCount % streetNames.length]} Street\nSuite ${suiteNumber}`;
+  const uniquePostalCode = `${countryDefaults.postalCode}-${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
+  
+  const leadData: Record<string, any> = {
+    FirstName: uniqueFirstName,
+    LastName: `Lead_${uniqueId}_${timestamp}`,
+    Company: uniqueCompanyName,
+    Status: ['Open - Not Contacted', 'Working - Contacted', 'Qualified', 'Unqualified'][leadCount % 4],
+    Email: uniqueEmail,
+    Phone: uniquePhone,
+    MobilePhone: uniquePhone,
+    Title: ['CEO', 'CFO', 'VP Sales', 'Director', 'Manager', 'President', 'VP Operations', 'Chief Technology Officer'][leadCount % 8],
+    Industry: ['Insurance', 'Financial Services', 'Healthcare', 'Technology', 'Manufacturing'][leadCount % 5],
+    LeadSource: ['Paid Ads', 'Website', 'Purchased List', 'Referrals - COI', 'Referral - Internal Staff', 'Research', 'Conference', 'Trade Show'][leadCount % 8],
+    Rating: ['Hot', 'Warm', 'Cold'][leadCount % 3],
+    Website: `https://www.${uniqueCompanyName.toLowerCase().replace(/\s+/g, '')}.com`,
+    Street: uniqueStreet,
+    City: countryDefaults.city,
+    State: countryDefaults.state,
+    PostalCode: uniquePostalCode,
+    Country: selectedCountry,
+    Region__c: region,
+    Distribution_Region__c: region,
+    Type__c: typeValue, // Use the specified Type__c value
+    Is_Record_Duplicate__c: false,
+    Duplicate_Override_Reason__c: `Test data creation - Comprehensive Lead for automation testing. Created: ${new Date().toISOString()}`,
+    CurrencyIsoCode: currency,
+    NumberOfEmployees: Math.floor(Math.random() * 1000) + 10,
+    GeocodeAccuracy: 'Address',
+    Latitude: coordinates.latitude,
+    Longitude: coordinates.longitude,
+    MiddleName: ['A', 'B', 'C', 'D', 'E'][leadCount % 5],
+    Suffix: ['Jr.', 'Sr.', 'II', 'III', ''][leadCount % 5],
+    Salutation: ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.', 'Mx.'][leadCount % 6],
+    Annual_GWP_Estimate_Year_1__c: Math.floor(Math.random() * 5000000) + 100000,
+    Submission_folder_link__c: `https://sharepoint.example.com/folders/test-lead-${uniqueId.toLowerCase()}-${timestamp}`,
+    Estimated_Onboarding_Date__c: new Date(Date.now() + (90 + leadCount * 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    Proposed_Effective_Date__c: new Date(Date.now() + (30 + leadCount * 15) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    Product_Overview__c: ['Property & Casualty', 'Life Insurance', 'Health Insurance', 'Reinsurance', 'Specialty Lines'][leadCount % 5],
+    Prior_Incumbent__c: ['Competitor A', 'Competitor B', 'Self-Insured', 'Unknown'][leadCount % 4],
+    Series_Entity__c: `Series ${leadCount + 1}`,
+  };
+  
+  leadData.Description = `Comprehensive test Lead with variety.\nCountry: ${selectedCountry}\nRegion: ${region}\nCurrency: ${currency}\nType: ${typeValue}\nCreated: ${new Date().toISOString()}`;
+  
+  const lead = await testDataFactory.createLead(leadData);
+  
+  this.testContext.leadId = lead.id;
+  this.testContext.leadName = lead.name;
+  this.testContext.leadData = leadData;
+  this.testContext.leadType = typeValue;
+  
+  logger.info(`✅ Lead created with comprehensive data and Type__c="${typeValue}": ${lead.id} (Country: ${selectedCountry}, Region: ${region})`);
 });
 
 /**

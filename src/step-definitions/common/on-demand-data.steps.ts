@@ -633,7 +633,7 @@ When('I create 10 real-world Accounts from Excel data', async function (this: Au
     const baseAccountData: any = {
       Name: companyName,
       Type: accountType,
-      Account_Status__c: ['New', 'Active', 'Contracted'][i % 3],
+      Account_Status__c: ['Prospect', 'Active', 'Contracted'][i % 3],
       Phone: phone,
       Fax: getPhoneNumber(excelRow, country).replace(phone, phone + '1'), // Different fax number
       Website: website,
@@ -938,7 +938,7 @@ When('I create 10 real-world Contacts from Excel data', async function (this: Au
     const baseAccountData: any = {
       Name: `QA Parent Account ${i + 1}`,
       Type: 'Agency',
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
       Phone: getPhoneNumber(excelRow, country),
       BillingCountry: country,
       Region__c: region
@@ -1123,7 +1123,7 @@ When('I create 10 real-world Opportunities from Excel data', async function (thi
     const baseAccountData: any = {
       Name: `QA Opportunity Account ${i + 1} (${accountType})`,
       Type: accountType,
-      Account_Status__c: 'New',
+      Account_Status__c: 'Prospect',
       Phone: getPhoneNumber(excelRow, country),
       BillingCountry: country,
       Region__c: region
@@ -1517,7 +1517,7 @@ function generateComprehensiveLeadData(
     
     // Custom Lead fields
     Annual_GWP_Estimate_Year_1__c: Math.floor(Math.random() * 5000000) + 100000,
-    Delegated_Limits_Initial__c: `$${Math.floor(Math.random() * 10000000) + 1000000}`,
+    // Delegated_Limits_Initial__c: Removed - field does not exist on Lead object in org
     Estimated_Onboarding_Date__c: new Date(Date.now() + (90 + index * 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     Proposed_Effective_Date__c: new Date(Date.now() + (30 + index * 15) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     Current_Policy_Expiration_Date__c: new Date(Date.now() + (365 + index * 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],

@@ -45,9 +45,9 @@ Feature: API - SF-573 - Account.Ownership field should be mandatory
   # ══════════════════════════════════════════════════════════════════════════
 
   @SF-573 @SF-573-API-001 @smoke @p1 @field-exists
-  Scenario: API - Verify Ownership__c field exists on Account
+  Scenario: API - Verify Ownership field exists on Account
     When I describe the Account object fields
-    Then the "Ownership__c" field should exist
+    Then the "Ownership" field should exist
 
   # ══════════════════════════════════════════════════════════════════════════
   # GENERAL API OPERATIONS
@@ -62,9 +62,9 @@ Feature: API - SF-573 - Account.Ownership field should be mandatory
     And the response should contain the new Account ID
 
   @SF-573 @SF-573-API-003 @p1 @api-update
-  Scenario: API - Update Ownership__c on Account
+  Scenario: API - Update Ownership on Account
     Given I have an existing Account record
-    When I update the Account field "Ownership__c" to "Updated Value" via API
+    When I update the Account field "Ownership" to "Public" via API
     Then the API should return status code 204
 
   @SF-573 @SF-573-API-004 @p2 @api-query
@@ -78,19 +78,22 @@ Feature: API - SF-573 - Account.Ownership field should be mandatory
   # ══════════════════════════════════════════════════════════════════════════
 
   @SF-573 @SF-573-API-005 @p2 @negative @invalid-value
-  Scenario: API - Reject invalid Ownership__c value
+  Scenario: API - Reject invalid Ownership value
     When I create a new Account via POST with:
       | field | value |
       | Name  | Invalid Test |
-      | Ownership__c | INVALID_VALUE_### |
+      | Ownership | INVALID_VALUE_### |
     Then the API should return an error
     And the error response should mention "Ownership"
 
   @SF-573 @SF-573-API-006 @p2 @negative @null-value
-  Scenario: API - Handle null Ownership__c value
-    Given I have a test Account created via API without Ownership
-    When I query the Account record via API
-    Then the "Ownership__c" should be null or empty
+  Scenario: API - Reject Account creation without Ownership (required field)
+    When I create a new Account via POST with:
+      | field | value |
+      | Name  | Test Account Without Ownership |
+      | Ownership | |
+    Then the API should return an error
+    And the error response should mention "Ownership"
 
 
   # ══════════════════════════════════════════════════════════════════════════

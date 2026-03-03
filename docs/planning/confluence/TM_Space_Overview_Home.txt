@@ -1,0 +1,31 @@
+h1. Test Management (TM) – Space Home
+
+This space is the *central repository of all artifacts related to test management*, including:
+
+* *Onboarding and training material* — How to get started with QA automation, runbooks, and tooling.
+* *Test Strategy documentation* — End-to-end testing approach, scope, and environment.
+* *Test Management Initiatives* — Planning, priorities, and progress (month-end, E2E, automation).
+
+Use the links below to find what you need.
+
+
+h2. Main entry points
+
+|| Area || Description || Link ||
+| Planning hub | QA multi-quarter plan: month-end, E2E, automation | [BSGQA Next-Version Planning Hub – Overview] |
+| Month-end process | Month-end close process, teams, pain points, QA role | [Month-End Process] |
+| End-to-end process | E2E pipeline, automation status, ODS/TDS/Dynamics, QA scope | [End-to-End Process] |
+| Automation testing | Framework status, QA adoption runbook (checklist), plan | [Automation Testing] |
+| Test strategy (E2E) | Automation testing strategy for end-to-end workflow | [Automation Testing Strategy for End-to-End Workflow|https://accelins.atlassian.net/wiki/spaces/TM/pages/1982333036/Automation+Testing+Strategy+for+End-to-End+Workflow] |
+| Workflow guide | Complete workflow: generate tests, run, report, Zephyr | [QA Automation Framework – Complete Workflow Guide|https://accelins.atlassian.net/wiki/spaces/TM/pages/2692710418/QA+Automation+Framework+-+Complete+Workflow+Guide] |
+
+
+h2. Quick links
+
+* *New to automation?* Start with [Automation Testing] and the runbook checklist.
+* *Month-end or E2E context?* See [BSGQA Next-Version Planning Hub – Overview] and the sub-pages [Month-End Process] and [End-to-End Process].
+* *Full workflow (Jira, Zephyr, reports)?* See [QA Automation Framework – Complete Workflow Guide|https://accelins.atlassian.net/wiki/spaces/TM/pages/2692710418/QA+Automation+Framework+-+Complete+Workflow+Guide].
+
+
+---
+*Last updated: February 2025*

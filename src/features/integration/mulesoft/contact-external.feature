@@ -41,7 +41,7 @@ Feature: External Contact Integration via MuleSoft
 
   @INT-UI-016 @positive @integration @sf_to_d365 @external_contact
   Scenario: Create External Contact with parent Account missing Dataverse_ID__c should not sync
-    Given I have a parent Account in Salesforce with Status "New" and Dataverse_ID__c as null
+    Given I have a parent Account in Salesforce with Status "Prospect" and Dataverse_ID__c as null
     And I have captured the Account SalesforceID
     And I have a test External Contact name "External Contact No Sync"
     When I create an External Contact in Salesforce with:

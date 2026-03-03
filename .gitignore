@@ -64,6 +64,10 @@ server.crt
 # Keep framework-documentation.md tracked
 !docs/framework-documentation.md
 !framework-documentation.md
+# Keep MuleSoft setup doc tracked
+!docs/setup/MULESOFT_ACCESS_REQUIREMENTS.md
+# Keep Feature Generator QA tool README tracked
+!tools/README-Feature-Generator.md
 
 # Ignore example/template configuration files (not actual configs)
 src/config/*.example.json

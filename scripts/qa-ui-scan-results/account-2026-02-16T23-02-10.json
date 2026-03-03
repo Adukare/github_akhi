@@ -1,0 +1,1478 @@
+{
+  "user": "qa.mrd.user@accelins.com",
+  "capturedAt": "2026-02-16T23:03:54.834Z",
+  "listView": {
+    "url": "https://arx--qa.sandbox.lightning.force.com/lightning/o/Account/list?filterName=AllAccounts",
+    "headerSelectors": [
+      ".slds-page-header"
+    ],
+    "allElements": [
+      {
+        "tag": "button",
+        "text": "Search...",
+        "ariaLabel": "Search",
+        "type": "button",
+        "className": "slds-button slds-button_neutral search-button slds-truncate",
+        "visible": true,
+        "x": 703,
+        "y": 44
+      },
+      {
+        "tag": "button",
+        "text": "Add favorite",
+        "ariaLabel": "Add favorite",
+        "type": "button",
+        "className": "slds-button branding-favorites-star-button slds-button slds-button_icon slds-global-actions__favorites-action slds-butto",
+        "visible": true,
+        "x": 1597,
+        "y": 48
+      },
+      {
+        "tag": "button",
+        "text": "Favorites list",
+        "type": "button",
+        "className": "slds-button branding-favorites-list-button slds-button slds-button_icon slds-global-actions__favorites-more slds-button_",
+        "visible": true,
+        "x": 1622,
+        "y": 48
+      },
+      {
+        "tag": "button",
+        "text": "Guidance Center",
+        "type": "button",
+        "className": "slds-button slds-button slds-dropdown-trigger slds-dropdown-trigger_click trailheadTrigger slds-button_icon slds-button_",
+        "visible": true,
+        "x": 1704,
+        "y": 48
+      },
+      {
+        "tag": "button",
+        "text": "Salesforce Help",
+        "type": "button",
+        "className": "slds-button slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds-global-",
+        "visible": true,
+        "x": 1748,
+        "y": 48
+      },
+      {
+        "tag": "button",
+        "text": "0Notifications",
+        "type": "button",
+        "className": "slds-button slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds-global-",
+        "visible": true,
+        "x": 1820,
+        "y": 48
+      },
+      {
+        "tag": "button",
+        "text": "View profile",
+        "type": "button",
+        "className": "slds-button branding-userProfile-button slds-button slds-global-actions__avatar slds-global-actions__item-action",
+        "visible": true,
+        "x": 1864,
+        "y": 44
+      },
+      {
+        "tag": "button",
+        "title": "Show Navigation Menu",
+        "text": "Show Navigation Menu",
+        "ariaLabel": "Show Navigation Menu",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-p-horizontal__xxx-small slds-button_icon-small slds-button_icon-container",
+        "visible": true,
+        "x": 405,
+        "y": 93
+      },
+      {
+        "tag": "button",
+        "text": "Actions",
+        "type": "submit",
+        "className": "slds-button slds-button_icon-container slds-button_icon-x-small",
+        "visible": true,
+        "x": 609,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Close Tab",
+        "text": "Close Tab",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-button_icon-x-small slds-button_icon-container",
+        "visible": true,
+        "x": 629,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "text": "Actions",
+        "type": "submit",
+        "className": "slds-button slds-button_icon-container slds-button_icon-x-small",
+        "visible": true,
+        "x": 829,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Close Tab",
+        "text": "Close Tab",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-button_icon-x-small slds-button_icon-container",
+        "visible": true,
+        "x": 849,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "text": "Actions",
+        "type": "submit",
+        "className": "slds-button slds-button_icon-container slds-button_icon-x-small",
+        "visible": true,
+        "x": 1049,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Close Tab",
+        "text": "Close Tab",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-button_icon-x-small slds-button_icon-container",
+        "visible": true,
+        "x": 1069,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Actions for Home",
+        "text": "Actions for Home",
+        "type": "submit",
+        "className": "slds-button slds-button_icon-container slds-button_icon-x-small",
+        "visible": true,
+        "x": 1269,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Close Home",
+        "text": "Close Home",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-button_icon-x-small slds-button_icon-container",
+        "visible": true,
+        "x": 1289,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Refresh Chart",
+        "text": "Refresh Chart",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Edit Goal",
+        "text": "Edit Goal",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-var-m-left_x-small editGoal slds-button_icon-bare homeGoalSetting",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "text": "Select a view of your tasks",
+        "type": "submit",
+        "className": "slds-button slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Edit",
+        "text": "Edit",
+        "type": "button",
+        "className": "slds-button slds-button_icon editButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Edit",
+        "text": "Edit",
+        "type": "button",
+        "className": "slds-button slds-button_icon editButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Edit",
+        "text": "Edit",
+        "type": "button",
+        "className": "slds-button slds-button_icon editButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "text": "Close tooltip",
+        "type": "submit",
+        "className": "closeButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "text": "Close tooltip",
+        "type": "submit",
+        "className": "closeButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "title": "Cancel and close",
+        "text": "×",
+        "role": "button",
+        "ariaLabel": "Cancel and close",
+        "className": "close",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Refresh",
+        "role": "button",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Skip to Navigation",
+        "className": "slds-assistive-text slds-assistive-text_focus forceSkipLink",
+        "visible": true,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "tag": "a",
+        "text": "Skip to Main Content",
+        "className": "slds-assistive-text slds-assistive-text_focus forceSkipLink",
+        "visible": true,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "tag": "a",
+        "text": "Log out",
+        "className": "action-link",
+        "visible": true,
+        "x": 967,
+        "y": 8
+      },
+      {
+        "tag": "a",
+        "text": "Global Actions",
+        "role": "button",
+        "className": "globalCreateTrigger slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds",
+        "visible": true,
+        "x": 1660,
+        "y": 50
+      },
+      {
+        "tag": "a",
+        "text": "Setup",
+        "role": "button",
+        "className": "menuTriggerLink slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds-glo",
+        "visible": true,
+        "x": 1784,
+        "y": 48
+      },
+      {
+        "tag": "a",
+        "title": "Accounts",
+        "text": "Accounts",
+        "className": "slds-context-bar__label-action slds-p-left_xx-small",
+        "visible": true,
+        "x": 262,
+        "y": 90
+      },
+      {
+        "tag": "a",
+        "title": "Nevs Pharma | Account",
+        "text": "AccountNevs Pharma | Account",
+        "role": "tab",
+        "className": "tabHeader slds-context-bar__label-action ",
+        "visible": true,
+        "x": 438,
+        "y": 90
+      },
+      {
+        "tag": "a",
+        "title": "Demo Opportunity | Opportunity",
+        "text": "OpportunityDemo Opportunity | Opportunity",
+        "role": "tab",
+        "className": "tabHeader slds-context-bar__label-action ",
+        "visible": true,
+        "x": 658,
+        "y": 90
+      },
+      {
+        "tag": "a",
+        "title": "Testania | Country",
+        "text": "Country  cTestania | Country",
+        "role": "tab",
+        "className": "tabHeader slds-context-bar__label-action ",
+        "visible": true,
+        "x": 878,
+        "y": 90
+      },
+      {
+        "tag": "a",
+        "title": "Home",
+        "text": "HomeHome",
+        "role": "tab",
+        "className": "tabHeader slds-context-bar__label-action ",
+        "visible": true,
+        "x": 1098,
+        "y": 90
+      },
+      {
+        "tag": "a",
+        "title": "Home",
+        "text": "HomeHome",
+        "role": "tab",
+        "className": "tabHeader slds-tabs_default__link slds-p-right_small slds-grow ",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Click here to view quarterly performance data",
+        "className": "insertDataLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "View Calendar",
+        "role": "button",
+        "ariaLabel": "View Calendar",
+        "className": "slds-button slds-button_neutral slds-card__footer-action viewAllLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "US oppo summary test",
+        "className": "textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZSo2YAH-1561:0 forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-1561:0 forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Company",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000UGlrKYAT-1561:0 forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Demo Opportunity",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZTqXYAX-1561:0 forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Agor Modran Bani",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-00QUF00000KvZLh2AN-1561:0 forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "View All",
+        "role": "button",
+        "ariaLabel": "View All Recent Records",
+        "className": "slds-button slds-button_neutral slds-card__footer-action viewAllLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "View All",
+        "role": "button",
+        "ariaLabel": "View All Tasks",
+        "className": "slds-button slds-button_neutral slds-card__footer-action viewAllLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Key Deals Trigger",
+        "role": "button",
+        "className": "triggerLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "title": "Key Deals Trigger",
+        "text": "Key Deals Trigger",
+        "role": "button",
+        "className": "filterIcon slds-button slds-button--icon-more ",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "US oppo summary test",
+        "className": "textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZSo2YAH-81:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": "textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-13:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Demo Opportunity",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZTqXYAX-81:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-13:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "US oppo summary test",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XRuW9YAL-81:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-13:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Second Opportunity",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XUfU9YAL-81:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-13:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Test Summary - Pipeline",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XRtgYYAT-81:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-13:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "View All Key Deals",
+        "role": "button",
+        "ariaLabel": "View All Key Deals",
+        "className": "slds-button slds-button_neutral slds-card__footer-action viewAllLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "US oppo summary test",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XRuW9YAL-31:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Second Opportunity",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XUfU9YAL-109:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "oppor test",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XRvC5YAL-187:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma - Onboarding 2026",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XQF8TYAX-265:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "US oppo summary test",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZSo2YAH-333:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Demo Opportunity",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZTqXYAX-401:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "type": "search",
+        "className": "splashPage-input splashPage-lookup__search-input",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "newButton": "getByRole(\"button\", { name: \"New\" })"
+  },
+  "newForm": {
+    "url": "https://arx--qa.sandbox.lightning.force.com/lightning/o/Account/new?count=1&nooverride=1&useRecordTypeCheck=1&navigationLocation=LIST_VIEW&uid=177128302851092435",
+    "newButtonClicked": true,
+    "recordTypePicker": null,
+    "formContainers": [],
+    "fields": [],
+    "allElements": [
+      {
+        "tag": "button",
+        "text": "Search...",
+        "ariaLabel": "Search",
+        "type": "button",
+        "className": "slds-button slds-button_neutral search-button slds-truncate",
+        "visible": true,
+        "x": 703,
+        "y": 44
+      },
+      {
+        "tag": "button",
+        "text": "This item doesn't support favorites",
+        "ariaLabel": "This item doesn't support favorites",
+        "type": "button",
+        "className": "slds-button slds-is-disabled branding-favorites-star-button slds-button slds-button_icon slds-global-actions__favorites-",
+        "visible": true,
+        "x": 1597,
+        "y": 48
+      },
+      {
+        "tag": "button",
+        "text": "Favorites list",
+        "type": "button",
+        "className": "slds-button branding-favorites-list-button slds-button slds-button_icon slds-global-actions__favorites-more slds-button_",
+        "visible": true,
+        "x": 1622,
+        "y": 48
+      },
+      {
+        "tag": "button",
+        "text": "Guidance Center",
+        "type": "button",
+        "className": "slds-button slds-button slds-dropdown-trigger slds-dropdown-trigger_click trailheadTrigger slds-button_icon slds-button_",
+        "visible": true,
+        "x": 1704,
+        "y": 48
+      },
+      {
+        "tag": "button",
+        "text": "Salesforce Help",
+        "type": "button",
+        "className": "slds-button slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds-global-",
+        "visible": true,
+        "x": 1748,
+        "y": 48
+      },
+      {
+        "tag": "button",
+        "text": "0Notifications",
+        "type": "button",
+        "className": "slds-button slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds-global-",
+        "visible": true,
+        "x": 1820,
+        "y": 48
+      },
+      {
+        "tag": "button",
+        "text": "View profile",
+        "type": "button",
+        "className": "slds-button branding-userProfile-button slds-button slds-global-actions__avatar slds-global-actions__item-action",
+        "visible": true,
+        "x": 1864,
+        "y": 44
+      },
+      {
+        "tag": "button",
+        "title": "Show Navigation Menu",
+        "text": "Show Navigation Menu",
+        "ariaLabel": "Show Navigation Menu",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-p-horizontal__xxx-small slds-button_icon-small slds-button_icon-container",
+        "visible": true,
+        "x": 405,
+        "y": 93
+      },
+      {
+        "tag": "button",
+        "text": "Actions",
+        "type": "submit",
+        "className": "slds-button slds-button_icon-container slds-button_icon-x-small",
+        "visible": true,
+        "x": 609,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Close Tab",
+        "text": "Close Tab",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-button_icon-x-small slds-button_icon-container",
+        "visible": true,
+        "x": 629,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "text": "Actions",
+        "type": "submit",
+        "className": "slds-button slds-button_icon-container slds-button_icon-x-small",
+        "visible": true,
+        "x": 829,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Close Tab",
+        "text": "Close Tab",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-button_icon-x-small slds-button_icon-container",
+        "visible": true,
+        "x": 849,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "text": "Actions",
+        "type": "submit",
+        "className": "slds-button slds-button_icon-container slds-button_icon-x-small",
+        "visible": true,
+        "x": 1049,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Close Tab",
+        "text": "Close Tab",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-button_icon-x-small slds-button_icon-container",
+        "visible": true,
+        "x": 1069,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Actions for Home",
+        "text": "Actions for Home",
+        "type": "submit",
+        "className": "slds-button slds-button_icon-container slds-button_icon-x-small",
+        "visible": true,
+        "x": 1269,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Close Home",
+        "text": "Close Home",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-button_icon-x-small slds-button_icon-container",
+        "visible": true,
+        "x": 1289,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Close New Account",
+        "text": "Close New Account",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-button_icon-x-small slds-button_icon-container",
+        "visible": true,
+        "x": 1509,
+        "y": 95
+      },
+      {
+        "tag": "button",
+        "title": "Split view mode",
+        "text": "Split view mode",
+        "type": "button",
+        "className": "slds-button slds-button_icon split-toggle slds-split-view__toggle-button slds-is-closed slds-button_icon-xx-small slds-b",
+        "visible": true,
+        "x": 0,
+        "y": 125
+      },
+      {
+        "tag": "button",
+        "title": "Refresh Chart",
+        "text": "Refresh Chart",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Edit Goal",
+        "text": "Edit Goal",
+        "type": "button",
+        "className": "slds-button slds-button_icon slds-var-m-left_x-small editGoal slds-button_icon-bare homeGoalSetting",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "text": "Select a view of your tasks",
+        "type": "submit",
+        "className": "slds-button slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Edit",
+        "text": "Edit",
+        "type": "button",
+        "className": "slds-button slds-button_icon editButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Edit",
+        "text": "Edit",
+        "type": "button",
+        "className": "slds-button slds-button_icon editButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Edit",
+        "text": "Edit",
+        "type": "button",
+        "className": "slds-button slds-button_icon editButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "title": "Dismiss recommendation",
+        "text": "Dismiss recommendation",
+        "type": "button",
+        "className": "slds-button slds-button_icon closeButton slds-button_icon-border",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "text": "Close tooltip",
+        "type": "submit",
+        "className": "closeButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "button",
+        "text": "Close tooltip",
+        "type": "submit",
+        "className": "closeButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "title": "Cancel and close",
+        "text": "×",
+        "role": "button",
+        "ariaLabel": "Cancel and close",
+        "className": "close",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Refresh",
+        "role": "button",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Skip to Navigation",
+        "className": "slds-assistive-text slds-assistive-text_focus forceSkipLink",
+        "visible": true,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "tag": "a",
+        "text": "Skip to Main Content",
+        "className": "slds-assistive-text slds-assistive-text_focus forceSkipLink",
+        "visible": true,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "tag": "a",
+        "text": "Log out",
+        "className": "action-link",
+        "visible": true,
+        "x": 967,
+        "y": 8
+      },
+      {
+        "tag": "a",
+        "text": "Global Actions",
+        "role": "button",
+        "className": "globalCreateTrigger slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds",
+        "visible": true,
+        "x": 1660,
+        "y": 50
+      },
+      {
+        "tag": "a",
+        "text": "Setup",
+        "role": "button",
+        "className": "menuTriggerLink slds-button slds-button_icon slds-button_icon slds-button_icon-container slds-button_icon-small slds-glo",
+        "visible": true,
+        "x": 1784,
+        "y": 48
+      },
+      {
+        "tag": "a",
+        "title": "Accounts",
+        "text": "Accounts",
+        "className": "slds-context-bar__label-action slds-p-left_xx-small",
+        "visible": true,
+        "x": 262,
+        "y": 90
+      },
+      {
+        "tag": "a",
+        "title": "Nevs Pharma | Account",
+        "text": "AccountNevs Pharma | Account",
+        "role": "tab",
+        "className": "tabHeader slds-context-bar__label-action ",
+        "visible": true,
+        "x": 438,
+        "y": 90
+      },
+      {
+        "tag": "a",
+        "title": "Demo Opportunity | Opportunity",
+        "text": "OpportunityDemo Opportunity | Opportunity",
+        "role": "tab",
+        "className": "tabHeader slds-context-bar__label-action ",
+        "visible": true,
+        "x": 658,
+        "y": 90
+      },
+      {
+        "tag": "a",
+        "title": "Testania | Country",
+        "text": "Country  cTestania | Country",
+        "role": "tab",
+        "className": "tabHeader slds-context-bar__label-action ",
+        "visible": true,
+        "x": 878,
+        "y": 90
+      },
+      {
+        "tag": "a",
+        "title": "Home",
+        "text": "HomeHome",
+        "role": "tab",
+        "className": "tabHeader slds-context-bar__label-action ",
+        "visible": true,
+        "x": 1098,
+        "y": 90
+      },
+      {
+        "tag": "a",
+        "title": "New Account",
+        "text": "AccountNew Account",
+        "role": "tab",
+        "className": "tabHeader slds-context-bar__label-action ",
+        "visible": true,
+        "x": 1318,
+        "y": 90
+      },
+      {
+        "tag": "a",
+        "title": "Home",
+        "text": "HomeHome",
+        "role": "tab",
+        "className": "tabHeader slds-tabs_default__link slds-p-right_small slds-grow ",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Click here to view quarterly performance data",
+        "className": "insertDataLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "View Calendar",
+        "role": "button",
+        "ariaLabel": "View Calendar",
+        "className": "slds-button slds-button_neutral slds-card__footer-action viewAllLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "US oppo summary test",
+        "className": "textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZSo2YAH-1561:0 forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-1561:0 forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Company",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000UGlrKYAT-1561:0 forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Demo Opportunity",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZTqXYAX-1561:0 forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Agor Modran Bani",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-00QUF00000KvZLh2AN-1561:0 forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "View All",
+        "role": "button",
+        "ariaLabel": "View All Recent Records",
+        "className": "slds-button slds-button_neutral slds-card__footer-action viewAllLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "View All",
+        "role": "button",
+        "ariaLabel": "View All Tasks",
+        "className": "slds-button slds-button_neutral slds-card__footer-action viewAllLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Key Deals Trigger",
+        "role": "button",
+        "className": "triggerLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "title": "Key Deals Trigger",
+        "text": "Key Deals Trigger",
+        "role": "button",
+        "className": "filterIcon slds-button slds-button--icon-more ",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "US oppo summary test",
+        "className": "textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZSo2YAH-81:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": "textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-13:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Demo Opportunity",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZTqXYAX-81:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-13:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "US oppo summary test",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XRuW9YAL-81:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-13:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Second Opportunity",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XUfU9YAL-81:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-13:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Test Summary - Pipeline",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XRtgYYAT-81:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-001UF00000U6R2fYAF-13:1315;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "View All Key Deals",
+        "role": "button",
+        "ariaLabel": "View All Key Deals",
+        "className": "slds-button slds-button_neutral slds-card__footer-action viewAllLink",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "US oppo summary test",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XRuW9YAL-31:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Second Opportunity",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XUfU9YAL-109:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "oppor test",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XRvC5YAL-187:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Nevs Pharma - Onboarding 2026",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XQF8TYAX-265:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "US oppo summary test",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZSo2YAH-333:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Expand Card",
+        "role": "button",
+        "className": "slds-button slds-button_icon chevronButton",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "text": "Demo Opportunity",
+        "className": " textUnderline outputLookupLink slds-truncate outputLookupLink-006UF00000XZTqXYAX-401:1326;a forceOutputLookup",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "a",
+        "title": "New Account",
+        "text": "AccountNew Account",
+        "role": "tab",
+        "className": "tabHeader slds-tabs_default__link slds-p-right_small slds-grow ",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "type": "search",
+        "className": "splashPage-input splashPage-lookup__search-input",
+        "visible": false,
+        "x": 0,
+        "y": 0
+      }
+    ]
+  }
+}

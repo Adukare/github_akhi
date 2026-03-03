@@ -59,18 +59,45 @@ Before(async function (this: AutomationWorld, scenario: any) {
                    (!tagNames.includes('@api') && tags.length > 0) || // Default to UI if not API
                    tags.length === 0;
   
+  // SQL Server-only scenarios (@businessdata): no browser, no Salesforce/Dynamics API
+  // Exception: @e2e or @ui with @businessdata means full pipeline test (browser + API + SQL)
+  const isSqlServerOnly =
+    tagNames.includes('@businessdata') &&
+    !tagNames.includes('@e2e') &&
+    !tagNames.includes('@ui');
+  if (isSqlServerOnly) {
+    logger.info('SQL Server-only scenario (@businessdata): skipping browser and Salesforce/Dynamics API init');
+  }
+  
   // Initialize browser for UI tests - PERFORMANCE OPTIMIZED: reuse shared browser
-  if (isUITest) {
+  // Skip browser for SQL Server-only scenarios
+  if (!isSqlServerOnly && isUITest) {
     // Lazy initialization: launch browser only when needed for UI tests
     if (!sharedBrowser || !sharedBrowser.isConnected()) {
       logger.info('Initializing shared browser for UI test...');
+      
+      // ASSISTED MODE: Force non-headless and enable Playwright Inspector
+      const assistedMode = process.env.ASSISTED_MODE === 'true' || process.env.ASSISTED_MODE === '1';
       const headlessEnv = process.env.HEADLESS?.toLowerCase();
-      const isHeadless = headlessEnv !== 'false' && headlessEnv !== '0';
+      const isHeadless = assistedMode ? false : (headlessEnv !== 'false' && headlessEnv !== '0');
+      
+      if (assistedMode) {
+        logger.info('═══════════════════════════════════════════════════════════════');
+        logger.info('🔧 ASSISTED MODE ENABLED');
+        logger.info('═══════════════════════════════════════════════════════════════');
+        logger.info('💡 Browser will run in headed mode (visible)');
+        logger.info('💡 Playwright Inspector will be enabled');
+        logger.info('💡 Test will pause after login for manual interaction');
+        logger.info('═══════════════════════════════════════════════════════════════');
+        // Enable Playwright Inspector
+        process.env.PWDEBUG = '1';
+      }
       
       sharedBrowser = await chromium.launch({
         channel: 'chrome',
         headless: isHeadless,
         args: [
+          '--start-maximized',
           '--disable-blink-features=AutomationControlled',
           '--disable-dev-shm-usage',
           '--no-sandbox',
@@ -103,13 +130,18 @@ Before(async function (this: AutomationWorld, scenario: any) {
         logger.error(`Failed to create browser context: ${error.message}`);
         // Try relaunching the browser
         logger.info('Attempting to relaunch browser...');
+        const assistedMode = process.env.ASSISTED_MODE === 'true' || process.env.ASSISTED_MODE === '1';
         const headlessEnv = process.env.HEADLESS?.toLowerCase();
-        const isHeadless = headlessEnv !== 'false' && headlessEnv !== '0';
+        const isHeadless = assistedMode ? false : (headlessEnv !== 'false' && headlessEnv !== '0');
+        
+        if (assistedMode) {
+          process.env.PWDEBUG = '1';
+        }
         
         sharedBrowser = await chromium.launch({
           channel: 'chrome',
           headless: isHeadless,
-          args: ['--disable-blink-features=AutomationControlled', '--no-sandbox'],
+          args: ['--start-maximized', '--disable-blink-features=AutomationControlled', '--no-sandbox'],
         });
         (sharedBrowser as any)._isShared = true;
         await this.initBrowserContext(sharedBrowser!);
@@ -120,12 +152,17 @@ Before(async function (this: AutomationWorld, scenario: any) {
   }
   
   // Initialize API context for API tests and integration tests
-  // Integration tests need API access to both Salesforce and Dynamics
-  if (tagNames.includes('@api') || tagNames.includes('@integration')) {
+  // Skip for SQL Server-only scenarios (@businessdata) - they only need SqlServerClient
+  // Skip for Dynamics-only UI scenarios (@DynamicsUILogin) - no Salesforce, avoid opening SF in browser
+  const isDynamicsOnlyUI = tagNames.includes('@DynamicsUILogin');
+  if (!isSqlServerOnly && !isDynamicsOnlyUI && (tagNames.includes('@api') || tagNames.includes('@integration'))) {
     if (!this.apiContext) {
       logger.info('Initializing API context for API/Integration test...');
       await this.initAPI();
     }
+  }
+  if (isDynamicsOnlyUI) {
+    logger.info('Dynamics-only UI scenario (@DynamicsUILogin): skipping Salesforce API init');
   }
 });
 

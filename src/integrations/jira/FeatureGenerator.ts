@@ -208,7 +208,7 @@ type FeatureType =
   | 'general';              // General/unknown
 
 // Generation modes for user-driven scenario input
-type GenerationMode = 1 | 2 | 3;
+type GenerationMode = 1 | 2 | 3 | 4;
 
 // User-provided scenario
 interface UserScenario {
@@ -901,7 +901,8 @@ export class FeatureGenerator {
     const modeDescriptions: Record<GenerationMode, string> = {
       1: 'User Scenarios Only - Only user-provided scenarios are used, no generator scenarios',
       2: 'User Scenarios + Augmentation - User scenarios as baseline, generator adds critical gaps',
-      3: 'Generator Only - Full automatic generation from Jira data (current behavior)'
+      3: 'Generator Only - Full automatic generation from Jira data (current behavior)',
+      4: 'Risk-Based Testing (RBT) - UI test cases generated; API optional (minimal 1-2 or skip)'
     };
     logger.info(`📋 GENERATION MODE: ${this.generationMode} - ${modeDescriptions[this.generationMode]}\n`);
 
@@ -3752,7 +3753,8 @@ export class FeatureGenerator {
     const modeDescriptions: Record<GenerationMode, string> = {
       1: 'User Scenarios Only - Only user-provided scenarios are used, no generator scenarios',
       2: 'User Scenarios + Augmentation - User scenarios as baseline, generator adds critical gaps',
-      3: 'Generator Only - Full automatic generation from Jira data (current behavior)'
+      3: 'Generator Only - Full automatic generation from Jira data (current behavior)',
+      4: 'Risk-Based Testing (RBT) - UI test cases generated; API optional (minimal 1-2 or skip)'
     };
     lines.push(`# ═══════════════════════════════════════════════════════════════════════════`);
     lines.push(`# GENERATION MODE`);
@@ -3764,6 +3766,9 @@ export class FeatureGenerator {
       if (mode === 2) {
         lines.push(`# Augmentation: Enabled (max 5 additional scenarios for critical gaps)`);
       }
+    }
+    if (mode === 4) {
+      lines.push(`# RBT: UI test cases generated; API optional (minimal 1-2 or skip).`);
     }
     lines.push(`#`);
     
@@ -3950,14 +3955,13 @@ export class FeatureGenerator {
       logger.info(`✅ Injected ${uiScenarios.length} user scenario(s) into UI feature`);
     }
 
-    // MODE 3: Generate scenarios from acceptance criteria (current behavior)
-    // MODE 1: Skip generator scenarios
-    // MODE 2: Generate scenarios for augmentation
-    if (mode === 3 || mode === 2) {
+    // MODE 3 & 4: Generate scenarios from acceptance criteria (Mode 4 = RBT with full UI generation)
+    // MODE 1: Skip. MODE 2: Generate for augmentation.
+    if (mode === 3 || mode === 2 || mode === 4) {
       scenarioCount = this.generateScenariosFromAcceptanceCriteria(lines, data, featureKey, scenarioCount);
     }
 
-    // MODE 1: Skip all generator scenarios
+    // MODE 1: Skip full generator scenarios
     if (mode === 1) {
       // Skip feature-type-specific scenarios
     } else {
@@ -4050,7 +4054,7 @@ export class FeatureGenerator {
       }
     }
 
-    // ========== ADD NEGATIVE SCENARIOS (MODE 2 & 3 only) ==========
+    // ========== ADD NEGATIVE SCENARIOS (MODE 2, 3 & 4) ==========
     if (mode !== 1) {
       scenarioCount = this.generateNegativeScenarios(lines, data, featureKey, scenarioCount);
     }
@@ -4920,7 +4924,8 @@ export class FeatureGenerator {
     const modeDescriptions: Record<GenerationMode, string> = {
       1: 'User Scenarios Only - Only user-provided scenarios are used, no generator scenarios',
       2: 'User Scenarios + Augmentation - User scenarios as baseline, generator adds critical gaps',
-      3: 'Generator Only - Full automatic generation from Jira data (current behavior)'
+      3: 'Generator Only - Full automatic generation from Jira data (current behavior)',
+      4: 'Risk-Based Testing (RBT) - UI test cases generated; API optional (minimal 1-2 or skip)'
     };
     lines.push(`# ═══════════════════════════════════════════════════════════════════════════`);
     lines.push(`# GENERATION MODE`);
@@ -4932,6 +4937,9 @@ export class FeatureGenerator {
       if (mode === 2) {
         lines.push(`# Augmentation: Enabled (max 5 additional scenarios for critical gaps)`);
       }
+    }
+    if (mode === 4) {
+      lines.push(`# RBT: API optional - 1-2 minimal smoke scenarios only (skip API file if not needed).`);
     }
     lines.push(`#`);
     
@@ -5089,8 +5097,41 @@ export class FeatureGenerator {
     }
 
     // MODE 1: Skip all generator scenarios
+    // MODE 4: RBT - generate only 1-2 minimal API smoke scenarios (no bulk generation)
     if (mode === 1) {
       // Skip field existence and feature-type-specific scenarios
+    } else if (mode === 4) {
+      // RBT: API minimal 1-2 tests only
+      lines.push(`  # ${'═'.repeat(74)}`);
+      lines.push(`  # RBT (RISK-BASED TESTING) - API MINIMAL 1-2 TESTS`);
+      lines.push(`  # ${'═'.repeat(74)}`);
+      lines.push(`  # Mode 4 generates only minimal API smoke; define full risk-based API tests manually if needed.`);
+      lines.push(`  #`);
+      lines.push('');
+      const firstField = data.summaryOfUnderstanding.fields.length > 0
+        ? data.summaryOfUnderstanding.fields[0]
+        : { name: field, apiName: apiField || field };
+      const rbtFieldApiName = firstField.apiName || firstField.name;
+      if (rbtFieldApiName && rbtFieldApiName.trim() !== '') {
+        count++;
+        lines.push(`  @${data.key} @${featureKey}-API-${String(count).padStart(3, '0')} @smoke @p1 @rbt @field-exists`);
+        lines.push(`  Scenario: API (RBT) - Verify critical field exists on ${entity}`);
+        lines.push(`    ${this.getDescribeObjectStep(entity, appType)}`);
+        lines.push(`    Then the "${rbtFieldApiName}" field should exist`);
+        lines.push('');
+      }
+      if (data.secondaryEntity && data.summaryOfUnderstanding.fields.length > 0) {
+        const f = data.summaryOfUnderstanding.fields[0];
+        const secApiName = f.apiName || f.name;
+        if (secApiName && secApiName.trim() !== '') {
+          count++;
+          lines.push(`  @${data.key} @${featureKey}-API-${String(count).padStart(3, '0')} @p2 @rbt @field-exists`);
+          lines.push(`  Scenario: API (RBT) - Verify critical field exists on ${data.secondaryEntity}`);
+          lines.push(`    ${this.getDescribeObjectStep(data.secondaryEntity, appType)}`);
+          lines.push(`    Then the "${secApiName}" field should exist`);
+          lines.push('');
+        }
+      }
     } else {
       // MODE 2 & 3: Generate scenarios
       // ========== FIELD EXISTENCE ==========

@@ -1,6 +1,11 @@
 /**
  * SQL Server Step Definitions
- * Provides Cucumber steps for SQL Server data validation
+ * Provides Cucumber steps for SQL Server data validation and SSIS/Agent jobs.
+ *
+ * Reusable capabilities:
+ * 1. Query database tables – use SqlServerClient.queryMany / queryOne (steps below).
+ * 2. Run SSIS jobs – "When I run the SSIS job {string}" (uses runAgentJob from sqlserver/helpers/ssis-jobs).
+ * 3. Check status of SSIS jobs – "When I check the status of the SSIS job {string}", "Then the SSIS job X status should be Y".
  */
 
 import { Given, When, Then } from '@cucumber/cucumber';
@@ -14,11 +19,94 @@ import {
   waitForCountMatch,
   FieldComparison,
 } from '../../../sqlserver/tests/helpers/validation';
+import {
+  runAgentJob,
+  runAgentJobAtStep,
+  getAgentJobStatus,
+  waitForAgentJobToComplete,
+  waitForAgentJobStepToComplete,
+  type AgentJobStatus,
+  type AgentJobRunStatus,
+} from '../../../sqlserver/helpers/ssis-jobs';
 import { SalesforceAPIClient } from '../../../api-clients/salesforce/SalesforceAPIClient';
 import { DynamicsAPIClient } from '../../../api-clients/dynamics/DynamicsAPIClient';
 import { logger } from '../../../utils/logger';
 import * as fs from 'fs';
 import * as path from 'path';
+
+// ============================================================================
+// REUSABLE QUERY HELPER
+// ============================================================================
+
+export interface RunQueryOptions {
+  database: string;
+  logResult?: boolean;
+  singleRow?: boolean;
+}
+
+export interface RunQueryResult<T = Record<string, unknown>> {
+  rowCount: number;
+  recordset: T[];
+  singleRow: T | null;
+}
+
+/**
+ * Run a parameterized query in the given database. Reusable across step definitions.
+ * @param sqlClient – SqlServerClient instance
+ * @param query – SQL query with @paramName placeholders
+ * @param params – key-value parameters (e.g. { partyName: 'X', accountId: 'Y' })
+ * @param options – database name, and optional logResult (log first row + count), singleRow (use queryOne)
+ * @returns RunQueryResult with rowCount, recordset, and singleRow (when singleRow: true)
+ */
+export async function runQueryInDatabase<T = Record<string, unknown>>(
+  sqlClient: SqlServerClient,
+  query: string,
+  params: Record<string, unknown>,
+  options: RunQueryOptions
+): Promise<RunQueryResult<T>> {
+  const { database, logResult = false, singleRow = false } = options;
+  const trimmedQuery = query.trim();
+
+  if (logResult) {
+    logger.info(
+      `Running query in database "${database}": ${trimmedQuery.substring(0, 120)}${trimmedQuery.length > 120 ? '...' : ''}`
+    );
+  }
+
+  if (singleRow) {
+    const row = await sqlClient.queryOne<T>(trimmedQuery, params as Record<string, any>, { database });
+    const recordset = row ? [row] : [];
+    if (logResult) {
+      if (row) {
+        const keys = Object.keys(row as object);
+        const logLine = keys.map((k) => `${k}=${(row as any)[k]}`).join(', ');
+        logger.info(`Query result (single row): ${logLine}`);
+      } else {
+        logger.info('Query returned 0 rows.');
+      }
+    }
+    return { rowCount: recordset.length, recordset, singleRow: row };
+  }
+
+  const result = await sqlClient.queryMany<T>(trimmedQuery, params as Record<string, any>, { database });
+  const rows = result.recordset || [];
+  if (logResult && rows.length > 0) {
+    const first = rows[0];
+    const keys = Object.keys(first as object);
+    const logLine = keys.map((k) => `${k}=${(first as any)[k]}`).join(', ');
+    logger.info(`Query result (first row): ${logLine}`);
+    if (rows.length > 1) {
+      logger.info(`Query returned ${rows.length} row(s) total.`);
+    }
+  } else if (logResult) {
+    logger.info('Query returned 0 rows.');
+  }
+  return {
+    rowCount: rows.length,
+    recordset: rows,
+    singleRow: rows.length > 0 ? rows[0] : null,
+  };
+}
 
 // ============================================================================
 // CONNECTION STEPS
@@ -307,6 +395,69 @@ Then('the counts should match within tolerance of {int}', async function (this: 
 // TABLE AND COLUMN VALIDATION STEPS (for ADO-generated test cases)
 // ============================================================================
 
+When('I run the following query in {string} database and log the result:', async function (
+  this: AutomationWorld,
+  databaseName: string,
+  docStringOrQuery?: { content: string } | string
+) {
+  const sqlClient = this.testContext.sqlClient as SqlServerClient;
+  if (!sqlClient) {
+    throw new Error('SQL Server client not initialized. Use "Given I have a valid SQL Server connection" first.');
+  }
+  const query = typeof docStringOrQuery === 'string'
+    ? docStringOrQuery
+    : (docStringOrQuery && typeof docStringOrQuery === 'object' && 'content' in docStringOrQuery
+      ? docStringOrQuery.content
+      : '');
+  if (!query || !query.trim()) {
+    throw new Error('Step requires a doc string with the SQL query.');
+  }
+  const result = await runQueryInDatabase<Record<string, unknown>>(
+    sqlClient,
+    query.trim(),
+    {},
+    { database: databaseName, logResult: true, singleRow: false }
+  );
+  this.testContext.sqlQueryResult = { recordset: result.recordset };
+  this.testContext.sqlQueryRowCount = result.rowCount;
+});
+
+When('I run the following parameterized query in {string} database and log the result:', async function (
+  this: AutomationWorld,
+  databaseName: string,
+  docString: { content: string },
+  dataTable: { raw: () => string[][] }
+) {
+  const sqlClient = this.testContext.sqlClient as SqlServerClient;
+  if (!sqlClient) {
+    throw new Error('SQL Server client not initialized. Use "Given I have a valid SQL Server connection" first.');
+  }
+  const query = (docString?.content ?? '').trim();
+  if (!query) {
+    throw new Error('Step requires a doc string with the SQL query.');
+  }
+  const rows = dataTable.raw();
+  const params: Record<string, unknown> = {};
+  if (rows.length >= 2) {
+    const headers = rows[0];
+    const values = rows[1];
+    headers.forEach((name, i) => {
+      if (name && values[i] !== undefined) {
+        const val = values[i];
+        params[name.trim()] = /^\d+$/.test(val) ? parseInt(val, 10) : val;
+      }
+    });
+  }
+  const result = await runQueryInDatabase<Record<string, unknown>>(
+    sqlClient,
+    query,
+    params,
+    { database: databaseName, logResult: true, singleRow: false }
+  );
+  this.testContext.sqlQueryResult = { recordset: result.recordset };
+  this.testContext.sqlQueryRowCount = result.rowCount;
+});
+
 When('I query the SQL Server {string} database for table {string}', async function (
   this: AutomationWorld,
   databaseName: string,
@@ -316,20 +467,22 @@ When('I query the SQL Server {string} database for table {string}', async functi
   if (!sqlClient) {
     throw new Error('SQL Server client not initialized.');
   }
-
-  // Check if table exists by querying INFORMATION_SCHEMA
   const sql = `
     SELECT TABLE_NAME 
     FROM INFORMATION_SCHEMA.TABLES 
     WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = @tableName
   `;
-  
-  const result = await sqlClient.queryOne(sql, { tableName }, { database: databaseName });
-  this.testContext.sqlTableExists = !!result;
+  const result = await runQueryInDatabase<{ TABLE_NAME: string }>(
+    sqlClient,
+    sql,
+    { tableName },
+    { database: databaseName, logResult: false, singleRow: true }
+  );
+  this.testContext.sqlTableExists = !!result.singleRow;
   this.testContext.sqlTableName = tableName;
   this.testContext.sqlDatabase = databaseName;
-  
-  if (result) {
+
+  if (result.singleRow) {
     logger.info(`✅ Table ${tableName} found in ${databaseName} database`);
   } else {
     logger.warn(`⚠️  Table ${tableName} not found in ${databaseName} database`);
@@ -354,8 +507,6 @@ When('I query the SQL Server {string} database for column {string} in table {str
   if (!sqlClient) {
     throw new Error('SQL Server client not initialized.');
   }
-
-  // Check if column exists by querying INFORMATION_SCHEMA
   const sql = `
     SELECT COLUMN_NAME 
     FROM INFORMATION_SCHEMA.COLUMNS 
@@ -363,14 +514,18 @@ When('I query the SQL Server {string} database for column {string} in table {str
       AND TABLE_NAME = @tableName 
       AND COLUMN_NAME = @columnName
   `;
-  
-  const result = await sqlClient.queryOne(sql, { tableName, columnName }, { database: databaseName });
-  this.testContext.sqlColumnExists = !!result;
+  const result = await runQueryInDatabase<{ COLUMN_NAME: string }>(
+    sqlClient,
+    sql,
+    { tableName, columnName },
+    { database: databaseName, logResult: false, singleRow: true }
+  );
+  this.testContext.sqlColumnExists = !!result.singleRow;
   this.testContext.sqlColumnName = columnName;
   this.testContext.sqlTableName = tableName;
   this.testContext.sqlDatabase = databaseName;
-  
-  if (result) {
+
+  if (result.singleRow) {
     logger.info(`✅ Column ${columnName} found in table ${tableName}`);
   } else {
     logger.warn(`⚠️  Column ${columnName} not found in table ${tableName}`);
@@ -439,6 +594,150 @@ Then('the stored procedure should execute successfully', async function (this: A
     throw new Error(`Stored procedure execution failed: ${error || 'Unknown error'}`);
   }
   logger.info('✅ Stored procedure execution verified');
+});
+
+// ============================================================================
+// SSIS / SQL Server Agent Job Steps (reusable run and status)
+// ============================================================================
+
+When('I run the SSIS job {string}', async function (this: AutomationWorld, jobName: string) {
+  const sqlClient = this.testContext.sqlClient as SqlServerClient;
+  if (!sqlClient) {
+    throw new Error('SQL Server client not initialized. Use "Given I have a valid SQL Server connection" first.');
+  }
+  await runAgentJob(sqlClient, jobName);
+  this.testContext.ssisJobName = jobName;
+  logger.info(`✅ SSIS/Agent job "${jobName}" run requested`);
+});
+
+When('I run step {int} of the SSIS job {string}', async function (this: AutomationWorld, stepNumber: number, jobName: string) {
+  const sqlClient = this.testContext.sqlClient as SqlServerClient;
+  if (!sqlClient) {
+    throw new Error('SQL Server client not initialized. Use "Given I have a valid SQL Server connection" first.');
+  }
+  await runAgentJobAtStep(sqlClient, jobName, stepNumber);
+  this.testContext.ssisJobName = jobName;
+  logger.info(`✅ SSIS/Agent job "${jobName}" started at step ${stepNumber}`);
+});
+
+When('I check the status of the SSIS job {string}', async function (this: AutomationWorld, jobName: string) {
+  const sqlClient = this.testContext.sqlClient as SqlServerClient;
+  if (!sqlClient) {
+    throw new Error('SQL Server client not initialized. Use "Given I have a valid SQL Server connection" first.');
+  }
+  const status = await getAgentJobStatus(sqlClient, jobName);
+  this.testContext.ssisJobStatus = status;
+  this.testContext.ssisJobName = jobName;
+  logger.info(`✅ SSIS job "${jobName}" status: isRunning=${status.isRunning}, lastRunStatus=${status.lastRunStatus}`);
+});
+
+Then('the SSIS job {string} status should be {string}', async function (
+  this: AutomationWorld,
+  jobName: string,
+  expectedStatus: string
+) {
+  const status = this.testContext.ssisJobStatus as AgentJobStatus | undefined;
+  if (!status) {
+    const sqlClient = this.testContext.sqlClient as SqlServerClient;
+    if (!sqlClient) {
+      throw new Error('SQL Server client not initialized. Use "Given I have a valid SQL Server connection" and check job status first.');
+    }
+    const s = await getAgentJobStatus(sqlClient, jobName);
+    this.testContext.ssisJobStatus = s;
+    if (s.jobName !== jobName) {
+      throw new Error(`Job name mismatch: expected ${jobName}, got ${s.jobName}`);
+    }
+    if (s.lastRunStatus !== expectedStatus.toLowerCase()) {
+      throw new Error(`SSIS job "${jobName}" status: expected "${expectedStatus}", got "${s.lastRunStatus}"${s.message ? ` - ${s.message}` : ''}`);
+    }
+    logger.info(`✅ SSIS job "${jobName}" status is ${expectedStatus}`);
+    return;
+  }
+  if (status.jobName !== jobName) {
+    throw new Error(`Job name mismatch: expected ${jobName}, got ${status.jobName}`);
+  }
+  const normalized = expectedStatus.toLowerCase().replace(/\s+/g, '_');
+  const validStatuses: AgentJobRunStatus[] = ['succeeded', 'failed', 'retry', 'canceled', 'in_progress', 'unknown'];
+  if (!validStatuses.includes(normalized as AgentJobRunStatus)) {
+    throw new Error(`Invalid expected status "${expectedStatus}". Use one of: ${validStatuses.join(', ')}`);
+  }
+  if (status.lastRunStatus !== normalized) {
+    throw new Error(`SSIS job "${jobName}" status: expected "${normalized}", got "${status.lastRunStatus}"${status.message ? ` - ${status.message}` : ''}`);
+  }
+  logger.info(`✅ SSIS job "${jobName}" status is ${expectedStatus}`);
+});
+
+When('I wait for the SSIS job {string} to complete', async function (this: AutomationWorld, jobName: string) {
+  const sqlClient = this.testContext.sqlClient as SqlServerClient;
+  if (!sqlClient) {
+    throw new Error('SQL Server client not initialized. Use "Given I have a valid SQL Server connection" first.');
+  }
+  const status = await waitForAgentJobToComplete(sqlClient, jobName);
+  this.testContext.ssisJobStatus = status;
+  this.testContext.ssisJobName = jobName;
+  logger.info(`✅ SSIS job "${jobName}" completed with status: ${status.lastRunStatus}`);
+});
+
+When('I wait for the SSIS job {string} to complete with timeout {int} minutes', async function (
+  this: AutomationWorld,
+  jobName: string,
+  timeoutMinutes: number
+) {
+  const sqlClient = this.testContext.sqlClient as SqlServerClient;
+  if (!sqlClient) {
+    throw new Error('SQL Server client not initialized. Use "Given I have a valid SQL Server connection" first.');
+  }
+  const timeoutMs = timeoutMinutes * 60 * 1000;
+  const status = await waitForAgentJobToComplete(sqlClient, jobName, { timeoutMs });
+  this.testContext.ssisJobStatus = status;
+  this.testContext.ssisJobName = jobName;
+  logger.info(`✅ SSIS job "${jobName}" completed with status: ${status.lastRunStatus}`);
+});
+
+When('I wait for the Step 2 of the SSIS job {string} to complete with timeout {int} minutes', async function (
+  this: AutomationWorld,
+  jobName: string,
+  timeoutMinutes: number
+) {
+  const sqlClient = this.testContext.sqlClient as SqlServerClient;
+  if (!sqlClient) {
+    throw new Error('SQL Server client not initialized. Use "Given I have a valid SQL Server connection" first.');
+  }
+  const timeoutMs = timeoutMinutes * 60 * 1000;
+  const result = await waitForAgentJobStepToComplete(sqlClient, jobName, 2, { timeoutMs });
+  this.testContext.ssisJobStepStatus = result;
+  this.testContext.ssisJobName = jobName;
+  logger.info(`✅ Step 2 of SSIS job "${jobName}" completed with status: ${result.lastRunStatus}`);
+});
+
+When('I confirm step 2 of the SSIS job {string} has completed successfully', async function (
+  this: AutomationWorld,
+  jobName: string
+) {
+  const stepStatus = this.testContext.ssisJobStepStatus as { lastRunStatus: string; message?: string } | undefined;
+  if (!stepStatus) {
+    throw new Error(`No step 2 status in context. Run and wait for step 2 of job "${jobName}" first.`);
+  }
+  if (this.testContext.ssisJobName !== jobName) {
+    throw new Error(`Job name mismatch: expected "${jobName}", got "${this.testContext.ssisJobName}".`);
+  }
+  if (stepStatus.lastRunStatus !== 'succeeded') {
+    throw new Error(
+      `Step 2 of SSIS job "${jobName}" did not succeed: lastRunStatus=${stepStatus.lastRunStatus}${stepStatus.message ? ` - ${stepStatus.message}` : ''}`
+    );
+  }
+  logger.info(`✅ Step 2 of SSIS job "${jobName}" completed successfully`);
+});
+
+Then('the SSIS job should have completed successfully', async function (this: AutomationWorld) {
+  const status = this.testContext.ssisJobStatus as AgentJobStatus | undefined;
+  if (!status) {
+    throw new Error('No SSIS job status in context. Run and wait for the job first.');
+  }
+  if (status.lastRunStatus !== 'succeeded') {
+    throw new Error(`SSIS job "${status.jobName}" did not succeed: lastRunStatus=${status.lastRunStatus}${status.message ? ` - ${status.message}` : ''}`);
+  }
+  logger.info(`✅ SSIS job "${status.jobName}" completed successfully`);
 });
 
 // ============================================================================
@@ -576,8 +875,103 @@ Then('the reference data should be available and valid', async function (this: A
   if (!referenceData || referenceData.length === 0) {
     throw new Error('Reference data is not available or empty');
   }
-  
+
   logger.info(`✅ Verified ${referenceData.length} reference data records are available and valid`);
+});
+
+// ============================================================================
+// REFERENCE PARTY TABLE STEPS (E2E Business Data validation)
+// ============================================================================
+
+const REFERENCE_PARTY_BY_NAME_QUERY = `
+  SELECT TOP 1 *
+  FROM [Reference].[master].[Party]
+  WHERE PartyName = @partyName
+`;
+
+When('I query the Reference database for the party by name {string}', async function (
+  this: AutomationWorld,
+  partyName: string
+) {
+  const sqlClient = this.testContext.sqlClient as SqlServerClient;
+  if (!sqlClient) {
+    throw new Error('SQL Server client not initialized. Use "Given I have a valid SQL Server connection" first.');
+  }
+  const result = await runQueryInDatabase<Record<string, unknown>>(
+    sqlClient,
+    REFERENCE_PARTY_BY_NAME_QUERY,
+    { partyName },
+    { database: 'Reference', logResult: false, singleRow: true }
+  );
+  this.testContext.referenceParty = result.singleRow;
+  this.testContext.referencePartyName = partyName;
+  if (result.singleRow) {
+    logger.info(`✅ Found party "${partyName}" in Reference.[master].[Party]`);
+  } else {
+    logger.warn(`⚠️  Party "${partyName}" not found in Reference.[master].[Party]`);
+  }
+});
+
+When('I query the Reference database for the party from the current account', async function (this: AutomationWorld) {
+  const partyName = this.testContext.accountName as string;
+  if (!partyName) {
+    throw new Error('Account name not in context. Create an account and capture its name first.');
+  }
+  const sqlClient = this.testContext.sqlClient as SqlServerClient;
+  if (!sqlClient) {
+    throw new Error('SQL Server client not initialized.');
+  }
+  const result = await runQueryInDatabase<Record<string, unknown>>(
+    sqlClient,
+    REFERENCE_PARTY_BY_NAME_QUERY,
+    { partyName },
+    { database: 'Reference', logResult: false, singleRow: true }
+  );
+  this.testContext.referenceParty = result.singleRow;
+  this.testContext.referencePartyName = partyName;
+  if (result.singleRow) {
+    logger.info(`✅ Found party "${partyName}" in Reference.[master].[Party]`);
+  } else {
+    logger.warn(`⚠️  Party "${partyName}" not found in Reference.[master].[Party]`);
+  }
+});
+
+Then('the party should exist in the Reference Party table', async function (this: AutomationWorld) {
+  const party = this.testContext.referenceParty as Record<string, unknown> | null | undefined;
+  const partyName = this.testContext.referencePartyName as string | undefined;
+  if (!party) {
+    const name = partyName ? ` "${partyName}"` : '';
+    throw new Error(`Party${name} was not found in Reference.[master].[Party]. Ensure Source Staging step 2 and Business Data job have run.`);
+  }
+  logger.info(`✅ Party exists in Reference.[master].[Party]`);
+});
+
+const REFERENCE_PARTY_BY_ACCOUNT_NAME_QUERY = `
+  SELECT * FROM [Reference].[master].[Party]
+  WHERE PartyName = @accountName
+`;
+
+Then('I confirm the party should exist in the Reference Party table', async function (this: AutomationWorld) {
+  const accountName = this.testContext.accountName as string | undefined;
+  if (!accountName) {
+    throw new Error('Account name not in context. Ensure account was created and name captured (e.g. "I capture the current Account Id from the page" or account name set from created record).');
+  }
+  const sqlClient = this.testContext.sqlClient as SqlServerClient;
+  if (!sqlClient) {
+    throw new Error('SQL Server client not initialized.');
+  }
+  const result = await runQueryInDatabase<Record<string, unknown>>(
+    sqlClient,
+    REFERENCE_PARTY_BY_ACCOUNT_NAME_QUERY.trim(),
+    { accountName },
+    { database: 'Reference', logResult: true, singleRow: false }
+  );
+  if (result.rowCount === 0) {
+    throw new Error(
+      `No party found in Reference.[master].[Party] for account name "${accountName}". Ensure Source Staging step 2 and Business Data job have run.`
+    );
+  }
+  logger.info(`✅ Party exists in Reference.[master].[Party] with PartyName="${accountName}"`);
 });
 
 // ============================================================================

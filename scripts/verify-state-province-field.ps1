@@ -132,7 +132,7 @@ try {
         Region__c = "US"
         Type = "Agency"
         State_Province__c = "New York"
-        Account_Status__c = "New"
+        Account_Status__c = "Prospect"
     } | ConvertTo-Json
     
     try {

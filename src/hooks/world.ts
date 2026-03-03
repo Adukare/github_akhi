@@ -84,8 +84,11 @@ export class AutomationWorld extends World {
     // Mark browser as shared to prevent premature closing
     (this.browser as any)._isShared = true;
 
+    // Use viewport: null so the browser window size is used (maximized with --start-maximized).
+    // In CI, use a fixed viewport for consistency.
+    const isCI = !!process.env.CI;
     const contextOptions: any = {
-      viewport: { width: 1920, height: 1080 },
+      viewport: isCI ? { width: 1920, height: 1080 } : null,
       baseURL: sfConfig.baseUrl,
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       locale: 'en-US',
@@ -210,6 +213,25 @@ export class AutomationWorld extends World {
       window.chrome = { runtime: {} };
     `);
 
+    // Apply 80% zoom so full page content is visible (when not in CI). Override with BROWSER_ZOOM=0.8 env.
+    if (!process.env.CI) {
+      const zoomLevel = process.env.BROWSER_ZOOM ? parseFloat(process.env.BROWSER_ZOOM) : 0.8;
+      if (zoomLevel > 0 && zoomLevel <= 2) {
+        await this.context.addInitScript((zoom: number) => {
+          const apply = () => {
+            document.documentElement.style.zoom = String(zoom);
+            if (document.body) document.body.style.zoom = String(zoom);
+          };
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', apply);
+          } else {
+            apply();
+          }
+        }, zoomLevel);
+        logger.debug(`Browser zoom set to ${Math.round(zoomLevel * 100)}%`);
+      }
+    }
+
     // Create the main page and immediately set it as the tracked main page
     this.page = await this.context.newPage();
     this.mainPage = this.page; // Set immediately after creation
@@ -263,6 +285,7 @@ export class AutomationWorld extends World {
       channel: 'chrome',
       headless: isHeadless,
       args: [
+        '--start-maximized',
         '--disable-blink-features=AutomationControlled',
         '--disable-dev-shm-usage',
         '--no-sandbox',
@@ -278,8 +301,9 @@ export class AutomationWorld extends World {
       ],
     });
 
+    const isCI = !!process.env.CI;
     const contextOptions: any = {
-      viewport: { width: 1920, height: 1080 },
+      viewport: isCI ? { width: 1920, height: 1080 } : null,
       baseURL: sfConfig.baseUrl,
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       locale: 'en-US',
@@ -398,6 +422,23 @@ export class AutomationWorld extends World {
       });
       window.chrome = { runtime: {} };
     `);
+
+    if (!process.env.CI) {
+      const zoomLevel = process.env.BROWSER_ZOOM ? parseFloat(process.env.BROWSER_ZOOM) : 0.8;
+      if (zoomLevel > 0 && zoomLevel <= 2) {
+        await this.context.addInitScript((zoom: number) => {
+          const apply = () => {
+            document.documentElement.style.zoom = String(zoom);
+            if (document.body) document.body.style.zoom = String(zoom);
+          };
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', apply);
+          } else {
+            apply();
+          }
+        }, zoomLevel);
+      }
+    }
 
     // Create the main page and immediately set it as the tracked main page
     this.page = await this.context.newPage();

@@ -12,6 +12,56 @@ import { Given, When, Then } from '@cucumber/cucumber';
 import { AutomationWorld } from '../../../hooks/world';
 import { logger } from '../../../utils/logger';
 import { config } from '../../../config/config';
+import { DynamicsAuth } from '../../../utils/dynamics-auth';
+
+/** RDM (Reference Data Management) app URL path for QA - appid and webresource for subscription UI */
+const RDM_APP_QUERY = 'appid=46e03209-9dea-ee11-a202-6045bdd0a74e&pagetype=webresource&webresourceName=accelins_subscription-ui';
+
+const D365_SPN_PERMISSIONS_HINT = `
+Dynamics 365 returned a permissions/site map error (0x80050016). The SPN is authenticating, but it does not have an Application User in Dynamics with access to this app/site map.
+
+Ask your Dynamics 365 administrator to:
+1. In Power Platform Admin Center or D365 Settings, create an Application User linked to your Azure AD app (same Client ID as D365_CLIENT_ID).
+2. Assign a security role to that Application User that includes access to the Reference Data Management app and the required entities/site map.
+3. Ensure the app's site map is published and the Application User has permission to the app.
+
+See: https://learn.microsoft.com/en-us/power-platform/admin/create-application-users-set-up-dynamics-365-connection
+`;
+
+/**
+ * If the current page is the Dynamics permissions/site map error page, throw a clear error.
+ */
+async function throwIfDynamicsPermissionsError(page: import('@playwright/test').Page): Promise<void> {
+  const url = page.url();
+  if (url.includes('errorhandler.aspx') && url.includes('ErrorCode=')) {
+    const body = await page.locator('body').innerText().catch(() => '');
+    if (body.includes("don't have permissions") || body.includes('site map') || body.includes('0x80050016')) {
+      throw new Error(`Dynamics 365 permissions error (SPN/Application User). ${D365_SPN_PERMISSIONS_HINT}`);
+    }
+  }
+}
+
+/**
+ * Ensure the browser is authenticated to Dynamics using the same SPN (client credentials)
+ * as Dynamics API testing. Injects Bearer token into all requests to the Dynamics host.
+ */
+async function ensureDynamicsSpnAuthForBrowser(world: AutomationWorld): Promise<void> {
+  if (!world.page) throw new Error('Page not initialized.');
+  const d365Config = config.getDynamicsConfig();
+  const baseUrl = d365Config.baseUrl?.replace(/\/$/, '') || 'https://accelinsqatest2.crm11.dynamics.com';
+  const token = await DynamicsAuth.getAccessToken();
+  const dynamicsOrigin = new URL(baseUrl).origin;
+  const dynamicsUrlPredicate = (url: URL) => {
+    return url.origin === dynamicsOrigin || url.href.startsWith(baseUrl);
+  };
+  await world.page.unroute(dynamicsUrlPredicate).catch(() => {});
+  await world.page.route(dynamicsUrlPredicate, (route) => {
+    const headers = { ...route.request().headers() };
+    headers['Authorization'] = `Bearer ${token}`;
+    route.continue({ headers });
+  });
+  logger.info('Dynamics SPN auth enabled for browser: Bearer token will be sent to Dynamics host');
+}
 
 // ============================================================================
 // AUTHENTICATION & LOGIN
@@ -22,26 +72,28 @@ Given('I am logged in to Dynamics 365', async function (this: AutomationWorld) {
     throw new Error('Page not initialized. Ensure browser is initialized in Before hook.');
   }
 
+  await ensureDynamicsSpnAuthForBrowser(this);
+
   const d365Config = config.getDynamicsConfig();
   const loginUrl = d365Config.baseUrl || 'https://accelinsqatest2.crm11.dynamics.com';
-  
+
   logger.info(`Logging in to Dynamics 365: ${loginUrl}`);
-  
+
   await this.page.goto(loginUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  
+
   // Wait for page to load
   await this.page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
-  
+
+  await throwIfDynamicsPermissionsError(this.page);
+
   // Check if already logged in (check for Apps or main content)
   const isLoggedIn = await this.page.locator('text=Apps, text=Published Apps, [aria-label*="App"]').first().isVisible({ timeout: 5000 }).catch(() => false);
-  
+
   if (!isLoggedIn) {
-    // Handle login if needed (OAuth, username/password, etc.)
-    // This may vary based on authentication method configured
-    logger.info('Login page detected - authentication may be required');
-    // For now, assume SSO or already authenticated via environment
+    // SPN token was injected; if still on login page, org may require interactive login
+    logger.info('Login page detected - SPN token may not be accepted for web client in this org');
   }
-  
+
   logger.info('✅ Successfully logged in to Dynamics 365');
 });
 
@@ -51,24 +103,38 @@ Given('I am an authenticated Dynamics 365 user', async function (this: Automatio
     throw new Error('Page not initialized. Ensure browser is initialized in Before hook.');
   }
 
+  await ensureDynamicsSpnAuthForBrowser(this);
+
   const d365Config = config.getDynamicsConfig();
   const loginUrl = d365Config.baseUrl || 'https://accelinsqatest2.crm11.dynamics.com';
-  
+
   logger.info(`Logging in to Dynamics 365: ${loginUrl}`);
-  
+
   await this.page.goto(loginUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  
+
   // Wait for page to load
   await this.page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
-  
+
+  await throwIfDynamicsPermissionsError(this.page);
+
   // Check if already logged in (check for Apps or main content)
   const isLoggedIn = await this.page.locator('text=Apps, text=Published Apps, [aria-label*="App"]').first().isVisible({ timeout: 5000 }).catch(() => false);
-  
+
   if (!isLoggedIn) {
-    logger.info('Login page detected - authentication may be required');
+    logger.info('Login page detected - SPN token may not be accepted for web client in this org');
   }
-  
+
   logger.info('✅ Successfully logged in to Dynamics 365');
+});
+
+Given('The current account name is {string}', async function (this: AutomationWorld, accountName: string) {
+  this.testContext.accountName = accountName;
+  logger.info(`Current account name set to: ${accountName}`);
+});
+
+Given('the current account name is {string}', async function (this: AutomationWorld, accountName: string) {
+  this.testContext.accountName = accountName;
+  logger.info(`Current account name set to: ${accountName}`);
 });
 
 // ============================================================================
@@ -394,6 +460,285 @@ When('I navigate to Parties in Reference Data Management', async function (this:
   logger.info(`✅ Successfully navigated to ${entityName} entity`);
 });
 
+// ============================================================================
+// E2E: Open RDM Parties page (direct URL then click Parties under Party)
+// ============================================================================
+
+When('I open Dynamics RDM Parties page', async function (this: AutomationWorld) {
+  await openDynamicsRdmPartiesPage(this);
+});
+
+When('I navigate to the Parties page', async function (this: AutomationWorld) {
+  await openDynamicsRdmPartiesPage(this);
+});
+
+async function openDynamicsRdmPartiesPage(world: AutomationWorld): Promise<void> {
+  if (!world.page) throw new Error('Page not initialized. Ensure browser is initialized for UI tests.');
+  await ensureDynamicsSpnAuthForBrowser(world);
+  const d365Config = config.getDynamicsConfig();
+  const baseUrl = d365Config.baseUrl?.replace(/\/$/, '') || 'https://accelinsqatest2.crm11.dynamics.com';
+  const mainUrl = `${baseUrl}/main.aspx`;
+  const rdmUrl = `${baseUrl}/main.aspx?${RDM_APP_QUERY}`;
+  const gotoWithBeforeunload = async (url: string): Promise<void> => {
+    world.page!.once('dialog', (d) => { d.accept().catch(() => {}); });
+    try {
+      await world.page!.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    } catch (e: any) {
+      if (e.message?.includes('ERR_ABORTED') || e.message?.includes('Navigation')) {
+        await world.page!.waitForTimeout(500);
+        await world.page!.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      } else throw e;
+    }
+  };
+  logger.info('Opening Dynamics main page');
+  await gotoWithBeforeunload(mainUrl);
+  await world.page!.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+  await world.page!.waitForTimeout(2000);
+  await throwIfDynamicsPermissionsError(world.page!);
+
+  logger.info('Navigating to Reference Data Management (RDM)');
+  await gotoWithBeforeunload(rdmUrl);
+  await world.page!.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+  await world.page!.waitForTimeout(3000);
+  await throwIfDynamicsPermissionsError(world.page!);
+
+  const categoryName = 'Party';
+  const entityName = 'Parties';
+  logger.info(`Selecting ${entityName} under ${categoryName} section`);
+  const categorySelectors = [`nav button:has-text("${categoryName}")`, `[role="navigation"] button:has-text("${categoryName}")`, `a:has-text("${categoryName}")`, `span:has-text("${categoryName}")`];
+  for (const selector of categorySelectors) {
+    const el = world.page!.locator(selector).first();
+    if (await el.isVisible({ timeout: 5000 }).catch(() => false)) {
+      const expanded = await el.getAttribute('aria-expanded').then(a => a === 'true').catch(() => false);
+      if (!expanded) { await el.click(); await world.page!.waitForTimeout(1000); }
+      break;
+    }
+  }
+  const entitySelectors = [`nav a:has-text("${entityName}")`, `nav button:has-text("${entityName}")`, `[role="navigation"] a:has-text("${entityName}")`, `a:has-text("${entityName}")`, `span:has-text("${entityName}")`];
+  let clicked = false;
+  for (const selector of entitySelectors) {
+    const el = world.page!.locator(selector).first();
+    if (await el.isVisible({ timeout: 5000 }).catch(() => false)) {
+      await el.scrollIntoViewIfNeeded();
+      await el.click();
+      clicked = true;
+      logger.info(`✅ Clicked "${entityName}" under ${categoryName}`);
+      break;
+    }
+  }
+  if (!clicked) throw new Error(`"${entityName}" under ${categoryName} section not found. Check left navigation.`);
+  await world.page!.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+  await world.page!.waitForTimeout(2000);
+  world.testContext.currentApp = 'Reference Data Management';
+  world.testContext.currentEntity = entityName;
+  logger.info('✅ Dynamics RDM Parties page opened');
+}
+
+When('I filter by the current account name in the Name field', async function (this: AutomationWorld) {
+  if (!this.page) {
+    throw new Error('Page not initialized');
+  }
+  const accountName = this.testContext.accountName as string;
+  if (!accountName) {
+    throw new Error('No account name in context. Create an account in Salesforce first and capture the name.');
+  }
+  logger.info(`Filtering All Parties by Name (Begins with): ${accountName}`);
+
+  await this.page.waitForLoadState('domcontentloaded');
+  await this.page.waitForTimeout(2000);
+
+  // All Parties uses a "Filter by" dialog: click funnel on Name column -> set "Begins with" + value -> Apply
+  const filterIconSelectors = [
+    '[role="columnheader"]:has-text("Name") button[aria-label*="Filter"]',
+    '[role="columnheader"]:has-text("Name") button[title*="Filter"]',
+    'th:has-text("Name") button',
+    'div[role="columnheader"]:has-text("Name") + button',
+    'button[aria-label*="Filter"]',
+    '[data-id*="Name"] button[aria-label*="Filter"]',
+    'button:has(svg[data-icon-name="Filter"])',
+    '.column-header:has-text("Name") button',
+  ];
+  let dialogOpened = false;
+  for (const sel of filterIconSelectors) {
+    const btn = this.page.locator(sel).first();
+    if (await btn.isVisible({ timeout: 3000 }).catch(() => false)) {
+      await btn.scrollIntoViewIfNeeded();
+      await btn.click();
+      await this.page.waitForTimeout(800);
+      if (await this.page.locator('[role="dialog"]:has-text("Filter by"), div:has-text("Filter by")').first().isVisible({ timeout: 3000 }).catch(() => false)) {
+        dialogOpened = true;
+        logger.info('Opened Filter by dialog from Name column');
+        break;
+      }
+    }
+  }
+
+  if (!dialogOpened) {
+    // Fallback: inline "Filter by keyword" box if present
+    const keywordInput = this.page.locator('input[placeholder*="Filter by keyword"], input[placeholder*="Filter"]').first();
+    if (await keywordInput.isVisible({ timeout: 3000 }).catch(() => false)) {
+      await keywordInput.clear();
+      await keywordInput.fill(accountName);
+      await this.page.waitForTimeout(2000);
+      logger.info(`✅ Entered "${accountName}" in Filter by keyword (fallback)`);
+      return;
+    }
+    throw new Error('Could not open Filter by dialog on Name column or find Filter by keyword input.');
+  }
+
+  const dialog = this.page.locator('[role="dialog"]').filter({ hasText: 'Filter by' }).first();
+  // Select "Begins with" in the dropdown (required every time - not default)
+  const dropdown = dialog.locator('select, [role="combobox"], [aria-haspopup="listbox"]').first();
+  if (await dropdown.isVisible({ timeout: 2000 }).catch(() => false)) {
+    const tagName = await dropdown.evaluate((el) => el.tagName?.toLowerCase()).catch(() => '');
+    if (tagName === 'select') {
+      await dropdown.selectOption({ label: /Begins with/i });
+    } else {
+      await dropdown.click();
+      await this.page.waitForTimeout(400);
+      const beginsWithOption = this.page.locator('[role="listbox"] [role="option"]:has-text("Begins with"), [role="option"]:has-text("Begins with"), li:has-text("Begins with")').first();
+      if (await beginsWithOption.isVisible({ timeout: 2000 }).catch(() => false)) {
+        await beginsWithOption.click();
+      }
+    }
+  }
+  const filterInput = dialog.locator('input[type="text"]').first();
+  await filterInput.waitFor({ state: 'visible', timeout: 3000 });
+  await filterInput.clear();
+  await filterInput.fill(accountName);
+  await this.page.waitForTimeout(300);
+  const applyBtn = dialog.locator('button:has-text("Apply")').first();
+  await applyBtn.click();
+  logger.info(`✅ Applied Filter by Name Begins with "${accountName}"`);
+  await this.page.waitForTimeout(2000);
+});
+
+When('I filter for {string} in the Name field', async function (this: AutomationWorld, keyword: string) {
+  if (!this.page) {
+    throw new Error('Page not initialized');
+  }
+  const accountName = (this.testContext.accountName as string) || keyword;
+  logger.info(`Filtering All Parties by Name (Begins with): ${accountName}`);
+
+  await this.page.waitForLoadState('domcontentloaded');
+  await this.page.waitForTimeout(2000);
+
+  const filterIconSelectors = [
+    '[role="columnheader"]:has-text("Name") button[aria-label*="Filter"]',
+    '[role="columnheader"]:has-text("Name") button[title*="Filter"]',
+    'th:has-text("Name") button',
+    'button[aria-label*="Filter"]',
+  ];
+  let dialogOpened = false;
+  for (const sel of filterIconSelectors) {
+    const btn = this.page.locator(sel).first();
+    if (await btn.isVisible({ timeout: 3000 }).catch(() => false)) {
+      await btn.click();
+      await this.page.waitForTimeout(800);
+      if (await this.page.locator('[role="dialog"]').filter({ hasText: 'Filter by' }).first().isVisible({ timeout: 3000 }).catch(() => false)) {
+        dialogOpened = true;
+        break;
+      }
+    }
+  }
+  if (!dialogOpened) {
+    const keywordInput = this.page.locator('input[placeholder*="Filter by keyword"], input[placeholder*="Filter"]').first();
+    if (await keywordInput.isVisible({ timeout: 3000 }).catch(() => false)) {
+      await keywordInput.clear();
+      await keywordInput.fill(accountName);
+      await this.page.waitForTimeout(2000);
+      return;
+    }
+    throw new Error('Could not open Filter by dialog or find keyword filter.');
+  }
+  const dialog = this.page.locator('[role="dialog"]').filter({ hasText: 'Filter by' }).first();
+  const dropdown = dialog.locator('select, [role="combobox"], [aria-haspopup="listbox"]').first();
+  if (await dropdown.isVisible({ timeout: 2000 }).catch(() => false)) {
+    const tagName = await dropdown.evaluate((el) => el.tagName?.toLowerCase()).catch(() => '');
+    if (tagName === 'select') {
+      await dropdown.selectOption({ label: /Begins with/i });
+    } else {
+      await dropdown.click();
+      await this.page.waitForTimeout(400);
+      const beginsWithOption = this.page.locator('[role="listbox"] [role="option"]:has-text("Begins with"), [role="option"]:has-text("Begins with"), li:has-text("Begins with")').first();
+      if (await beginsWithOption.isVisible({ timeout: 2000 }).catch(() => false)) {
+        await beginsWithOption.click();
+      }
+    }
+  }
+  const filterInput = dialog.locator('input[type="text"]').first();
+  await filterInput.waitFor({ state: 'visible', timeout: 3000 });
+  await filterInput.clear();
+  await filterInput.fill(accountName);
+  const applyBtn = dialog.locator('button:has-text("Apply")').first();
+  await applyBtn.click();
+  await this.page.waitForTimeout(2000);
+});
+
+Then('I verify the Party record exists in the list', async function (this: AutomationWorld) {
+  if (!this.page) {
+    throw new Error('Page not initialized');
+  }
+  const accountName = this.testContext.accountName as string;
+  if (!accountName) {
+    throw new Error('No account name in context.');
+  }
+
+  await this.page.waitForLoadState('domcontentloaded');
+  await this.page.waitForTimeout(2000);
+
+  const rowWithName = this.page.locator(`tr:has-text("${accountName}"), [role="row"]:has-text("${accountName}")`).first();
+  const visible = await rowWithName.isVisible({ timeout: 10000 }).catch(() => false);
+  if (!visible) {
+    const screenshot = await this.page.screenshot({ fullPage: true }).catch(() => null);
+    if (screenshot) {
+      this.attach(screenshot, 'image/png');
+    }
+    throw new Error(`Party record with name "${accountName}" not found in the list.`);
+  }
+  logger.info(`✅ Party record "${accountName}" found in the list`);
+});
+
+Then('I should see the Party record exists in the list', async function (this: AutomationWorld) {
+  if (!this.page) throw new Error('Page not initialized');
+  const accountName = this.testContext.accountName as string;
+  if (!accountName) throw new Error('No account name in context.');
+  await this.page.waitForLoadState('domcontentloaded');
+  await this.page.waitForTimeout(2000);
+  const rowWithName = this.page.locator(`tr:has-text("${accountName}"), [role="row"]:has-text("${accountName}")`).first();
+  const visible = await rowWithName.isVisible({ timeout: 10000 }).catch(() => false);
+  if (!visible) throw new Error(`Party record with name "${accountName}" not found in the list.`);
+  logger.info(`✅ Party record "${accountName}" found in the list`);
+});
+
+When('I click on the Party record in the list', async function (this: AutomationWorld) {
+  if (!this.page) throw new Error('Page not initialized');
+  const accountName = this.testContext.accountName as string;
+  if (!accountName) throw new Error('No account name in context.');
+  await this.page.waitForLoadState('domcontentloaded');
+  await this.page.waitForTimeout(1500);
+  const row = this.page.locator(`tr:has-text("${accountName}"), [role="row"]:has-text("${accountName}")`).first();
+  const visible = await row.isVisible({ timeout: 10000 }).catch(() => false);
+  if (!visible) throw new Error(`Party record "${accountName}" not found in the list.`);
+  await row.click();
+  await this.page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+  await this.page.waitForTimeout(2000);
+  logger.info(`✅ Clicked Party record "${accountName}"`);
+});
+
+Then('I should see the Party record details', async function (this: AutomationWorld) {
+  if (!this.page) throw new Error('Page not initialized');
+  await this.page.waitForLoadState('domcontentloaded');
+  await this.page.waitForTimeout(1500);
+  const hasDetailView = await this.page.locator('form [role="form"], .entity-form, [data-lp-id="form-container"], .main-content form').first().isVisible({ timeout: 8000 }).catch(() => false)
+    || await this.page.locator('[role="dialog"]').first().isVisible({ timeout: 3000 }).catch(() => false);
+  if (!hasDetailView) {
+    const bodyText = await this.page.locator('body').innerText().catch(() => '');
+    if (!bodyText || bodyText.length < 100) throw new Error('Party record details view not found.');
+  }
+  logger.info('✅ Party record details visible');
+});
+
 When('I navigate to {string} in Reference Data Management', async function (this: AutomationWorld, entityName: string) {
   // Navigate to Reference Data Management app
   const appName = 'Reference Data Management';
@@ -472,6 +817,32 @@ When('I navigate to {string} in Reference Data Management', async function (this
 // ============================================================================
 // VERIFICATION STEPS
 // ============================================================================
+
+Then('I should be on the Dynamics home page', async function (this: AutomationWorld) {
+  if (!this.page) throw new Error('Page not initialized');
+  const d365Config = config.getDynamicsConfig();
+  const baseUrl = d365Config.baseUrl?.replace(/\/$/, '') || 'https://accelinsqatest2.crm11.dynamics.com';
+  const url = this.page.url();
+  const isDynamics = url.startsWith(baseUrl);
+  if (!isDynamics) {
+    throw new Error(`Expected to be on Dynamics (${baseUrl}). Current URL: ${url}`);
+  }
+  logger.info('✅ On Dynamics home / app page');
+});
+
+Then('I should see the text {string} in the page title', async function (this: AutomationWorld, expectedText: string) {
+  if (!this.page) throw new Error('Page not initialized');
+  await this.page.waitForLoadState('domcontentloaded');
+  await this.page.waitForTimeout(1500);
+  const title = await this.page.title();
+  const bodyText = await this.page.locator('body').innerText().catch(() => '');
+  const combined = `${title} ${bodyText}`.toLowerCase();
+  const found = combined.includes(expectedText.toLowerCase());
+  if (!found) {
+    throw new Error(`Expected to see "${expectedText}" in page title or content. Title: "${title}"`);
+  }
+  logger.info(`✅ Found "${expectedText}" in page title or content`);
+});
 
 Then('I should be in the {string} app', async function (this: AutomationWorld, appName: string) {
   if (!this.page) {

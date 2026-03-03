@@ -1,44 +1,17 @@
 # ══════════════════════════════════════════════════════════════════════════════
 # JIRA: SF-482 - Hide Target Insured Industry field on Account
-# Type: Story | Status: In development | Priority: Medium
-# Feature Type: field-visibility
-# Generated: 2025-12-19T15:08:12.878Z (FeatureGenerator v3.1)
+# Type: Story | Status: In QA | Priority: Medium
+# Feature Type: field-visibility, permissions
+# Generated: 2026-02-17 (FeatureGenerator v3.1) | Mode 4 RBT
 # ══════════════════════════════════════════════════════════════════════════════
 #
-# ═══════════════════════════════════════════════════════════════════════════
-# SUMMARY OF UNDERSTANDING
-# ═══════════════════════════════════════════════════════════════════════════
-#
-# Overview: Hide Target Insured Industry field on Account
+# Mode: 4 - Risk-Based Testing (RBT) - API minimal
 # Primary Entity: Account
+# Field: Industry (API name)
 #
-# Fields Involved (1):
-#   • Target Insured Industry (Target_Insured_Industry__c) - hide
-#
-# Test Requirements (4):
-#   REQ-1: / WHEN / THEN):Account detail page (UI) → they open any Account r
-#     → Test Type: UI | Priority: p1
-#   REQ-2: a System Administrator or approved support role → they open any A
-#     → Test Type: UI | Priority: p2
-#   REQ-3: a non-admin user performs a global search or views lists/compact 
-#     → Test Type: BOTH | Priority: p2
-#   REQ-4: a non-admin user builds or views reports & dashboards → they try 
-#     → Test Type: BOTH | Priority: p2
-#
-# ═══════════════════════════════════════════════════════════════════════════
-#
-# API TESTS - Comprehensive Coverage
-#
-# VALID VALUES FOR API TESTING:
-#   • US
-#   • UK
-#   • EU
-#   • CA
-#
-# NEGATIVE/BOUNDARY:
-#   - Invalid values rejected
-#   - Null/blank handling
-#   - Field-level security
+# Note: This is a visibility/layout change only. The field still exists at
+# the object level - it is just hidden from non-admin page layouts.
+# API tests confirm the field still exists and data is intact.
 #
 # ══════════════════════════════════════════════════════════════════════════════
 
@@ -48,98 +21,13 @@ Feature: API - SF-482 - Hide Target Insured Industry field on Account
   Background:
     Given I have a valid Salesforce API token
 
-  # ══════════════════════════════════════════════════════════════════════════
-  # FIELD EXISTENCE VERIFICATION
-  # ══════════════════════════════════════════════════════════════════════════
-
   @SF-482 @SF-482-API-001 @smoke @p1 @field-exists
-  Scenario: API - Verify Target_Insured_Industry__c field exists on Account
+  Scenario: API - Verify Industry field still exists on Account (not deleted)
     When I describe the Account object fields
-    Then the "Target_Insured_Industry__c" field should exist
+    Then the "Industry" field should exist
 
-  # ══════════════════════════════════════════════════════════════════════════
-  # GENERAL API OPERATIONS
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-482 @SF-482-API-002 @p1 @api-create
-  Scenario: API - Create Account with Target Insured Industry
-    When I create a new Account via POST with:
-      | field | value |
-      | Name  | API Test Account |
-      | Target_Insured_Industry__c | US |
-    Then the API should return status code 201
-    And the response should contain the new Account ID
-
-  @SF-482 @SF-482-API-003 @p1 @api-update
-  Scenario: API - Update Target_Insured_Industry__c on Account
+  @SF-482 @SF-482-API-002 @p2 @positive @data-intact
+  Scenario: API - Verify existing Account Industry data is intact after layout change
     Given I have an existing Account record
-    When I update the Account field "Target_Insured_Industry__c" to "Updated Value" via API
-    Then the API should return status code 204
-
-  @SF-482 @SF-482-API-004 @p2 @api-query
-  Scenario: API - Query Account by Target Insured Industry
-    Given I have an existing Account record
-    When I query Account where "Target_Insured_Industry__c" equals "US"
-    Then the API should return status code 200
-
-  @SF-482 @SF-482-API-005 @p2 @data-driven
-  Scenario Outline: API - Create Account with each valid Target Insured Industry
-    When I create a new Account via POST with:
-      | field | value |
-      | Name  | API Test <value> |
-      | Target_Insured_Industry__c | <value> |
-    Then the API should return status code 201
-
-    Examples:
-      | value |
-      | US |
-      | UK |
-      | EU |
-      | CA |
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # NEGATIVE / BOUNDARY API SCENARIOS
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-482 @SF-482-API-006 @p2 @negative @invalid-value
-  Scenario: API - Reject invalid Target_Insured_Industry__c value
-    When I create a new Account via POST with:
-      | field | value |
-      | Name  | Invalid Test |
-      | Target_Insured_Industry__c | INVALID_VALUE_### |
-    Then the API should return an error
-    And the error response should mention "Target_Insured_Industry"
-
-  @SF-482 @SF-482-API-007 @p2 @negative @null-value
-  Scenario: API - Handle null Target_Insured_Industry__c value
-    Given I have a test Account created via API without Target_Insured_Industry
     When I query the Account record via API
-    Then the "Target_Insured_Industry__c" should be null or empty
-
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # V3.0 COVERAGE ANALYSIS (Based on Summary of Understanding)
-  # ══════════════════════════════════════════════════════════════════════════
-  # Total Requirements: 2
-  # Covered Requirements: 0
-  # Coverage: 0%
-
-  # ⚠️  UNCOVERED REQUIREMENTS (2):
-  #   REQ-3: a non-admin user performs a global search or views lists/compact 
-  #     → Should be tested via BOTH | Priority: p2
-  #   REQ-4: a non-admin user builds or views reports & dashboards → they try 
-  #     → Should be tested via BOTH | Priority: p2
-
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # V3.0 STEP DEFINITION ANALYSIS
-  # ══════════════════════════════════════════════════════════════════════════
-  # Total Steps Analyzed: 17
-  # Existing Steps Used: 17
-  # Missing Steps: 0
-
-  # ✅ All steps use existing step definitions!
-
-  # Step Reuse Statistics:
-  #   - Common Steps Used: 17/17 (100%)
-  #   - Feature-Specific Steps Used: 0
+    Then the API should return status code 200

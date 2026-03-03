@@ -228,6 +228,22 @@ After(async function (this: AutomationWorld, scenario: any) {
   // NOTE: Test data cleanup is now ONLY done in AfterAll hook
   // This prevents scenarios from deleting data that other scenarios need
   // Each scenario creates its own account via Background step, and all are cleaned up at the end
+  // Scenarios tagged @persist-data: mark created records as persistent so AfterAll skips cleanup (for E2E validation in other systems)
+  const persistData = scenarioTags.some((tag: string) => tag === '@persist-data');
+  if (persistData) {
+    try {
+      const { testDataFactory } = await import('../test-data/TestDataFactory');
+      const records = testDataFactory.getCreatedRecords();
+      for (const record of records) {
+        testDataFactory.markAsPersistent(record.id);
+      }
+      if (records.length > 0) {
+        logger.info(`📌 Marked ${records.length} record(s) as PERSISTENT (@persist-data) - data will not be deleted for E2E validation`);
+      }
+    } catch (e: any) {
+      logger.warn(`Could not mark records persistent: ${e?.message || e}`);
+    }
+  }
   logger.debug('Skipping per-scenario test data cleanup (will be done in AfterAll)');
 
   // Cleanup streaming client if it exists

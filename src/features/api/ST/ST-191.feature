@@ -29,7 +29,7 @@ Feature: API - ST-191 - Salesforce Mastered Account Integration
     When I create an Account in Salesforce with:
       | Name | API Test Account ST-191-001 |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     And the Account should have PTY_Code__c auto-generated
     And the Account should have Dataverse_ID__c as null
@@ -68,7 +68,7 @@ Feature: API - ST-191 - Salesforce Mastered Account Integration
 
   @ST-191 @ST-191-API-003 @positive @integration @sf_to_d365 @api
   Scenario: API - Change Salesforce Mastered Account status via API and sync to Dynamics
-    Given I have an existing Account in Salesforce with Status "New"
+    Given I have an existing Account in Salesforce with Status "Prospect"
     And the Account has Dataverse_ID__c as null
     And I have captured the Account SalesforceID
     And I subscribe to Account Platform Events
@@ -129,15 +129,15 @@ Feature: API - ST-191 - Salesforce Mastered Account Integration
     When I create an Account in Salesforce with:
       | Name | API Test Account No Sync ST-191 |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     And I wait 3 seconds for MuleSoft processing
     Then the Account should still have Dataverse_ID__c as null
-    # Note: Account with Status "New" should not trigger integration
+    # Note: Account with Status "Prospect" should not trigger integration
 
   @ST-191 @ST-191-API-008 @negative @integration @api
   Scenario: API - Query Account without Dataverse_ID__c should return null
-    Given I have an existing Account in Salesforce with Status "New"
+    Given I have an existing Account in Salesforce with Status "Prospect"
     And the Account has Dataverse_ID__c as null
     And I have captured the Account SalesforceID
     When I query the Account record via API
@@ -153,7 +153,7 @@ Feature: API - ST-191 - Salesforce Mastered Account Integration
     When I create an Account in Salesforce with:
       | Name | API Member Account Onboarding ST-191 |
       | Type | Member |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     And the Account should have PTY_Code__c auto-generated
     And the Account should have Dataverse_ID__c as null
@@ -184,7 +184,7 @@ Feature: API - ST-191 - Salesforce Mastered Account Integration
     When I create an Account in Salesforce with:
       | Name | API Account Timeliness Create ST-191 |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
     Then the Account should be created with a SalesforceID
     When I update the Account Status to "Active" to trigger integration
     Then an Account Platform Event is published
@@ -208,7 +208,7 @@ Feature: API - ST-191 - Salesforce Mastered Account Integration
 
   @ST-191 @ST-191-API-015 @positive @integration @sf_to_d365 @api @timeliness
   Scenario: API - Account changes reach Dynamics within 3 minutes - Status Change
-    Given I have an existing Account in Salesforce with Status "New"
+    Given I have an existing Account in Salesforce with Status "Prospect"
     And the Account has Dataverse_ID__c as null
     And I have captured the Account SalesforceID and Party MasterId
     And I subscribe to Account Platform Events
@@ -225,7 +225,7 @@ Feature: API - ST-191 - Salesforce Mastered Account Integration
     When I create an Account in Salesforce with:
       | Name | API Account Null Fields ST-191 |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
       | Phone |  |
       | Email |  |
     Then the Account should be created with a SalesforceID
@@ -245,7 +245,7 @@ Feature: API - ST-191 - Salesforce Mastered Account Integration
     When I create an Account in Salesforce with:
       | Name | API Account Full Field Mapping ST-191 |
       | Type | Customer |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
       | Phone | 555-111-2222 |
       | Email | test.account@example.com |
       | BillingStreet | 123 Test Street |

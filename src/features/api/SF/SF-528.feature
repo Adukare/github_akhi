@@ -2,7 +2,7 @@
 # JIRA: SF-528 - Type on the lead to include only member or Non-Member MGA
 # Type: Story | Status: Ready for QA | Priority: Medium
 # Feature Type: picklist-values
-# Generated: 2026-01-05T21:57:18.087Z (FeatureGenerator v3.1)
+# Updated: 2026-01-26 - Regenerated with proper test scenarios
 # ══════════════════════════════════════════════════════════════════════════════
 #
 # ═══════════════════════════════════════════════════════════════════════════
@@ -12,15 +12,22 @@
 # Overview: Type on the lead to include only member or Non-Member MGA
 # Primary Entity: Lead
 #
-# Test Requirements (4):
+# Field Configuration:
+#   • Field Label: "Type"
+#   • API Name: Type__c
+#   • Field Type: Picklist (Required)
+#   • Valid Selectable Values: Member, Non-Member MGA
+#   • Note: --None-- is standard Salesforce behavior (appears in all picklists)
+#     but the field is required, so --None-- cannot be saved
+#   • Invalid Values: Any other account types (should not be available)
+#
+# Test Requirements (3):
 #   REQ-1: Lead Type field only displays Member and Non-Member MGA
 #     → Test Type: BOTH | Priority: p1
 #   REQ-2: Lead creation requires a valid Lead Type
 #     → Test Type: BOTH | Priority: p2
 #   REQ-3: Phase 1 scope enforcement
 #     → Test Type: BOTH | Priority: p2
-#   REQ-4: dbacf892167Commit notes: Source: Dev (gearsetintegration@accelins
-#     → Test Type: API | Priority: p1
 #
 # ═══════════════════════════════════════════════════════════════════════════
 #
@@ -28,12 +35,12 @@
 #
 # NEGATIVE/BOUNDARY:
 #   - Invalid values rejected
-#   - Null/blank handling
+#   - Null/blank handling (should fail if required)
 #   - Field-level security
 #
 # ══════════════════════════════════════════════════════════════════════════════
 
-@api @salesforce @SF-528 @medium @picklist @lead
+@api @salesforce @SF-528 @medium @picklist @lead @required-field
 Feature: API - SF-528 - Type on the lead to include only member or Non-Member MGA
 
   Background:
@@ -48,82 +55,152 @@ Feature: API - SF-528 - Type on the lead to include only member or Non-Member MG
     When I describe the Lead object fields
     Then the "Type__c" field should exist
 
-  @SF-528 @SF-528-API-002 @p1 @field-exists
-  Scenario: API - Verify Type__c field exists on Account
-    When I describe the Account object fields
-    Then the "Type__c" field should exist
+  @SF-528 @SF-528-API-002 @p1 @picklist-values @scope-enforcement
+  Scenario: API - Verify Type__c picklist contains only Member and Non-Member MGA as valid values
+    When I describe the Lead object fields
+    And I inspect the "Type__c" field metadata
+    Then the picklist should contain the following valid selectable values:
+      | Member          |
+      | Non-Member MGA  |
+    And the field should be required to prevent saving with null/blank values
+    And the picklist should not contain any other account types
+    And the field should be required to enforce Phase 1 scope
 
   # ══════════════════════════════════════════════════════════════════════════
-  # GENERAL API OPERATIONS
+  # GENERAL API OPERATIONS - Valid Values
   # ══════════════════════════════════════════════════════════════════════════
 
-  @SF-528 @SF-528-API-003 @p1 @api-create
-  Scenario: API - Create Lead with Type__c
+  @SF-528 @SF-528-API-003 @p1 @api-create @data-driven
+  Scenario Outline: API - Create Lead with valid Type__c values
     When I create a new Lead via POST with:
       | field | value |
-      | Name  | API Test Lead |
+      | FirstName | API Test |
+      | LastName | API Test Lead <type> |
+      | Company | Test Company |
+      | Email | api.test.<type>@example.com |
+      | Phone | +1-555-0100 |
+      | Title | CEO |
+      | Industry | Insurance |
+      | LeadSource | Website |
+      | Status | Open - Not Contacted |
+      | Rating | Hot |
+      | Website | https://www.testcompany.com |
+      | Street | 123 Test Street |
+      | City | New York |
+      | State | New York |
+      | PostalCode | 10001 |
+      | Country | United States |
+      | Region__c | US |
+      | Distribution_Region__c | US |
+      | Type__c | <type> |
+      | Is_Record_Duplicate__c | false |
+      | Duplicate_Override_Reason__c | Test data creation for SF-528 |
+      | Annual_GWP_Estimate_Year_1__c | 1000000 |
+      | Product_Overview__c | Property & Casualty |
+      | Prior_Incumbent__c | Competitor A |
+      | Series_Entity__c | Series 1 |
     Then the API should return status code 201
     And the response should contain the new Lead ID
+    And the response should contain "Type__c" with value "<type>"
 
-  @SF-528 @SF-528-API-004 @p1 @api-update
-  Scenario: API - Update Type__c on Lead
+    Examples:
+      | type            |
+      | Member          |
+      | Non-Member MGA  |
+
+  @SF-528 @SF-528-API-004 @p1 @api-update @data-driven
+  Scenario Outline: API - Update Type__c on Lead to valid values
     Given I have an existing Lead record
-    When I update the Lead field "Type__c" to "Updated Value" via API
+    When I update the Lead field "Type__c" to "<type>" via API
     Then the API should return status code 204
 
-  @SF-528 @SF-528-API-005 @p2 @api-query
-  Scenario: API - Query Lead by Type__c
-    Given I have an existing Lead record
-    When I query all Lead records via API
+    Examples:
+      | type            |
+      | Member          |
+      | Non-Member MGA  |
+
+  @SF-528 @SF-528-API-005 @p2 @api-query @data-driven
+  Scenario Outline: API - Query Lead by Type__c
+    Given I have an existing Lead record with "Type__c" = "<type>"
+    When I query Lead where "Type__c" equals "<type>"
     Then the API should return status code 200
+    And the response should contain Lead records with "Type__c" = "<type>"
+
+    Examples:
+      | type            |
+      | Member          |
+      | Non-Member MGA  |
 
   # ══════════════════════════════════════════════════════════════════════════
   # NEGATIVE / BOUNDARY API SCENARIOS
   # ══════════════════════════════════════════════════════════════════════════
 
-  @SF-528 @SF-528-API-006 @p2 @negative @invalid-value
-  Scenario: API - Reject invalid Type__c value
+  @SF-528 @SF-528-API-006 @p2 @negative @invalid-value @scope-enforcement
+  Scenario Outline: API - Reject invalid Type__c values
     When I create a new Lead via POST with:
       | field | value |
-      | Name  | Invalid Test |
-      | Type__c | INVALID_VALUE_### |
+      | FirstName | Invalid |
+      | LastName | Invalid Test Lead |
+      | Company | Test Company |
+      | Email | invalid@example.com |
+      | Phone | +1-555-0100 |
+      | Title | CEO |
+      | Industry | Insurance |
+      | LeadSource | Website |
+      | Status | Open - Not Contacted |
+      | Region__c | US |
+      | Distribution_Region__c | US |
+      | Type__c | <invalid_type> |
+      | Is_Record_Duplicate__c | false |
+      | Duplicate_Override_Reason__c | Test data creation for SF-528 |
     Then the API should return an error
-    And the error response should mention "Type"
+    And the error response should mention "Type__c" or "invalid picklist value"
+    And the error response should indicate that "<invalid_type>" is not a valid value
 
-  @SF-528 @SF-528-API-007 @p2 @negative @null-value
-  Scenario: API - Handle null Type__c value
-    Given I have a test Lead created via API without Type
-    When I query the Lead record via API
-    Then the "Type__c" should be null or empty
+    Examples:
+      | invalid_type      |
+      | INVALID_VALUE_### |
+      | Agency            |
+      | Insurer           |
 
+  @SF-528 @SF-528-API-008 @p2 @negative @null-value @required-field
+  Scenario: API - Handle null Type__c value - should fail if required
+    When I create a new Lead via POST with:
+      | field | value |
+      | FirstName | Test |
+      | LastName | Test Lead Without Type |
+      | Company | Test Company |
+      | Email | test@example.com |
+      | Phone | +1-555-0100 |
+      | Title | CEO |
+      | Industry | Insurance |
+      | LeadSource | Website |
+      | Status | Open - Not Contacted |
+      | Region__c | US |
+      | Distribution_Region__c | US |
+      | Is_Record_Duplicate__c | false |
+      | Duplicate_Override_Reason__c | Test data creation for SF-528 |
+    Then the API should return an error if Type__c is required
+    And the error response should mention "Type__c" or "required field"
 
-  # ══════════════════════════════════════════════════════════════════════════
-  # V3.0 COVERAGE ANALYSIS (Based on Summary of Understanding)
-  # ══════════════════════════════════════════════════════════════════════════
-  # Total Requirements: 4
-  # Covered Requirements: 0
-  # Coverage: 0%
+  @SF-528 @SF-528-API-009 @p2 @negative @null-value
+  Scenario: API - Query Lead with null Type__c
+    Given I have a valid Salesforce API token
+    When I create a new Lead via POST with:
+      | field                        | value                         |
+      | FirstName                    | Test                          |
+      | LastName                     | Test Lead Without Type        |
+      | Company                      | Test Company                  |
+      | Email                        | test@example.com              |
+      | Phone                        | +1-555-0100                   |
+      | Title                        | CEO                           |
+      | Industry                     | Insurance                     |
+      | LeadSource                   | Website                       |
+      | Status                       | Open - Not Contacted          |
+      | Region__c                    | US                            |
+      | Distribution_Region__c       | US                            |
+      | Is_Record_Duplicate__c       | false                         |
+      | Duplicate_Override_Reason__c | Test data creation for SF-528 |
+    Then the API should return an error
+    And the error response should mention "Type__c" or "required field"
 
-  # ⚠️  UNCOVERED REQUIREMENTS (4):
-  #   REQ-1: Lead Type field only displays Member and Non-Member MGA
-  #     → Should be tested via BOTH | Priority: p1
-  #   REQ-2: Lead creation requires a valid Lead Type
-  #     → Should be tested via BOTH | Priority: p2
-  #   REQ-3: Phase 1 scope enforcement
-  #     → Should be tested via BOTH | Priority: p2
-  #   REQ-4: dbacf892167Commit notes: Source: Dev (gearsetintegration@accelins
-  #     → Should be tested via API | Priority: p1
-
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # V3.0 STEP DEFINITION ANALYSIS
-  # ══════════════════════════════════════════════════════════════════════════
-  # Total Steps Analyzed: 16
-  # Existing Steps Used: 16
-  # Missing Steps: 0
-
-  # ✅ All steps use existing step definitions!
-
-  # Step Reuse Statistics:
-  #   - Common Steps Used: 16/16 (100%)
-  #   - Feature-Specific Steps Used: 0

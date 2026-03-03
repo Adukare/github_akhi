@@ -139,7 +139,7 @@ Feature: API - MRD Field-Level Security on Account Object
     | Phone | +1-555-0100 |
     | Website | https://test.example.com |
     | Type | Member |
-    | Account_Status__c | New |
+    | Account_Status__c | Prospect |
     | Ownership | Private |
     | NumberOfEmployees | 100 |
     | BillingStreet | 123 Test Street |
@@ -249,7 +249,7 @@ Feature: API - MRD Field-Level Security on Account Object
     | Phone | +1-555-0100 |
     | Website | https://created.example.com |
     | Type | Member |
-    | Account_Status__c | New |
+    | Account_Status__c | Prospect |
     | Ownership | Private |
     | NumberOfEmployees | 50 |
     | BillingStreet | 789 Created Street |
@@ -313,7 +313,7 @@ Feature: API - MRD Field-Level Security on Account Object
       | Type | Member |
       | Phone | +1-555-0100 |
       | Website | https://member.example.com |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
       | Ownership | Private |
       | NumberOfEmployees | 100 |
       | BillingStreet | 123 Member Street |
@@ -333,7 +333,7 @@ Feature: API - MRD Field-Level Security on Account Object
     Given I have a test Account created via API with:
       | Name | MRD Member Update Test |
       | Type | Member |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
       | Functional_Currency__c | USD |
       | Region__c | US |
     When I update the Account record via API as "mrd" user with:
@@ -367,7 +367,7 @@ Feature: API - MRD Field-Level Security on Account Object
       | Type | Insurer |
       | Phone | +1-555-0200 |
       | Website | https://insurer.example.com |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
       | Ownership | Public |
       | NumberOfEmployees | 500 |
       | BillingStreet | 456 Insurer Avenue |
@@ -401,7 +401,7 @@ Feature: API - MRD Field-Level Security on Account Object
       | Type | Agency |
       | Phone | +1-555-0300 |
       | Website | https://agency.example.com |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
       | Ownership | Private |
       | NumberOfEmployees | 50 |
       | BillingStreet | 789 Agency Boulevard |
@@ -439,7 +439,7 @@ Feature: API - MRD Field-Level Security on Account Object
       | Name | MRD Created <account_type> Account |
       | Type | <account_type> |
       | Phone | +1-555-0400 |
-      | Account_Status__c | New |
+      | Account_Status__c | Prospect |
       | Functional_Currency__c | USD |
       | Region__c | US |
       | BillingCountry | United States |
