@@ -292,7 +292,8 @@ export async function getAgentJobStepStatus(
 
 /**
  * Wait only for a specific job step to complete (does not wait for the rest of the job).
- * Polls sysjobhistory for the step until a new completion (run_status 0,1,2,3) appears after start time.
+ * Polls sysjobhistory for the step (step_id only) until a new completion (run_status 0,1,2,3) appears after start time.
+ * Does not check job-level (step_id=0) or other steps.
  *
  * @param client – SqlServerClient
  * @param jobName – Exact name of the job
@@ -314,7 +315,7 @@ export async function waitForAgentJobStepToComplete(
   const prevTime = stepStatusBefore.lastRunTime ?? 0;
 
   logger.info(
-    `Waiting for step ${stepId} of job "${jobName}" to complete (timeout: ${timeoutMs}ms, poll every ${pollIntervalMs}ms)`
+    `Waiting for step ${stepId} of job "${jobName}" to complete (step ${stepId} only, not entire job; timeout: ${timeoutMs}ms, poll every ${pollIntervalMs}ms)`
   );
   await new Promise((r) => setTimeout(r, initialDelayMs));
 

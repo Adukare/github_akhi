@@ -1,6 +1,6 @@
 {
   "key": "ENG-50",
-  "summary": "Lloyds - MuleSoft Integration - Tagetik IAE Actuals & Exceptions",
+  "summary": "Lloyds - MuleSoft Integration - Tagetik IAE Happy Path",
   "description": "Integration Approach Using MuleSoft",
   "issuetype": "Epic",
   "status": "To Do",
@@ -40,7 +40,7 @@
       "labels": "Labels"
     },
     "fields": {
-      "summary": "Lloyds - MuleSoft Integration - Tagetik IAE Actuals & Exceptions",
+      "summary": "Lloyds - MuleSoft Integration - Tagetik IAE Happy Path",
       "issuetype": {
         "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
         "id": "10000",

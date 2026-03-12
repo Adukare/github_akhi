@@ -5,7 +5,9 @@
   "issuetype": "Story",
   "status": "In Progress",
   "priority": "High",
-  "labels": [],
+  "labels": [
+    "Code_Complete"
+  ],
   "raw": {
     "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
     "id": "1060824",
@@ -55,11 +57,49 @@
             "created": "18/Feb/26 2:56 PM",
             "updated": "18/Feb/26 2:56 PM",
             "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1060824/comment/2634464",
+            "id": "2634464",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "accountId": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "emailAddress": "rajendra.das@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "24x24": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "16x16": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "32x32": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png"
+              },
+              "displayName": "Rajendra Das",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p>Hi,</p>\n\n<p>Created 2 PR for this story. </p>\n\n<p><ins><b>DB changes:</b></ins></p>\n\n<p><a href=\"https://dev.azure.com/Accelins/D365%20ERP/_git/DataEngDatabases/pullrequest/6528\" class=\"external-link\" rel=\"nofollow noreferrer\">Pull request 6528: ENG-82 Bdx_Replica_Process_allow_deletes_invalid_dates_DB - Repos</a></p>\n\n\n\n<p><ins><b>SSIS Changes:</b></ins></p>\n\n<p><a href=\"https://dev.azure.com/Accelins/D365%20ERP/_git/DataEngSSIS/pullrequest/6529\" class=\"external-link\" rel=\"nofollow noreferrer\">Pull request 6529: ENG-82 - Bdx_Replica_Process_allow_deletes_invalid_dates_SSIS_changes - Repos</a></p>\n\n\n\n<p>CC: <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A1241594d-8479-4007-9f72-3330c703cda6\" class=\"user-hover\" rel=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" data-account-id=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" accountid=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" rel=\"noreferrer\">Daniel Pepermans</a> , <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" class=\"user-hover\" rel=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" data-account-id=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" accountid=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" rel=\"noreferrer\">Vincent Dapolito</a> </p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "accountId": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "emailAddress": "rajendra.das@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "24x24": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "16x16": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "32x32": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png"
+              },
+              "displayName": "Rajendra Das",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Friday 11:42 AM",
+            "updated": "Friday 11:42 AM",
+            "jsdPublic": true
           }
         ],
         "self": "https://accelins.atlassian.net/rest/api/3/issue/1060824/comment",
-        "maxResults": 1,
-        "total": 1,
+        "maxResults": 2,
+        "total": 2,
         "startAt": 0
       },
       "issuelinks": null,
@@ -250,14 +290,234 @@
             "created": "2026-02-18T14:56:53.922+0000",
             "updated": "2026-02-18T14:56:53.922+0000",
             "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1060824/comment/2634464",
+            "id": "2634464",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "accountId": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "emailAddress": "rajendra.das@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "24x24": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "16x16": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "32x32": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png"
+              },
+              "displayName": "Rajendra Das",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Hi,"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Created 2 PR for this story. "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "DB changes:",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        },
+                        {
+                          "type": "underline"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Pull request 6528: ENG-82 Bdx_Replica_Process_allow_deletes_invalid_dates_DB - Repos",
+                      "marks": [
+                        {
+                          "type": "link",
+                          "attrs": {
+                            "href": "https://dev.azure.com/Accelins/D365%20ERP/_git/DataEngDatabases/pullrequest/6528"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph"
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "SSIS Changes:",
+                      "marks": [
+                        {
+                          "type": "strong"
+                        },
+                        {
+                          "type": "underline"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Pull request 6529: ENG-82 - Bdx_Replica_Process_allow_deletes_invalid_dates_SSIS_changes - Repos",
+                      "marks": [
+                        {
+                          "type": "link",
+                          "attrs": {
+                            "href": "https://dev.azure.com/Accelins/D365%20ERP/_git/DataEngSSIS/pullrequest/6529"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph"
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "CC: "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:1241594d-8479-4007-9f72-3330c703cda6",
+                        "text": "@Daniel Pepermans",
+                        "accessLevel": "",
+                        "localId": "3f6564c5-d55e-47e2-8ebc-5780663e3615"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " , "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+                        "text": "@Vincent Dapolito",
+                        "accessLevel": "",
+                        "localId": "518b115e-3fd3-432d-9dc3-e5d9bcf366ab"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " "
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "accountId": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+              "emailAddress": "rajendra.das@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "24x24": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "16x16": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png",
+                "32x32": "https://secure.gravatar.com/avatar/99d0095909f2b2eed66425a060ed7b87?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRD-6.png"
+              },
+              "displayName": "Rajendra Das",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-27T11:42:46.032+0000",
+            "updated": "2026-02-27T11:42:46.032+0000",
+            "jsdPublic": true
           }
         ],
         "self": "https://accelins.atlassian.net/rest/api/3/issue/1060824/comment",
-        "maxResults": 1,
-        "total": 1,
+        "maxResults": 2,
+        "total": 2,
         "startAt": 0
       },
-      "issuelinks": [],
+      "issuelinks": [
+        {
+          "id": "159709",
+          "self": "https://accelins.atlassian.net/rest/api/3/issueLink/159709",
+          "type": {
+            "id": "10000",
+            "name": "Blocks",
+            "inward": "is blocked by",
+            "outward": "blocks",
+            "self": "https://accelins.atlassian.net/rest/api/3/issueLinkType/10000"
+          },
+          "outwardIssue": {
+            "id": "1096152",
+            "key": "ENG-145",
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1096152",
+            "fields": {
+              "summary": "ODS Pipelines | Source RepositoryID from ADP",
+              "status": {
+                "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+                "description": "",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
+                "name": "In Progress",
+                "id": "3",
+                "statusCategory": {
+                  "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
+                  "id": 4,
+                  "key": "indeterminate",
+                  "colorName": "yellow",
+                  "name": "In Progress"
+                }
+              },
+              "priority": {
+                "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+                "name": "Highest",
+                "id": "1"
+              },
+              "issuetype": {
+                "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10004",
+                "id": "10004",
+                "description": "Functionality or a feature expressed as a user goal.",
+                "iconUrl": "https://accelins.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+                "name": "Story",
+                "subtask": false,
+                "avatarId": 10315,
+                "hierarchyLevel": 0
+              }
+            }
+          }
+        }
+      ],
       "priority": {
         "self": "https://accelins.atlassian.net/rest/api/3/priority/2",
         "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/high_new.svg",
@@ -278,7 +538,9 @@
           "name": "In Progress"
         }
       },
-      "labels": []
+      "labels": [
+        "Code_Complete"
+      ]
     }
   }
 }

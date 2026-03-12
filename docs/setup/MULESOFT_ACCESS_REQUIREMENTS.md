@@ -1,6 +1,66 @@
 # MuleSoft API Access Requirements – Setup for Log Verification
 
-This document describes how to set up MuleSoft Anypoint Platform API access so that the automation framework can connect via API to verify application status and retrieve logs. It is intended for **Anypoint Platform admins** who create and share credentials, and for **QA/automation** who configure the environment.
+This document describes how to set up MuleSoft Anypoint Platform API access so that the automation framework can connect via API to verify application status and **retrieve logs**. It is intended for **Anypoint Platform admins** who create and share credentials, and for **QA/automation** who configure the environment.
+
+---
+
+## What the MuleSoft / Anypoint team must do (log access)
+
+So that our automation framework can **read MuleSoft logs**, the following must be in place. Connectivity to the Connected App (OAuth2 token) is already working; log retrieval is failing until these are done.
+
+### 1. Grant the Connected App permission to read deployment logs
+
+The Connected App used by the framework must have **API access** that allows **reading deployment logs** via the **Application Manager API** (CloudHub 2.0).
+
+- In **Anypoint Platform**: **Access Management** → **Connected Apps** → select the app used for automation.
+- Ensure the app is granted access to the **Application Manager API** (or **CloudHub API** / **Runtime Manager API**, depending on your Anypoint product naming).
+- The required permission is **read** access to **deployments** and **logs** (e.g. scopes such as `read:deployments`, `read:logs`, or equivalent in your permission model). The framework does **not** need deploy, start/stop, or write permissions—only **read logs** (and ideally list deployments so we can resolve application name → deployment ID).
+
+If the Connected App was created without these scopes, add them and re-share the Client ID/Secret if anything changed. No change to Client ID/Secret is required if only permissions were updated.
+
+### 2. Confirm the API base URL and log endpoint we use
+
+Our framework calls:
+
+| Item | Value |
+|------|--------|
+| **API base** | `https://<region>.anypoint.mulesoft.com/amc/application-manager/api/v2` (e.g. EU: `https://eu1.anypoint.mulesoft.com/amc/application-manager/api/v2`) |
+| **Logs endpoint** | `GET /organizations/{orgId}/environments/{envId}/deployments/{deploymentId}/logs` |
+| **Headers** | `Authorization: Bearer <token>`, `X-ANYPNT-ORG-ID`, `X-ANYPNT-ENV-ID` |
+
+Please confirm that:
+
+- This base URL and path are correct for your Anypoint/CloudHub setup (CloudHub 2.0 / Private Space).
+- The Connected App’s token is allowed to call this API in the target organization and environment.
+
+If your runtimes use **CloudHub 1.0** or a different API (e.g. different path or host), tell us the **exact base URL and path** for retrieving application/deployment logs so we can align the framework.
+
+### 3. Provide Organization ID and Environment ID
+
+We already use these for the log request. Please confirm they are correct for the environment where the Lloyd’s/MuleSoft applications run:
+
+- **Organization ID** – GUID of the Anypoint organization (e.g. from Account → Organization / Settings or from the URL).
+- **Environment ID** – GUID of the environment (e.g. QA, TEST, SIT) where the apps are deployed (e.g. from Runtime Manager / CloudHub → environment settings).
+
+We configure these as `MULESOFT_ORGANIZATION_ID` and `MULESOFT_ENVIRONMENT_ID` in our `.env`. If the IDs are wrong or the app has no access to that org/env, log calls will fail.
+
+### 4. Provide Deployment ID(s) or a way to resolve application name → deployment ID
+
+Our framework can call **deployment logs** by **deployment ID**:
+
+- **Preferred:** For each application we need to test (e.g. Lloyd’s Tagetik flow, ResQ flow, D365 F&O flow), provide the **deployment ID** (not just the application name). We can then store them in config and call `GET .../deployments/{deploymentId}/logs`.
+- **Alternative:** If there is an API to **list deployments** in an environment (e.g. `GET .../organizations/{orgId}/environments/{envId}/deployments`) or to get a deployment by **application name**, confirm that the Connected App can call it. Our framework can then resolve application name → deployment ID and then fetch logs.
+
+If the only way to get logs in your setup is by **application name** (e.g. a different API path like `/applications/{applicationName}/logs`), tell us the **exact base URL and path** so we can use it.
+
+### 5. Quick verification
+
+After the above are done, the automation team will:
+
+1. Run `npx ts-node scripts/test-mulesoft-auth.ts` (already passes when connectivity works).
+2. Call the log endpoint with the same token, org ID, env ID, and a valid deployment ID (or application name if that API is supported).
+
+If the log request returns **200** and a JSON body with log entries, the framework can use it. If the response is **403 Forbidden** or **404 Not Found**, we will need the MuleSoft team to re-check permissions and API path (steps 1–4 above).
 
 ---
 
@@ -19,6 +79,8 @@ This is used in automated test scenarios (e.g. `src/features/api/MuleSoft/MuleSo
 ---
 
 ## Steps for Admin (Anypoint Platform)
+
+**For log access:** See the section **"What the MuleSoft / Anypoint team must do (log access)"** above—it lists the permissions, API confirmation, and IDs the MuleSoft dev team must provide so the framework can read logs.
 
 ### 1. Create a Connected App
 
@@ -112,4 +174,4 @@ This script checks that `MULESOFT_CLIENT_ID` and `MULESOFT_CLIENT_SECRET` are se
 
 ---
 
-*Last updated: 2026-02-23*
+*Last updated: 2026-03-09*

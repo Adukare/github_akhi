@@ -2,7 +2,7 @@
 # JIRA: SF-364 - Finance Review Data Capture
 # Type: Story | Status: Ready for QA | Priority: Medium
 # Feature Type: field-visibility
-# Generated: 2026-02-28T11:03:27.639Z (FeatureGenerator v3.1)
+# Generated: 2026-03-10T12:48:14.276Z (FeatureGenerator v3.1)
 # ══════════════════════════════════════════════════════════════════════════════
 #
 # ═══════════════════════════════════════════════════════════════════════════

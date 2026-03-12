@@ -1,9 +1,9 @@
 {
   "key": "ENG-45",
   "summary": "Build new TAGETIK loader table for Lloyds Written data for actuals & exceptions",
-  "description": "Build new TAGETIK loader table for Lloyds Written data for actuals & exceptions. AC1 - New table to be built for actuals   AC2 - New table to be built for exceptions AC3 - Update the RnA view to include the new Lloyds/ADP tables   Abhishek Dubey agreed he will source the data directly from the Snowflake tables ",
+  "description": "Build new TAGETIK loader table for Lloyds Written data for actuals & exceptions. AC1 - New table to be built for actuals   AC2 - New table to be built for exceptions  UPDATE: - Exceptions not applicable for Lloyds - data will not be processed into ADP data products if these exception checks fail. AC3 - Update the RnA view to include the new Lloyds/ADP tables   Abhishek Dubey agreed he will source the data directly from the Snowflake tables ",
   "issuetype": "Story",
-  "status": "In Progress",
+  "status": "In QA",
   "priority": "Highest",
   "labels": [
     "Code_Complete"
@@ -17,7 +17,7 @@
       "summary": null,
       "issuetype": null,
       "subtasks": null,
-      "description": "<p>Build new TAGETIK loader table for Lloyds Written data for actuals &amp; exceptions.</p>\n\n<p><b>AC1 - New table to be built for actuals</b> </p>\n\n<ol>\n\t<li><span class=\"error\">&#91;TDS&#93;</span>.<span class=\"error\">&#91;tagetik&#93;</span>.<span class=\"error\">&#91;TagetikWrittenforDataLoaderADP&#93;</span></li>\n\t<li>Must have the same fields and data types as the existing written loader table for actuals</li>\n\t<li>Must not be populated by the current month-end process</li>\n</ol>\n\n\n<p><b>AC2 - New table to be built for exceptions</b></p>\n\n<ol>\n\t<li><span class=\"error\">&#91;TDS&#93;</span>.<span class=\"error\">&#91;tagetik&#93;</span>.<span class=\"error\">&#91;TagetikWrittenExceptionforDataLoaderADP&#93;</span></li>\n\t<li>Must have the same fields and data types as the existing written loader table for actuals</li>\n\t<li>Must not be populated by the current month-end process</li>\n</ol>\n\n\n\n\n<p><b><del>AC3 - Update the RnA view to include the new Lloyds/ADP tables</del></b>  <b>Abhishek Dubey agreed he will source the data directly from the Snowflake tables</b> <tt>2026-02-11</tt></p>\n\n<ol>\n\t<li><del>RnA view should include written data from the new actuals and exceptions tables</del></li>\n\t<li><del>Must be sign-off and tested by RnA team</del></li>\n</ol>\n",
+      "description": "<p>Build new TAGETIK loader table for Lloyds Written data for actuals &amp; exceptions.</p>\n\n<p><b>AC1 - New table to be built for actuals</b> </p>\n\n<ol>\n\t<li><span class=\"error\">&#91;TDS&#93;</span>.<span class=\"error\">&#91;tagetik&#93;</span>.<span class=\"error\">&#91;TagetikWrittenforDataLoaderADP&#93;</span></li>\n\t<li>Must have the same fields and data types as the existing written loader table for actuals</li>\n\t<li>Must not be populated by the current month-end process</li>\n</ol>\n\n\n<p><b><del>AC2 - New table to be built for exceptions</del></b> <b>UPDATE: - Exceptions not applicable for Lloyds - data will not be processed into ADP data products if these exception checks fail.</b></p>\n\n<ol>\n\t<li><del><span class=\"error\">&#91;TDS&#93;</span>.<span class=\"error\">&#91;tagetik&#93;</span>.<span class=\"error\">&#91;TagetikWrittenExceptionforDataLoaderADP&#93;</span></del></li>\n\t<li><del>Must have the same fields and data types as the existing written loader table for actuals</del></li>\n\t<li><del>Must not be populated by the current month-end process</del></li>\n</ol>\n\n\n\n\n<p><b><del>AC3 - Update the RnA view to include the new Lloyds/ADP tables</del></b>  <b>Abhishek Dubey agreed he will source the data directly from the Snowflake tables</b> <tt>2026-02-11</tt></p>\n\n<ol>\n\t<li><del>RnA view should include written data from the new actuals and exceptions tables</del></li>\n\t<li><del>Must be sign-off and tested by RnA team</del></li>\n</ol>\n",
       "comment": {
         "comments": [
           {
@@ -282,8 +282,8 @@
               "timeZone": "Europe/London",
               "accountType": "atlassian"
             },
-            "created": "Monday 11:10 AM",
-            "updated": "Monday 11:10 AM",
+            "created": "23/Feb/26 11:10 AM",
+            "updated": "23/Feb/26 11:10 AM",
             "jsdPublic": true
           },
           {
@@ -320,8 +320,8 @@
               "timeZone": "Europe/London",
               "accountType": "atlassian"
             },
-            "created": "Monday 11:10 AM",
-            "updated": "Monday 11:10 AM",
+            "created": "23/Feb/26 11:10 AM",
+            "updated": "23/Feb/26 11:10 AM",
             "jsdPublic": true
           },
           {
@@ -358,8 +358,8 @@
               "timeZone": "Europe/London",
               "accountType": "atlassian"
             },
-            "created": "Monday 11:19 AM",
-            "updated": "Monday 11:19 AM",
+            "created": "23/Feb/26 11:19 AM",
+            "updated": "23/Feb/26 11:19 AM",
             "jsdPublic": true
           },
           {
@@ -380,7 +380,7 @@
               "timeZone": "Europe/London",
               "accountType": "atlassian"
             },
-            "body": "<p>Hi <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d\" class=\"user-hover\" rel=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" data-account-id=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" accountid=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" rel=\"noreferrer\">Jasbir Deo</a> - I’ve loaded the February close data from prod to the DEV01 DB into these 2 new tables. Please find the count comparisons bellow. Thanks </p>\n\n<p><span class=\"image-wrap\" style=\"\"><img src=\"/rest/api/3/attachment/content/881250\" alt=\"image-20260224-093308.png\" width=\"459\" style=\"border: 0px solid black\" /></span></p>",
+            "body": "<p>Hi <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d\" class=\"user-hover\" rel=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" data-account-id=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" accountid=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" rel=\"noreferrer\">Jasbir Deo</a> - I’ve loaded the February close data from prod to the DEV01 DB into these 2 new tables. Please find the count comparisons bellow. Thanks </p>\n\n<p><span class=\"image-wrap\" style=\"\"><img src=\"https://accelins.atlassian.net/rest/api/3/attachment/content/881250\" alt=\"image-20260224-093308.png\" width=\"459\" style=\"border: 0px solid black\" /></span></p>",
             "updateAuthor": {
               "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968",
               "accountId": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
@@ -396,8 +396,8 @@
               "timeZone": "Europe/London",
               "accountType": "atlassian"
             },
-            "created": "Yesterday 9:33 AM",
-            "updated": "Yesterday 9:33 AM",
+            "created": "24/Feb/26 9:33 AM",
+            "updated": "24/Feb/26 9:33 AM",
             "jsdPublic": true
           },
           {
@@ -434,8 +434,8 @@
               "timeZone": "Europe/London",
               "accountType": "atlassian"
             },
-            "created": "Yesterday 11:03 AM",
-            "updated": "Yesterday 11:03 AM",
+            "created": "24/Feb/26 11:03 AM",
+            "updated": "24/Feb/26 11:03 AM",
             "jsdPublic": true
           },
           {
@@ -472,8 +472,8 @@
               "timeZone": "Europe/London",
               "accountType": "atlassian"
             },
-            "created": "Yesterday 1:41 PM",
-            "updated": "Yesterday 1:41 PM",
+            "created": "24/Feb/26 1:41 PM",
+            "updated": "24/Feb/26 1:41 PM",
             "jsdPublic": true
           },
           {
@@ -510,14 +510,52 @@
               "timeZone": "Europe/London",
               "accountType": "atlassian"
             },
-            "created": "Yesterday 6:53 PM",
-            "updated": "Yesterday 6:53 PM",
+            "created": "24/Feb/26 6:53 PM",
+            "updated": "24/Feb/26 6:53 PM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2633921",
+            "id": "2633921",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Aed9238b0-3552-4506-9c8e-a84977ab14c2\" class=\"user-hover\" rel=\"712020:ed9238b0-3552-4506-9c8e-a84977ab14c2\" data-account-id=\"712020:ed9238b0-3552-4506-9c8e-a84977ab14c2\" accountid=\"712020:ed9238b0-3552-4506-9c8e-a84977ab14c2\" rel=\"noreferrer\">Elliot Burgess</a> <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d\" class=\"user-hover\" rel=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" data-account-id=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" accountid=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" rel=\"noreferrer\">Jasbir Deo</a> <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A75f69e76-7755-4a69-b9e0-b162d6f15968\" class=\"user-hover\" rel=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" data-account-id=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" accountid=\"712020:75f69e76-7755-4a69-b9e0-b162d6f15968\" rel=\"noreferrer\">Rajendra Das</a> <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A1241594d-8479-4007-9f72-3330c703cda6\" class=\"user-hover\" rel=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" data-account-id=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" accountid=\"712020:1241594d-8479-4007-9f72-3330c703cda6\" rel=\"noreferrer\">Daniel Pepermans</a> - Andrei has done the ingest and test and all looks good.</p>\n\n<p>Will still require QA <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Ade9cf831-6646-4560-ad72-08a79c996fab\" class=\"user-hover\" rel=\"712020:de9cf831-6646-4560-ad72-08a79c996fab\" data-account-id=\"712020:de9cf831-6646-4560-ad72-08a79c996fab\" accountid=\"712020:de9cf831-6646-4560-ad72-08a79c996fab\" rel=\"noreferrer\">Arushi Baghel</a> <a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A5d0ed4b1-f29d-4542-ac0e-69d3eea67de8\" class=\"user-hover\" rel=\"712020:5d0ed4b1-f29d-4542-ac0e-69d3eea67de8\" data-account-id=\"712020:5d0ed4b1-f29d-4542-ac0e-69d3eea67de8\" accountid=\"712020:5d0ed4b1-f29d-4542-ac0e-69d3eea67de8\" rel=\"noreferrer\">Ravi Vazhenkhat</a>Schema comparison will be testing approach </p>\n\n<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3A26a6c058-1e63-4f75-97ea-bed02c55846d\" class=\"user-hover\" rel=\"712020:26a6c058-1e63-4f75-97ea-bed02c55846d\" data-account-id=\"712020:26a6c058-1e63-4f75-97ea-bed02c55846d\" accountid=\"712020:26a6c058-1e63-4f75-97ea-bed02c55846d\" rel=\"noreferrer\">Miguel Martinez</a> - Would you be able to check to see if you now have proper permissions to access that table?</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "26/Feb/26 1:46 PM",
+            "updated": "26/Feb/26 2:25 PM",
             "jsdPublic": true
           }
         ],
         "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment",
-        "maxResults": 13,
-        "total": 13,
+        "maxResults": 14,
+        "total": 14,
         "startAt": 0
       },
       "issuelinks": null,
@@ -673,7 +711,19 @@
             "content": [
               {
                 "type": "text",
-                "text": "AC2 - New table to be built for exceptions",
+                "text": "AC2 - New table to be built for exceptions ",
+                "marks": [
+                  {
+                    "type": "strong"
+                  },
+                  {
+                    "type": "strike"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "UPDATE: - Exceptions not applicable for Lloyds - data will not be processed into ADP data products if these exception checks fail.",
                 "marks": [
                   {
                     "type": "strong"
@@ -696,7 +746,12 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "[TDS].[tagetik].[TagetikWrittenExceptionforDataLoaderADP]"
+                        "text": "[TDS].[tagetik].[TagetikWrittenExceptionforDataLoaderADP]",
+                        "marks": [
+                          {
+                            "type": "strike"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -710,7 +765,12 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Must have the same fields and data types as the existing written loader table for actuals"
+                        "text": "Must have the same fields and data types as the existing written loader table for actuals",
+                        "marks": [
+                          {
+                            "type": "strike"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -724,7 +784,12 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Must not be populated by the current month-end process"
+                        "text": "Must not be populated by the current month-end process",
+                        "marks": [
+                          {
+                            "type": "strike"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -1685,11 +1750,164 @@
             "created": "2026-02-24T18:53:54.110+0000",
             "updated": "2026-02-24T18:53:54.110+0000",
             "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment/2633921",
+            "id": "2633921",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:ed9238b0-3552-4506-9c8e-a84977ab14c2",
+                        "text": "@Elliot Burgess",
+                        "accessLevel": "",
+                        "localId": "433ab78a-d5f0-49d0-b1cd-13456c89d646"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+                        "text": "@Jasbir Deo",
+                        "accessLevel": "",
+                        "localId": "61e8f03a-cea8-48c6-81dc-20164ae61612"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:75f69e76-7755-4a69-b9e0-b162d6f15968",
+                        "text": "@Rajendra Das",
+                        "accessLevel": "",
+                        "localId": "fa9a4e3c-af4f-4b0a-a5ac-556d682a8a00"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:1241594d-8479-4007-9f72-3330c703cda6",
+                        "text": "@Daniel Pepermans",
+                        "accessLevel": "",
+                        "localId": "74a2a18c-3d95-4a37-9e68-c1032122346f"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " - Andrei has done the ingest and test and all looks good."
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Will still require QA "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:de9cf831-6646-4560-ad72-08a79c996fab",
+                        "text": "@Arushi Baghel",
+                        "accessLevel": "",
+                        "localId": "5cfae327-ae6e-4210-94cf-b8c0d38a43a6"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " "
+                    },
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:5d0ed4b1-f29d-4542-ac0e-69d3eea67de8",
+                        "text": "@Ravi Vazhenkhat",
+                        "accessLevel": "",
+                        "localId": "944f7294-9016-4463-bd45-262be9d07c5a"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": "Schema comparison will be testing approach "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:26a6c058-1e63-4f75-97ea-bed02c55846d",
+                        "text": "@Miguel Martinez",
+                        "accessLevel": "",
+                        "localId": "a5ffab69-5404-47ea-82fa-819d08467542"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " - Would you be able to check to see if you now have proper permissions to access that table?"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-02-26T13:46:24.424+0000",
+            "updated": "2026-02-26T14:25:17.328+0000",
+            "jsdPublic": true
           }
         ],
         "self": "https://accelins.atlassian.net/rest/api/3/issue/1046941/comment",
-        "maxResults": 13,
-        "total": 13,
+        "maxResults": 14,
+        "total": 14,
         "startAt": 0
       },
       "issuelinks": [],
@@ -1700,11 +1918,11 @@
         "id": "1"
       },
       "status": {
-        "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+        "self": "https://accelins.atlassian.net/rest/api/3/status/11661",
         "description": "",
-        "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
-        "name": "In Progress",
-        "id": "3",
+        "iconUrl": "https://accelins.atlassian.net/",
+        "name": "In QA",
+        "id": "11661",
         "statusCategory": {
           "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
           "id": 4,

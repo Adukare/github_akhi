@@ -788,6 +788,46 @@ Given(/^I have an existing (?!Lead\b|lead\b)(\w+) record$/, async function (this
       testDataFactory.registerRecord(this.testContext.recordId, 'AccountContactRelation', `ACR_${this.testContext.recordId}`);
       logger.info(`✅ Found auto-created AccountContactRelation: ${this.testContext.recordId}`);
       break;
+
+    case 'account_relationship__c': {
+      // Account Relationship (TPA Maps) - requires Source_Account__c and Related_Account__c (Account lookups)
+      const apiClient = this.testContext.apiClient;
+      if (!apiClient) {
+        throw new Error('API client not initialized. Ensure "I have a valid Salesforce API token" runs first (e.g. in Background).');
+      }
+      // Create two accounts for the relationship
+      if (!this.testContext.accountId) {
+        const srcAccount = await testDataFactory.createAccount({
+          Name: `AR_Source_${uniqueName}`,
+          Type: 'Agency',
+          Functional_Currency__c: 'USD',
+          Region__c: 'EU',
+          BillingCountry: 'Germany',
+        });
+        this.testContext.accountId = srcAccount.id;
+      }
+      const relatedAccount = await testDataFactory.createAccount({
+        Name: `AR_Related_${uniqueName}`,
+        Type: 'Agency',
+        Functional_Currency__c: 'USD',
+        Region__c: 'EU',
+        BillingCountry: 'Germany',
+      });
+      const validFrom = new Date().toISOString().split('T')[0];
+      const payload: Record<string, any> = {
+        Source_Account__c: this.testContext.accountId,
+        Related_Account__c: relatedAccount.id,
+        Valid_From__c: validFrom,
+        Is_Active__c: true,
+      };
+      const result = await apiClient.createRecord('Account_Relationship__c', payload);
+      this.testContext.recordId = result.id;
+      this.testContext.recordType = 'Account_Relationship__c';
+      this.testContext.accountRelationshipId = result.id;
+      testDataFactory.registerRecord(result.id, 'Account_Relationship__c', `AR_${result.id}`);
+      logger.info(`✅ Created Account_Relationship__c: ${result.id}`);
+      break;
+    }
       
     default:
       throw new Error(`Unsupported entity type: ${entityType}`);

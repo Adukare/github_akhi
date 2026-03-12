@@ -356,6 +356,7 @@ async function main() {
       testCases = fetchedTestCases;
       console.log(`✅ Fetched ${fetchedTestCases.length} test case(s)`);
       }
+      }
     } else if (options.workItem) {
       // Mode 2: Get test cases from work item
       console.log(`\n📋 Step 1: Finding test cases for work item "${options.workItem}"...`);

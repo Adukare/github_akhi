@@ -164,7 +164,7 @@ export const FIELD_CONFIG: Record<string, FieldConfig> = {
   // ════════════════════════════════════════════════════════════════════════════
   
   'Country': {
-    label: '*Country',  // Required field has * prefix in Salesforce
+    label: 'Country',  // Matches both "*Country" and "Country" (Lead/Account) with exact: false
     apiName: 'Country__c',
     type: 'combobox',  // Changed from dual-listbox to combobox (picklist)
     required: true,
@@ -631,6 +631,97 @@ export const FIELD_CONFIG: Record<string, FieldConfig> = {
   },
   
   // ════════════════════════════════════════════════════════════════════════════
+  // LEAD FIELDS (standard)
+  // ════════════════════════════════════════════════════════════════════════════
+  
+  'Company': {
+    label: 'Company',
+    apiName: 'Company',
+    type: 'text',
+    required: true,
+  },
+  'Last Name': {
+    label: 'Last Name',
+    apiName: 'LastName',
+    type: 'text',
+    required: true,
+  },
+  /** Lead Type (Type__c) - required on Lead create in many orgs */
+  'Type__c': {
+    label: 'Lead Type',
+    apiName: 'Type__c',
+    type: 'combobox',
+    required: true,
+    validValues: ['Member', 'Non-Member', 'Non-Member MGA'],
+  },
+  'Lead Type': {
+    label: 'Lead Type',
+    apiName: 'Type__c',
+    type: 'combobox',
+    required: true,
+    validValues: ['Member', 'Non-Member', 'Non-Member MGA'],
+  },
+  /** Status on Lead form (label "Status") - do not confuse with Account Status */
+  'Lead Status': {
+    label: 'Status',
+    apiName: 'Status',
+    type: 'combobox',
+    validValues: ['Unqualified', 'New', 'Funnel', 'Qualified', 'Open - Not Contacted'],
+    defaultValue: 'New',
+  },
+  /** Country on Lead form (standard field, label often "Country" without asterisk) */
+  'Lead Country': {
+    label: 'Country',
+    apiName: 'Country',
+    type: 'combobox',
+    required: true,
+  },
+  
+  // ════════════════════════════════════════════════════════════════════════════
+  // OPPORTUNITY FIELDS (standard – API names for UAT/QA)
+  // ════════════════════════════════════════════════════════════════════════════
+  
+  'Opportunity Name': {
+    label: 'Opportunity Name',
+    apiName: 'Name',
+    type: 'text',
+    required: true,
+  },
+  'Stage': {
+    label: 'Stage',
+    apiName: 'StageName',
+    type: 'combobox',
+    required: true,
+    validValues: ['Pipeline', 'Due Diligence', 'Contracting', 'Go-Live', 'Closed', 'Approval Ready'],
+  },
+  'StageName': {
+    label: 'Stage',
+    apiName: 'StageName',
+    type: 'combobox',
+    required: true,
+    validValues: ['Pipeline', 'Due Diligence', 'Contracting', 'Go-Live', 'Closed', 'Approval Ready'],
+  },
+  'Close Date': {
+    label: 'Close Date',
+    apiName: 'CloseDate',
+    type: 'date',
+    required: true,
+  },
+  'CloseDate': {
+    label: 'Close Date',
+    apiName: 'CloseDate',
+    type: 'date',
+    required: true,
+  },
+  'Opportunity Type': {
+    label: 'Type',
+    apiName: 'Type',
+    type: 'combobox',
+    required: true,
+    validValues: ['New Business', 'Existing Business', 'Member'],
+  },
+  
+  // ════════════════════════════════════════════════════════════════════════════
   // ADD MORE OBJECTS BELOW (Contact, Opportunity, etc.)
   // ════════════════════════════════════════════════════════════════════════════
   
@@ -660,9 +751,10 @@ export class FieldRegistry {
     // Try case-insensitive match
     const normalizedName = fieldName.toLowerCase();
     for (const [key, config] of Object.entries(FIELD_CONFIG)) {
-      if (key.toLowerCase() === normalizedName || 
-          config.label.toLowerCase() === normalizedName ||
-          config.apiName?.toLowerCase() === normalizedName) {
+      if (!config || typeof config !== 'object') continue;
+      const labelMatch = config.label && config.label.toLowerCase() === normalizedName;
+      const apiMatch = config.apiName && config.apiName.toLowerCase() === normalizedName;
+      if (key.toLowerCase() === normalizedName || labelMatch || apiMatch) {
         return config;
       }
     }
@@ -679,11 +771,12 @@ export class FieldRegistry {
     
     if (!config) {
       logger.warn(`Field "${fieldName}" not in registry. Using auto-detection.`);
-      await this.setValueAutoDetect(fieldName, value);
+      await this.setValueAutoDetect(fieldName, this.sanitizeFieldValue(value));
       return;
     }
     
-    logger.info(`Setting ${config.type} field "${fieldName}" to "${value}"`);
+    const safeValue = this.sanitizeFieldValue(value);
+    logger.info(`Setting ${config.type} field "${fieldName}" to "${safeValue}"`);
     
     switch (config.type) {
       case 'text':
@@ -692,37 +785,44 @@ export class FieldRegistry {
       case 'url':
       case 'number':
       case 'currency':
-        await this.setTextField(config, value);
+        await this.setTextField(config, safeValue);
         break;
         
       case 'textarea':
-        await this.setTextareaField(config, value);
+        await this.setTextareaField(config, safeValue);
         break;
         
       case 'combobox':
       case 'picklist':
-        await this.setComboboxField(config, value);
+        await this.setComboboxField(config, safeValue);
         break;
         
       case 'dual-listbox':
-        await this.setDualListboxField(config, value);
+        await this.setDualListboxField(config, safeValue);
         break;
         
       case 'lookup':
-        await this.setLookupField(config, value);
+        await this.setLookupField(config, safeValue);
         break;
         
       case 'checkbox':
-        await this.setCheckboxField(config, value);
+        await this.setCheckboxField(config, safeValue);
         break;
         
       case 'date':
-        await this.setDateField(config, value);
+        await this.setDateField(config, safeValue);
         break;
         
       default:
-        await this.setValueAutoDetect(fieldName, value);
+        await this.setValueAutoDetect(fieldName, safeValue);
     }
+  }
+  
+  /** Ensure value is a string safe for input.fill() - no control chars, no undefined */
+  private sanitizeFieldValue(value: unknown): string {
+    if (value === null || value === undefined) return '';
+    const s = String(value);
+    return s.replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 131072);
   }
   
   // --------------------------------------------------------------------------
@@ -848,8 +948,15 @@ export class FieldRegistry {
     }
     
     // Try multiple selectors to find the field in a form context
-    // Priority: direct input > form input > textbox role > label (but exclude table headers)
+    // Priority: Lightning API name (field-name) > direct input > form input > textbox role > label
     const selectors = [
+      // Lightning: use API name for reliable targeting (Lead Company, etc.)
+      ...(config.apiName
+        ? [
+            `lightning-input-field[field-name="${config.apiName}"] input`,
+            `lightning-input-field[data-field-name="${config.apiName}"] input`,
+          ]
+        : []),
       // Direct input selectors (highest priority - form is ready when input is visible)
       `input[aria-label="${config.label}"]`,
       `input[name="${config.label}"]`,
@@ -1017,13 +1124,73 @@ export class FieldRegistry {
       await this.setRegionField(value);
       return;
     }
+
+    // Stage/StageName (Opportunity) - use dedicated selectors for reliability in UAT
+    const label = config.label || (config.apiName === 'StageName' ? 'Stage' : undefined);
+    if (label === 'Stage' || config.apiName === 'StageName') {
+      await this.setStageField(value);
+      return;
+    }
+
+    // Lead Type (Type__c) - form-scoped combobox in case label differs in UAT
+    if (config.apiName === 'Type__c' || config.label === 'Lead Type') {
+      const formScope = this.page.locator('lightning-record-edit-form, [role="dialog"] .slds-modal__content').first();
+      if (await formScope.isVisible({ timeout: 2000 }).catch(() => false)) {
+        let typeButton = formScope.locator(
+          'lightning-combobox[data-field-name="Type__c"], lightning-combobox[data-field="Type__c"], lightning-combobox[field-name="Type__c"]'
+        ).first().locator('button[role="combobox"]').first();
+        if (!(await typeButton.isVisible({ timeout: 2000 }).catch(() => false))) {
+          typeButton = formScope.getByRole('combobox', { name: 'Lead Type' }).first();
+        }
+        if (!(await typeButton.isVisible({ timeout: 2000 }).catch(() => false))) {
+          typeButton = formScope.getByLabel('Lead Type', { exact: false }).first();
+        }
+        if (await typeButton.isVisible({ timeout: 2000 }).catch(() => false)) {
+          await typeButton.click();
+          await this.page.waitForLoadState('domcontentloaded');
+          const opt = this.page.locator(`lightning-base-combobox-item[data-value="${value}"]`).or(this.page.getByRole('option', { name: value })).first();
+          if (await opt.isVisible({ timeout: 5000 }).catch(() => false)) {
+            await opt.click();
+            await this.page.waitForLoadState('domcontentloaded');
+            logger.info(`✅ Set Lead Type to "${value}"`);
+            return;
+          }
+        }
+      }
+    }
+
+    // Lead Status (Status on Lead form) - scope to form to avoid matching list-view column header (th[aria-label="Lead Status"])
+    if (config.apiName === 'Status' && config.label === 'Status') {
+      const formScope = this.page.locator('lightning-record-edit-form, [role="dialog"] .slds-modal__content').first();
+      if (await formScope.isVisible({ timeout: 2000 }).catch(() => false)) {
+        // Try getByRole first (form-scoped) then data-field selectors
+        let statusButton = formScope.getByRole('combobox', { name: 'Status' }).first();
+        if (!(await statusButton.isVisible({ timeout: 2000 }).catch(() => false))) {
+          const statusCombo = formScope.locator(
+            'lightning-combobox[data-field-name="Status"], lightning-combobox[data-field="Status"]'
+          ).first();
+          statusButton = statusCombo.locator('button[role="combobox"]').first();
+        }
+        if (await statusButton.isVisible({ timeout: 2000 }).catch(() => false)) {
+          await statusButton.click();
+          await this.page.waitForLoadState('domcontentloaded');
+          const opt = this.page.locator(`lightning-base-combobox-item[data-value="${value}"]`).or(this.page.getByRole('option', { name: value })).first();
+          if (await opt.isVisible({ timeout: 5000 }).catch(() => false)) {
+            await opt.click();
+            await this.page.waitForLoadState('domcontentloaded');
+            logger.info(`✅ Set Lead Status to "${value}"`);
+            return;
+          }
+        }
+      }
+    }
     
     // Find and click the combobox to open dropdown
     const combobox = this.page.getByLabel(config.label, { exact: false })
       .or(this.page.locator(`lightning-combobox`).filter({ hasText: config.label }))
       .first();
     
-    await combobox.waitFor({ state: 'visible', timeout: 5000 });
+    await combobox.waitFor({ state: 'visible', timeout: 10000 });
     await combobox.click();
     // OPTIMIZATION: Wait for dropdown to appear instead of arbitrary timeout
     await this.page.waitForLoadState('domcontentloaded');
@@ -1033,7 +1200,7 @@ export class FieldRegistry {
       .or(this.page.locator(`lightning-base-combobox-item[data-value="${value}"]`))
       .first();
     
-    await option.waitFor({ state: 'visible', timeout: 3000 });
+    await option.waitFor({ state: 'visible', timeout: 5000 });
     await option.click();
     // OPTIMIZATION: Wait for selection to apply instead of arbitrary timeout
     await this.page.waitForLoadState('domcontentloaded');
@@ -1164,6 +1331,66 @@ export class FieldRegistry {
       logger.warn(`⚠️  Region field may not have been set correctly. Expected: "${value}", Got: "${updatedValue || updatedText}"`);
     }
   }
+
+  /** Set Opportunity Stage field (StageName) - dedicated selectors for UAT reliability */
+  private async setStageField(value: string): Promise<void> {
+    const validValues = ['Pipeline', 'Due Diligence', 'Contract', 'Contracting', 'Go-Live', 'Active', 'Closed', 'Unqualified', 'Approval Ready'];
+    if (!validValues.includes(value)) {
+      logger.warn(`Stage value "${value}" may not be valid; attempting anyway.`);
+    }
+    const stageButtonSelectors = [
+      'button[role="combobox"][aria-label="Stage"]',
+      'lightning-combobox[data-field="StageName"] button',
+      'lightning-combobox[data-field="StageName"]',
+      '[data-field="StageName"] button[role="combobox"]',
+      '[data-field="StageName"] .slds-combobox__input',
+    ];
+    let stageButton: Locator | null = null;
+    for (const sel of stageButtonSelectors) {
+      const loc = this.page.locator(sel).first();
+      if (await loc.isVisible({ timeout: 3000 }).catch(() => false)) {
+        stageButton = loc;
+        logger.debug(`Stage combobox found with: ${sel}`);
+        break;
+      }
+    }
+    if (!stageButton) {
+      const byRole = this.page.getByRole('combobox', { name: 'Stage' }).first();
+      if (await byRole.isVisible({ timeout: 3000 }).catch(() => false)) {
+        stageButton = byRole;
+      }
+    }
+    if (!stageButton) {
+      const byLabel = this.page.getByLabel('Stage', { exact: false }).first();
+      if (await byLabel.isVisible({ timeout: 3000 }).catch(() => false)) {
+        stageButton = byLabel;
+      }
+    }
+    if (!stageButton) {
+      throw new Error('Stage combobox not found. Tried aria-label, data-field=StageName, role=combobox, and getByLabel.');
+    }
+    await stageButton.waitFor({ state: 'visible', timeout: 5000 });
+    await stageButton.scrollIntoViewIfNeeded();
+    const currentVal = await stageButton.getAttribute('data-value').catch(() => null);
+    const buttonText = await stageButton.locator('span.slds-truncate').textContent().catch(() => null);
+    if (currentVal === value || buttonText?.trim() === value) {
+      logger.info(`✅ Stage is already set to "${value}"`);
+      return;
+    }
+    await stageButton.click();
+    await this.page.waitForLoadState('domcontentloaded');
+    const option = this.page.locator(`lightning-base-combobox-item[data-value="${value}"]`).first();
+    const optionByRole = this.page.getByRole('option', { name: value, exact: true }).first();
+    if (await option.isVisible({ timeout: 10000 }).catch(() => false)) {
+      await option.click();
+    } else if (await optionByRole.isVisible({ timeout: 5000 }).catch(() => false)) {
+      await optionByRole.click();
+    } else {
+      throw new Error(`Stage option "${value}" not found in dropdown`);
+    }
+    await this.page.waitForLoadState('domcontentloaded');
+    logger.info(`✅ Set Stage to "${value}"`);
+  }
   
   /** 
    * Set dual-listbox field (multi-select with Available/Chosen lists)
@@ -1246,19 +1473,38 @@ export class FieldRegistry {
     logger.info(`✅ Set checkbox "${config.label}" to ${shouldCheck}`);
   }
   
-  /** Set date field */
+  /** Set date field (scoped to form to avoid matching list-view column headers) */
   private async setDateField(config: FieldConfig, value: string): Promise<void> {
-    const dateInput = this.page.getByLabel(config.label, { exact: false }).first();
-    await dateInput.waitFor({ state: 'visible', timeout: 5000 });
+    // Scope to record edit form / modal so we don't match table header (e.g. Close Date in list view)
+    const formScope = this.page.locator('lightning-record-edit-form, lightning-record-form, [role="dialog"] .slds-modal__content').first();
+    let dateInput: Locator;
+    const inForm = await formScope.isVisible({ timeout: 3000 }).catch(() => false);
+    if (inForm) {
+      // Prefer input by field name for Opportunity Close Date to avoid th with same label
+      if (config.apiName === 'CloseDate') {
+        const byField = formScope.locator('lightning-input-field[data-field-name="CloseDate"] input, lightning-input-field[field-name="CloseDate"] input').first();
+        if (await byField.isVisible({ timeout: 3000 }).catch(() => false)) {
+          dateInput = byField;
+        } else {
+          dateInput = formScope.getByRole('textbox', { name: config.label }).or(formScope.getByLabel(config.label, { exact: false })).first();
+        }
+      } else {
+        dateInput = formScope.getByRole('textbox', { name: config.label }).or(formScope.getByLabel(config.label, { exact: false })).first();
+      }
+    } else {
+      dateInput = this.page.getByLabel(config.label, { exact: false }).first();
+    }
+    await dateInput.waitFor({ state: 'visible', timeout: 10000 });
     await dateInput.clear();
     await dateInput.fill(value);
-    await this.page.keyboard.press('Escape'); // Close date picker
+    await this.page.keyboard.press('Escape'); // Close date picker if open
     
     logger.info(`✅ Set date "${config.label}" to "${value}"`);
   }
   
   /** Auto-detect field type and set value (fallback) */
   private async setValueAutoDetect(fieldName: string, value: string): Promise<void> {
+    const safeValue = this.sanitizeFieldValue(value);
     logger.debug(`Auto-detecting field type for: ${fieldName}`);
     
     // Try text input first
@@ -1268,8 +1514,8 @@ export class FieldRegistry {
       
       if (tagName === 'input' || tagName === 'textarea') {
         await input.clear();
-        await input.fill(value);
-        logger.info(`✅ Set field "${fieldName}" to "${value}" (auto-detected text)`);
+        await input.fill(safeValue);
+        logger.info(`✅ Set field "${fieldName}" to "${safeValue}" (auto-detected text)`);
         return;
       }
     }
@@ -1280,9 +1526,9 @@ export class FieldRegistry {
       await combobox.click();
       // OPTIMIZATION: Wait for dropdown to appear instead of arbitrary timeout
       await this.page.waitForLoadState('domcontentloaded');
-      const option = this.page.getByRole('option', { name: value }).first();
+      const option = this.page.getByRole('option', { name: safeValue }).first();
       await option.click();
-      logger.info(`✅ Set field "${fieldName}" to "${value}" (auto-detected combobox)`);
+      logger.info(`✅ Set field "${fieldName}" to "${safeValue}" (auto-detected combobox)`);
       return;
     }
     

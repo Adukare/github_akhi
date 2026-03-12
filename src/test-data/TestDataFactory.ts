@@ -1178,6 +1178,48 @@ export class TestDataFactory {
     };
   }
 
+  /**
+   * Submit a record for approval using the Process Approvals API.
+   * @returns submission result with instanceId and newWorkitemIds if successful.
+   */
+  async submitForApproval(contextId: string, processDefinitionNameOrId: string): Promise<{ instanceId?: string; newWorkitemIds?: string[]; results?: any[] }> {
+    const body = {
+      requests: [
+        {
+          actionType: 'Submit',
+          contextId,
+          processDefinitionNameOrId,
+        },
+      ],
+    };
+    const result = await this.apiRequest('POST', '/process/approvals', body);
+    const first = result.results?.[0];
+    return {
+      instanceId: first?.instanceId,
+      newWorkitemIds: first?.newWorkitemIds,
+      results: result.results,
+    };
+  }
+
+  /**
+   * Add an Opportunity Team Member (for contracting test data / DD stage).
+   * OpportunityAccessLevel: 'Read' | 'Edit' (Edit = Read/Write).
+   */
+  async createOpportunityTeamMember(
+    opportunityId: string,
+    userId: string,
+    teamMemberRole: string,
+    opportunityAccessLevel: 'Read' | 'Edit' = 'Edit'
+  ): Promise<{ id: string }> {
+    const result = await this.apiRequest('POST', '/sobjects/OpportunityTeamMember', {
+      OpportunityId: opportunityId,
+      UserId: userId,
+      TeamMemberRole: teamMemberRole,
+      OpportunityAccessLevel: opportunityAccessLevel,
+    });
+    return { id: result.id };
+  }
+
   // --------------------------------------------------------------------------
   // GENERIC OPERATIONS
   // --------------------------------------------------------------------------

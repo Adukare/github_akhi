@@ -1,6 +1,6 @@
 {
   "key": "ENG-47",
-  "summary": "Lloyds - MuleSoft Integration - D365 F&O",
+  "summary": "Lloyds - MuleSoft Integration Happy Path - D365 F&O",
   "description": "Integration Approach Using MuleSoft Supporting Documents: DMF API Integration 1.docx",
   "issuetype": "Epic",
   "status": "To Do",
@@ -40,7 +40,7 @@
       "labels": "Labels"
     },
     "fields": {
-      "summary": "Lloyds - MuleSoft Integration - D365 F&O",
+      "summary": "Lloyds - MuleSoft Integration Happy Path - D365 F&O",
       "issuetype": {
         "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
         "id": "10000",
@@ -274,7 +274,7 @@
             "key": "ENG-86",
             "self": "https://accelins.atlassian.net/rest/api/3/issue/1060912",
             "fields": {
-              "summary": "Lloyds - MuleSoft Integration - ResQ",
+              "summary": "Lloyds - MuleSoft Integration - ResQ Happy Path",
               "status": {
                 "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
                 "description": "",

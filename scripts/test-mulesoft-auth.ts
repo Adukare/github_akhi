@@ -1,23 +1,28 @@
 /**
  * Simple script to test MuleSoft authentication
- * Run with: npx ts-node scripts/test-mulesoft-auth.ts
+ * Uses QA env by default. Run with: npx ts-node scripts/test-mulesoft-auth.ts
+ * Override env: ENV=qa npx ts-node scripts/test-mulesoft-auth.ts
  */
 
 import { MuleSoftAuth } from '../src/utils/mulesoft-auth';
-import { logger } from '../src/utils/logger';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 import * as fs from 'fs';
 
-// Load environment variables
+// Load environment variables (same pattern as other scripts: try multiple paths)
 const env = process.env.ENV || 'qa';
-const envConfigPath = path.resolve(__dirname, '../src/config/env', `.env.${env}`);
+const envPaths = [
+  path.resolve(__dirname, '../src/config/env', `.env.${env}`),
+  path.resolve(__dirname, '../.env.qa'),
+  path.resolve(__dirname, '../.env'),
+];
 
-if (fs.existsSync(envConfigPath)) {
-  dotenv.config({ path: envConfigPath, override: true });
-  console.log(`✅ Loaded environment from: src/config/env/.env.${env}`);
-} else {
-  console.log(`⚠️  Environment file not found: ${envConfigPath}`);
+for (const envPath of envPaths) {
+  if (fs.existsSync(envPath)) {
+    dotenv.config({ path: envPath, override: true });
+    console.log(`✅ Loaded environment from: ${path.relative(process.cwd(), envPath)}`);
+    break;
+  }
 }
 
 async function testAuthentication() {

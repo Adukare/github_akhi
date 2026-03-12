@@ -134,5 +134,29 @@
     "jira_key": "SF-646",
     "date_raised": "2026-02-19",
     "notes": "QA raised in SF-646 comments. PO acknowledged it would be good to have the Insurer type filter but not blocking for MVP. Recommend implementing a filtered lookup to restrict Insurance Carrier field to Insurer-type accounts only. Related to QA-004 (generic lookup filtering gap)."
+  },
+  {
+    "id": "QA-012",
+    "area": "Data Quality / Validation",
+    "observation": "The Underwriter Review data capture implementation uses shortened field labels compared to what was specified in the Excel sheet attached to the SF-358 requirement. The functionality is the same but the labels in the UI do not match the original specification",
+    "risk": "Cosmetic — labels shortened but functionality intact. However, discrepancy between spec and implementation could cause confusion during UAT, user training, and documentation if not formally acknowledged",
+    "decision": "Deferred",
+    "owner": "PO",
+    "target_phase": "TBD",
+    "jira_key": "SF-358",
+    "date_raised": "2026-02-19",
+    "notes": "QA raised the label discrepancy with PO — awaiting confirmation on whether shortened labels are acceptable or should be updated to match the original Excel specification. No clear response yet."
+  },
+  {
+    "id": "QA-013",
+    "area": "Opportunity Readiness",
+    "observation": "When an Opportunity's type is changed from 'New Business' to another type (e.g. Expansion, Renewal), the associated Opportunity Readiness record is not removed. The system currently allows users to change the Opportunity type freely, leaving an orphaned Readiness record that was only relevant for New Business",
+    "risk": "Orphaned Opportunity Readiness records on non-New Business opportunities; data integrity issues; Readiness approval status may be misinterpreted for Expansion/Renewal opportunities where it does not apply",
+    "decision": "Deferred",
+    "owner": "PO",
+    "target_phase": "TBD",
+    "jira_key": "SF-906",
+    "date_raised": "2026-02-19",
+    "notes": "Bug SF-906 cancelled. Team decided to raise a new user story (SF-899) to restrict users from changing Opportunity type instead. SF-899 will come in a future phase. Until then, Opportunity type can still be changed and orphaned Readiness records may exist."
   }
 ]

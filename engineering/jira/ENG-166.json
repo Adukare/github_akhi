@@ -1,0 +1,300 @@
+{
+  "key": "ENG-166",
+  "summary": "Lloyds - MuleSoft Integration Error Handling - D365 F&O",
+  "description": "Integration Approach Using MuleSoft - Error Handling Objective Create a new MuleSoft integration to facilitate error handling for Lloyd's Syndicate data ingestion. Context This integration serves as a \"dummy\" lift-and-shift ingestion layer. It aims to manage errors without redesigning existing financial systems or using the current ODS/TDS pipeline. Scope Success criteria Other information",
+  "issuetype": "Epic",
+  "status": "To Do",
+  "priority": "Highest",
+  "labels": [],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1102383",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1102383",
+    "key": "ENG-166",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p><b>Integration Approach Using MuleSoft - Error Handling</b></p>\n\n<h3><a name=\"Objective\"></a>Objective</h3>\n\n<p>Create a new MuleSoft integration to facilitate error handling for Lloyd's Syndicate data ingestion.</p>\n\n<h3><a name=\"Context\"></a>Context</h3>\n\n<p>This integration serves as a \"dummy\" lift-and-shift ingestion layer. It aims to manage errors without redesigning existing financial systems or using the current ODS/TDS pipeline.</p>\n\n<h3><a name=\"Scope\"></a>Scope</h3>\n\n<ul>\n\t<li><b>Included</b>: Development of the MuleSoft integration for error handling.</li>\n\t<li><b>Not Included</b>: Data transformations or logic applications; redesign of downstream systems.</li>\n</ul>\n\n\n<h3><a name=\"Successcriteria\"></a>Success criteria</h3>\n\n<ul>\n\t<li>Successful implementation of the MuleSoft integration.</li>\n\t<li>Effective error handling for data ingestion.</li>\n\t<li>Maintenance of data for audit and correction.</li>\n</ul>\n\n\n<h3><a name=\"Otherinformation\"></a>Other information</h3>\n\n<ul>\n\t<li>Target downstream system: D365 Finance &amp; Operations.</li>\n</ul>\n",
+      "comment": {
+        "comments": [],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1102383/comment",
+        "maxResults": 0,
+        "total": 0,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "Lloyds - MuleSoft Integration Error Handling - D365 F&O",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+        "id": "10000",
+        "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+        "name": "Epic",
+        "subtask": false,
+        "hierarchyLevel": 1
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Integration Approach Using MuleSoft - Error Handling",
+                "marks": [
+                  {
+                    "type": "strong"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 3
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Objective"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Create a new MuleSoft integration to facilitate error handling for Lloyd's Syndicate data ingestion."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 3
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Context"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "This integration serves as a \"dummy\" lift-and-shift ingestion layer. It aims to manage errors without redesigning existing financial systems or using the current ODS/TDS pipeline."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 3
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Scope"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Included",
+                        "marks": [
+                          {
+                            "type": "strong"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ": Development of the MuleSoft integration for error handling."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Not Included",
+                        "marks": [
+                          {
+                            "type": "strong"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ": Data transformations or logic applications; redesign of downstream systems."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 3
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Success criteria"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Successful implementation of the MuleSoft integration."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Effective error handling for data ingestion."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Maintenance of data for audit and correction."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 3
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Other information"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Target downstream system: D365 Finance & Operations."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1102383/comment",
+        "maxResults": 0,
+        "total": 0,
+        "startAt": 0
+      },
+      "issuelinks": [],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+        "name": "Highest",
+        "id": "1"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/",
+        "name": "To Do",
+        "id": "10004",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+          "id": 2,
+          "key": "new",
+          "colorName": "blue-gray",
+          "name": "To Do"
+        }
+      },
+      "labels": []
+    }
+  }
+}

@@ -20,7 +20,8 @@ function getFieldRegistry(world: AutomationWorld): FieldRegistry {
 }
 
 /**
- * Set a name field with smoke test format: "Smoke Test - {date} - {objectType} {timestamp}"
+ * Set a name field with smoke test format: "UAT Smoke - {date} - {objectType} {timestamp}"
+ * Data is left in the environment (no cleanup at end of run).
  */
 When('I set the {string} field to a smoke test name for {word}', async function (
   this: AutomationWorld,
@@ -97,11 +98,12 @@ When('I set the {string} field to a smoke test name for {word}', async function 
     }
   }
   
-  // Generate smoke test name
+  // Generate smoke test name: "UAT Smoke - {date} - {objectType} {timestamp}" (stays in env, no cleanup)
   const now = new Date();
   const dateStr = now.toISOString().split('T')[0];
   const timestamp = Date.now();
-  const smokeTestName = `Smoke Test - ${dateStr} - ${objectType} ${timestamp}`;
+  const rawName = `UAT Smoke - ${dateStr} - ${objectType} ${timestamp}`;
+  const smokeTestName = String(rawName).replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 255);
   
   logger.info(`Setting ${fieldName} to: ${smokeTestName}`);
   
@@ -174,9 +176,9 @@ Given('an Account exists via API for smoke test', async function (this: Automati
   const dateStr = now.toISOString().split('T')[0];
   const timestamp = Date.now();
   
-  const accountName = `Smoke Test - ${dateStr} - Account ${timestamp}`;
+  const accountName = `UAT Smoke - ${dateStr} - Account ${timestamp}`;
   
-  logger.info(`Creating Account via API: ${accountName}`);
+  logger.info(`Creating Account via API (UAT Smoke - will not be deleted): ${accountName}`);
   
   try {
     await testDataFactory.initialize();
@@ -184,6 +186,9 @@ Given('an Account exists via API for smoke test', async function (this: Automati
       Name: accountName,
       Type: 'Agency',
     });
+    
+    // Mark as persistent so AfterAll cleanup does NOT delete it (UAT smoke data stays in env)
+    testDataFactory.markAsPersistent(account.id);
     
     this.testContext.smokeTestAccountId = account.id;
     this.testContext.smokeTestAccountName = account.name;
@@ -387,13 +392,17 @@ When('I select the smoke test Account in the Account lookup', async function (th
     const dropdownSelectors = [
       // Lightning combobox items - most common in Salesforce
       `lightning-base-combobox-item[data-value*="001"]`, // Account IDs start with 001
+      `lightning-base-combobox-item:has-text("UAT Smoke")`,
       `lightning-base-combobox-item:has-text("Smoke Test")`,
       // Role-based selectors
+      `[role="option"]:has-text("UAT Smoke")`,
       `[role="option"]:has-text("Smoke Test")`,
-      `li[role="option"]:has-text("Smoke Test")`,
+      `li[role="option"]:has-text("UAT Smoke")`,
       // The actual combobox formatted text
+      `span.slds-listbox__option-text:has-text("UAT Smoke")`,
       `span.slds-listbox__option-text:has-text("Smoke Test")`,
       // Any listbox option with our account
+      `.slds-listbox__item:has-text("UAT Smoke")`,
       `.slds-listbox__item:has-text("Smoke Test")`,
     ];
     
@@ -427,7 +436,7 @@ When('I select the smoke test Account in the Account lookup', async function (th
       
       // Check if something was selected (field should now show account name)
       const fieldValue = await lookupField.inputValue().catch(() => '');
-      if (fieldValue && fieldValue.includes('Smoke Test')) {
+      if (fieldValue && (fieldValue.includes('UAT Smoke') || fieldValue.includes('Smoke Test'))) {
         dropdownSelected = true;
         logger.info('✅ Selected Account via keyboard navigation');
       }

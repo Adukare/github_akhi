@@ -704,10 +704,11 @@ When('I wait for the Step 2 of the SSIS job {string} to complete with timeout {i
     throw new Error('SQL Server client not initialized. Use "Given I have a valid SQL Server connection" first.');
   }
   const timeoutMs = timeoutMinutes * 60 * 1000;
+  // Wait only for step 2 completion (polls sysjobhistory for step_id=2), not the entire job
   const result = await waitForAgentJobStepToComplete(sqlClient, jobName, 2, { timeoutMs });
   this.testContext.ssisJobStepStatus = result;
   this.testContext.ssisJobName = jobName;
-  logger.info(`✅ Step 2 of SSIS job "${jobName}" completed with status: ${result.lastRunStatus}`);
+  logger.info(`✅ Step 2 of SSIS job "${jobName}" completed with status: ${result.lastRunStatus} (step 2 only, not entire job)`);
 });
 
 When('I confirm step 2 of the SSIS job {string} has completed successfully', async function (

@@ -91,8 +91,8 @@ cd E2EAutomation
 npm install
 
 # Configure environment
-cp src/config/env/.env.qa.example src/config/env/.env.qa
-# Edit .env.qa with your credentials
+cp src/config/env/env.sample src/config/env/.env.qa
+# Edit .env.qa with your credentials (or use Azure Key Vault - see docs/setup/TEAM_SECRETS_AND_ONBOARDING.md)
 ```
 
 ### Running Tests

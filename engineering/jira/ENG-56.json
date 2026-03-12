@@ -1,0 +1,296 @@
+{
+  "key": "ENG-56",
+  "summary": "Handling Status Updates - Technical",
+  "description": "As a Product Owner, I would like MuleSoft to have a process to handle technical errors, So that the given RepoID can be progressed to the next stage of processing, AND mitigate the risk of Ops raising P1 tickets. Supporting Documents: Lloyds - MuleSoft Integrations for D365 F&O Agency Journals - Insurance Services | Data Engineering - Confluence",
+  "issuetype": "Story",
+  "status": "To Do",
+  "priority": "Highest",
+  "labels": [],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1052143",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1052143",
+    "key": "ENG-56",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p>As a Product Owner,</p>\n\n<p>I would like MuleSoft to have a process to handle technical errors,</p>\n\n<p>So that the given RepoID can be progressed to the next stage of processing,</p>\n\n<p>AND mitigate the risk of Ops raising P1 tickets.</p>\n\n\n\n<p>Supporting Documents:</p>\n\n<p><span class=\"error\">&#91;Lloyds - MuleSoft Integrations for D365 F&amp;O Agency Journals - Insurance Services | Data Engineering - Confluence|https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2848423969/Lloyds+-+MuleSoft+Integrations+for+D365+F+O+Agency+Journals&#93;</span></p>",
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1052143/comment/2638719",
+            "id": "2638719",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p>Dev: </p>\n\n<p>QA: 3</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Today 3:52 PM",
+            "updated": "Today 3:52 PM",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1052143/comment",
+        "maxResults": 1,
+        "total": 1,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "parent": "Parent",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "Handling Status Updates - Technical",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10004",
+        "id": "10004",
+        "description": "Functionality or a feature expressed as a user goal.",
+        "iconUrl": "https://accelins.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+        "name": "Story",
+        "subtask": false,
+        "avatarId": 10315,
+        "hierarchyLevel": 0
+      },
+      "parent": {
+        "id": "1102383",
+        "key": "ENG-166",
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1102383",
+        "fields": {
+          "summary": "Lloyds - MuleSoft Integration Error Handling - D365 F&O",
+          "status": {
+            "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+            "description": "",
+            "iconUrl": "https://accelins.atlassian.net/",
+            "name": "To Do",
+            "id": "10004",
+            "statusCategory": {
+              "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+              "id": 2,
+              "key": "new",
+              "colorName": "blue-gray",
+              "name": "To Do"
+            }
+          },
+          "priority": {
+            "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+            "name": "Highest",
+            "id": "1"
+          },
+          "issuetype": {
+            "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+            "id": "10000",
+            "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+            "name": "Epic",
+            "subtask": false,
+            "hierarchyLevel": 1
+          }
+        }
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "As a Product Owner,"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "I would like MuleSoft to have a process to handle technical errors,"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "So that the given RepoID can be progressed to the next stage of processing,"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "AND mitigate the risk of Ops raising P1 tickets."
+              }
+            ]
+          },
+          {
+            "type": "paragraph"
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Supporting Documents:"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Lloyds - MuleSoft Integrations for D365 F&O Agency Journals - Insurance Services | Data Engineering - Confluence",
+                "marks": [
+                  {
+                    "type": "link",
+                    "attrs": {
+                      "href": "https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2848423969/Lloyds+-+MuleSoft+Integrations+for+D365+F+O+Agency+Journals"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1052143/comment/2638719",
+            "id": "2638719",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Dev: "
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "QA: 3"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-03-05T15:52:46.540+0000",
+            "updated": "2026-03-05T15:52:46.540+0000",
+            "jsdPublic": true
+          }
+        ],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1052143/comment",
+        "maxResults": 1,
+        "total": 1,
+        "startAt": 0
+      },
+      "issuelinks": [],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+        "name": "Highest",
+        "id": "1"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/",
+        "name": "To Do",
+        "id": "10004",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+          "id": 2,
+          "key": "new",
+          "colorName": "blue-gray",
+          "name": "To Do"
+        }
+      },
+      "labels": []
+    }
+  }
+}

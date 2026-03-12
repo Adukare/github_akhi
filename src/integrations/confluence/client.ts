@@ -74,6 +74,139 @@ export class ConfluenceClient {
   }
 
   /**
+   * Get a page by ID (for use by scripts that need to read/update arbitrary pages).
+   * Uses framework env: CONFLUENCE_BASE_URL, ATLASSIAN_EMAIL, ATLASSIAN_API_TOKEN.
+   */
+  async getPage(
+    pageId: string,
+    options?: { status?: 'current' | 'draft'; expand?: string }
+  ): Promise<{ id: string; title: string; version: { number: number }; body?: { storage?: { value: string } }; _links: { webui: string } } | null> {
+    if (!this.isConfigured()) return null;
+    try {
+      const expand = options?.expand ?? 'version,body.storage';
+      const params: Record<string, string> = { expand };
+      if (options?.status === 'draft') params.status = 'draft';
+      const response = await this.client.get(`/content/${pageId}`, { params });
+      return response.data;
+    } catch (error: any) {
+      if (error.response?.status === 404) return null;
+      throw error;
+    }
+  }
+
+  /**
+   * List child pages of a parent (for finding or iterating sub-pages).
+   */
+  async getChildPages(
+    parentId: string,
+    options?: { limit?: number; expand?: string }
+  ): Promise<Array<{ id: string; title: string; version?: { number: number }; _links: { webui: string } }>> {
+    if (!this.isConfigured()) return [];
+    const limit = options?.limit ?? 50;
+    const expand = options?.expand ?? 'version';
+    const response = await this.client.get(`/content/${parentId}/child/page`, {
+      params: { limit, expand },
+    });
+    return response.data.results ?? [];
+  }
+
+  /**
+   * Create a page under an ancestor with the given HTML body (Confluence storage format).
+   * Used by docs/script uploads (e.g. Lloyd's Test Strategy sub-page).
+   */
+  async createPageWithBody(
+    ancestorId: string,
+    title: string,
+    bodyStorage: string
+  ): Promise<{ id: string; title: string; version: { number: number }; _links: { webui: string } }> {
+    if (!this.isConfigured()) {
+      throw new Error('Confluence not configured. Set ATLASSIAN_EMAIL and ATLASSIAN_API_TOKEN');
+    }
+    const response = await this.client.post('/content', {
+      type: 'page',
+      title,
+      space: { key: this.config.spaceKey },
+      ancestors: [{ id: ancestorId }],
+      body: {
+        storage: { value: bodyStorage, representation: 'storage' },
+      },
+    });
+    return response.data;
+  }
+
+  /**
+   * Update an existing page's body (storage format) and optionally title/version message.
+   * When the page is a draft, pass options.status === 'draft' so the PUT targets the draft.
+   */
+  async updatePageContent(
+    pageId: string,
+    bodyStorage: string,
+    versionNumber: number,
+    options?: { title?: string; message?: string; status?: 'current' | 'draft' }
+  ): Promise<void> {
+    if (!this.isConfigured()) {
+      throw new Error('Confluence not configured. Set ATLASSIAN_EMAIL and ATLASSIAN_API_TOKEN');
+    }
+    const payload: Record<string, unknown> = {
+      id: pageId,
+      type: 'page',
+      space: { key: this.config.spaceKey },
+      body: { storage: { value: bodyStorage, representation: 'storage' } },
+      version: { number: versionNumber, message: options?.message ?? 'Updated by automation' },
+    };
+    if (options?.title !== undefined) payload.title = options.title;
+    const url = options?.status === 'draft' ? `/content/${pageId}?status=draft` : `/content/${pageId}`;
+    await this.client.put(url, payload);
+  }
+
+  /**
+   * Find a child page by title under a parent (public for use by scripts).
+   * Handles pagination to search through all child pages.
+   */
+  async findChildPageByTitle(parentId: string, title: string): Promise<any | null> {
+    try {
+      let start = 0;
+      const limit = 50;
+      let hasMore = true;
+
+      while (hasMore) {
+      const response = await this.client.get(`/content/${parentId}/child/page`, {
+        params: {
+          expand: '_links',
+            start: start,
+            limit: limit,
+        },
+      });
+
+      const results = response.data.results || [];
+        const found = results.find((p: any) => p.title === title);
+        
+        if (found) {
+          return found;
+        }
+
+        hasMore = response.data.size === limit && results.length === limit;
+        start += limit;
+
+        if (start > 1000) {
+          logger.debug(`Reached safety limit while searching for child page: ${title}`);
+          break;
+        }
+      }
+
+      return null;
+    } catch (error: any) {
+      logger.debug(`Error searching for child page: ${error.message}`);
+      return null;
+    }
+  }
+
+  /** Base URL for building view links (e.g. for script output). */
+  getBaseUrl(): string {
+    return this.config.baseUrl;
+  }
+
+  /**
    * Get or create a folder for the test cycle
    * Structure: Test Evidence (parent) > {Cycle Name} (folder)
    */
@@ -192,50 +325,6 @@ export class ConfluenceClient {
       if (error.response) {
         logger.debug(`Response: ${JSON.stringify(error.response.data)}`);
       }
-      return null;
-    }
-  }
-
-  /**
-   * Find a child page by title under a parent page
-   * Handles pagination to search through all child pages
-   */
-  private async findChildPageByTitle(parentId: string, title: string): Promise<any | null> {
-    try {
-      let start = 0;
-      const limit = 50; // Confluence API default limit
-      let hasMore = true;
-
-      while (hasMore) {
-      const response = await this.client.get(`/content/${parentId}/child/page`, {
-        params: {
-          expand: '_links',
-            start: start,
-            limit: limit,
-        },
-      });
-
-      const results = response.data.results || [];
-        const found = results.find((p: any) => p.title === title);
-        
-        if (found) {
-          return found;
-        }
-
-        // Check if there are more pages
-        hasMore = response.data.size === limit && results.length === limit;
-        start += limit;
-
-        // Safety limit to prevent infinite loops
-        if (start > 1000) {
-          logger.debug(`Reached safety limit while searching for child page: ${title}`);
-          break;
-        }
-      }
-
-      return null;
-    } catch (error: any) {
-      logger.debug(`Error searching for child page: ${error.message}`);
       return null;
     }
   }

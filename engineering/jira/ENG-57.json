@@ -1,0 +1,166 @@
+{
+  "key": "ENG-57",
+  "summary": "Error Handling - Business Focused",
+  "description": "As a Product Owner, I would like MuleSoft to have a process to handle business errors associated with a given RepoID So that they can be remediated quickly and efficiently AND the RepoID can be processed end to end at the earliest opportunity.",
+  "issuetype": "Story",
+  "status": "To Do",
+  "priority": "Highest",
+  "labels": [],
+  "raw": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "1052145",
+    "self": "https://accelins.atlassian.net/rest/api/3/issue/1052145",
+    "key": "ENG-57",
+    "renderedFields": {
+      "summary": null,
+      "issuetype": null,
+      "subtasks": null,
+      "description": "<p>As a Product Owner,</p>\n\n<p>I would like MuleSoft to have a process to handle business errors associated with a given RepoID</p>\n\n<p>So that they can be remediated quickly and efficiently</p>\n\n<p>AND the RepoID can be processed end to end at the earliest opportunity.</p>",
+      "comment": {
+        "comments": [],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1052145/comment",
+        "maxResults": 0,
+        "total": 0,
+        "startAt": 0
+      },
+      "issuelinks": null,
+      "priority": null,
+      "status": null,
+      "labels": null
+    },
+    "names": {
+      "summary": "Summary",
+      "parent": "Parent",
+      "issuetype": "Issue Type",
+      "subtasks": "Sub-tasks",
+      "description": "Description",
+      "comment": "Comment",
+      "issuelinks": "Linked Issues",
+      "priority": "Priority",
+      "status": "Status",
+      "labels": "Labels"
+    },
+    "fields": {
+      "summary": "Error Handling - Business Focused",
+      "issuetype": {
+        "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10004",
+        "id": "10004",
+        "description": "Functionality or a feature expressed as a user goal.",
+        "iconUrl": "https://accelins.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+        "name": "Story",
+        "subtask": false,
+        "avatarId": 10315,
+        "hierarchyLevel": 0
+      },
+      "parent": {
+        "id": "1060912",
+        "key": "ENG-86",
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1060912",
+        "fields": {
+          "summary": "Lloyds - MuleSoft Integration - ResQ Happy Path",
+          "status": {
+            "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+            "description": "",
+            "iconUrl": "https://accelins.atlassian.net/",
+            "name": "To Do",
+            "id": "10004",
+            "statusCategory": {
+              "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+              "id": 2,
+              "key": "new",
+              "colorName": "blue-gray",
+              "name": "To Do"
+            }
+          },
+          "priority": {
+            "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+            "name": "Highest",
+            "id": "1"
+          },
+          "issuetype": {
+            "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
+            "id": "10000",
+            "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+            "iconUrl": "https://accelins.atlassian.net/images/icons/issuetypes/epic.svg",
+            "name": "Epic",
+            "subtask": false,
+            "hierarchyLevel": 1
+          }
+        }
+      },
+      "subtasks": [],
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "As a Product Owner,"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "I would like MuleSoft to have a process to handle business errors associated with a given RepoID"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "So that they can be remediated quickly and efficiently"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "AND the RepoID can be processed end to end at the earliest opportunity."
+              }
+            ]
+          }
+        ]
+      },
+      "comment": {
+        "comments": [],
+        "self": "https://accelins.atlassian.net/rest/api/3/issue/1052145/comment",
+        "maxResults": 0,
+        "total": 0,
+        "startAt": 0
+      },
+      "issuelinks": [],
+      "priority": {
+        "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+        "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+        "name": "Highest",
+        "id": "1"
+      },
+      "status": {
+        "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+        "description": "",
+        "iconUrl": "https://accelins.atlassian.net/",
+        "name": "To Do",
+        "id": "10004",
+        "statusCategory": {
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
+          "id": 2,
+          "key": "new",
+          "colorName": "blue-gray",
+          "name": "To Do"
+        }
+      },
+      "labels": []
+    }
+  }
+}

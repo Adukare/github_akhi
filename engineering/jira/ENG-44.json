@@ -93,11 +93,87 @@
             "created": "13/Feb/26 3:39 PM",
             "updated": "13/Feb/26 3:40 PM",
             "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046924/comment/2636119",
+            "id": "2636119",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" class=\"user-hover\" rel=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" data-account-id=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" accountid=\"712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f\" rel=\"noreferrer\">Vincent Dapolito</a> hey Vince, I've linked the story the ADP team completed to prevent Lloyds Consortium data from flowing downstream to ODS. Please can we work with the ADP team to test downstream and confirm no data flows down, and also run a regression to ensure everything else continues to flow?</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Monday 12:25 PM",
+            "updated": "Monday 12:25 PM",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046924/comment/2636137",
+            "id": "2636137",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": "<p><a href=\"https://accelins.atlassian.net/secure/ViewProfile.jspa?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d\" class=\"user-hover\" rel=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" data-account-id=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" accountid=\"712020:ff55ad10-8e92-46da-a3a1-0847127f518d\" rel=\"noreferrer\">Jasbir Deo</a> Thanks Jas will pick this one up and liaise with both ADP team and our QA in terms of regression run. Should this be part of current sprint 96 that starts today?</p>",
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "Monday 1:02 PM",
+            "updated": "Monday 1:03 PM",
+            "jsdPublic": true
           }
         ],
         "self": "https://accelins.atlassian.net/rest/api/3/issue/1046924/comment",
-        "maxResults": 2,
-        "total": 2,
+        "maxResults": 4,
+        "total": 4,
         "startAt": 0
       },
       "issuelinks": null,
@@ -318,11 +394,132 @@
             "created": "2026-02-13T15:39:48.329+0000",
             "updated": "2026-02-13T15:40:11.677+0000",
             "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046924/comment/2636119",
+            "id": "2636119",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+                        "text": "@Vincent Dapolito",
+                        "accessLevel": "",
+                        "localId": "addcab8b-b2ee-4e6d-b44b-d9401c113975"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " hey Vince, I've linked the story the ADP team completed to prevent Lloyds Consortium data from flowing downstream to ODS. Please can we work with the ADP team to test downstream and confirm no data flows down, and also run a regression to ensure everything else continues to flow?"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Aff55ad10-8e92-46da-a3a1-0847127f518d",
+              "accountId": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+              "emailAddress": "jasbir.deo@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "24x24": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "16x16": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png",
+                "32x32": "https://secure.gravatar.com/avatar/f2ee0683be50a252ddb8a3e674929f33?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJD-0.png"
+              },
+              "displayName": "Jasbir Deo",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-03-02T12:25:12.826+0000",
+            "updated": "2026-03-02T12:25:12.826+0000",
+            "jsdPublic": true
+          },
+          {
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1046924/comment/2636137",
+            "id": "2636137",
+            "author": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "body": {
+              "type": "doc",
+              "version": 1,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "mention",
+                      "attrs": {
+                        "id": "712020:ff55ad10-8e92-46da-a3a1-0847127f518d",
+                        "text": "@Jasbir Deo",
+                        "accessLevel": ""
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": " Thanks Jas will pick this one up and liaise with both ADP team and our QA in terms of regression run. Should this be part of current sprint 96 that starts today?"
+                    }
+                  ]
+                }
+              ]
+            },
+            "updateAuthor": {
+              "self": "https://accelins.atlassian.net/rest/api/3/user?accountId=712020%3Ac60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "accountId": "712020:c60ac2dc-03a9-4131-9a71-3db4a3a84e9f",
+              "emailAddress": "vincent.dapolito@accelins.com",
+              "avatarUrls": {
+                "48x48": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "24x24": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "16x16": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png",
+                "32x32": "https://secure.gravatar.com/avatar/d1d829b8178c848c08c7d23b0842cda2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVD-5.png"
+              },
+              "displayName": "Vincent Dapolito",
+              "active": true,
+              "timeZone": "Europe/London",
+              "accountType": "atlassian"
+            },
+            "created": "2026-03-02T13:02:00.303+0000",
+            "updated": "2026-03-02T13:03:40.912+0000",
+            "jsdPublic": true
           }
         ],
         "self": "https://accelins.atlassian.net/rest/api/3/issue/1046924/comment",
-        "maxResults": 2,
-        "total": 2,
+        "maxResults": 4,
+        "total": 4,
         "startAt": 0
       },
       "issuelinks": [
@@ -390,19 +587,19 @@
             "key": "ENG-100",
             "self": "https://accelins.atlassian.net/rest/api/3/issue/1064247",
             "fields": {
-              "summary": "Exclude Lloyds data from ADP ",
+              "summary": "REMOVE: Exclude Lloyds data from ADP ",
               "status": {
-                "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+                "self": "https://accelins.atlassian.net/rest/api/3/status/10005",
                 "description": "",
                 "iconUrl": "https://accelins.atlassian.net/",
-                "name": "To Do",
-                "id": "10004",
+                "name": "Done",
+                "id": "10005",
                 "statusCategory": {
-                  "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
-                  "id": 2,
-                  "key": "new",
-                  "colorName": "blue-gray",
-                  "name": "To Do"
+                  "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/3",
+                  "id": 3,
+                  "key": "done",
+                  "colorName": "green",
+                  "name": "Done"
                 }
               },
               "priority": {
@@ -419,6 +616,55 @@
                 "name": "Epic",
                 "subtask": false,
                 "hierarchyLevel": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "159509",
+          "self": "https://accelins.atlassian.net/rest/api/3/issueLink/159509",
+          "type": {
+            "id": "10000",
+            "name": "Blocks",
+            "inward": "is blocked by",
+            "outward": "blocks",
+            "self": "https://accelins.atlassian.net/rest/api/3/issueLinkType/10000"
+          },
+          "inwardIssue": {
+            "id": "1066072",
+            "key": "AC-59097",
+            "self": "https://accelins.atlassian.net/rest/api/3/issue/1066072",
+            "fields": {
+              "summary": "Lloyds transactions must not appear in FinOps replica table",
+              "status": {
+                "self": "https://accelins.atlassian.net/rest/api/3/status/10005",
+                "description": "",
+                "iconUrl": "https://accelins.atlassian.net/",
+                "name": "Done",
+                "id": "10005",
+                "statusCategory": {
+                  "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/3",
+                  "id": 3,
+                  "key": "done",
+                  "colorName": "green",
+                  "name": "Done"
+                }
+              },
+              "priority": {
+                "self": "https://accelins.atlassian.net/rest/api/3/priority/1",
+                "iconUrl": "https://accelins.atlassian.net/images/icons/priorities/highest_new.svg",
+                "name": "Highest",
+                "id": "1"
+              },
+              "issuetype": {
+                "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10004",
+                "id": "10004",
+                "description": "Functionality or a feature expressed as a user goal.",
+                "iconUrl": "https://accelins.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+                "name": "Story",
+                "subtask": false,
+                "avatarId": 10315,
+                "hierarchyLevel": 0
               }
             }
           }

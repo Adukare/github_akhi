@@ -232,7 +232,7 @@
             "key": "ENG-50",
             "self": "https://accelins.atlassian.net/rest/api/3/issue/1048283",
             "fields": {
-              "summary": "Lloyds - MuleSoft Integration - Tagetik IAE Actuals & Exceptions",
+              "summary": "Lloyds - MuleSoft Integration - Tagetik IAE Happy Path",
               "status": {
                 "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
                 "description": "",
@@ -280,7 +280,7 @@
             "key": "ENG-86",
             "self": "https://accelins.atlassian.net/rest/api/3/issue/1060912",
             "fields": {
-              "summary": "Lloyds - MuleSoft Integration - ResQ",
+              "summary": "Lloyds - MuleSoft Integration - ResQ Happy Path",
               "status": {
                 "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
                 "description": "",
@@ -328,7 +328,7 @@
             "key": "PP-278",
             "self": "https://accelins.atlassian.net/rest/api/3/issue/1048300",
             "fields": {
-              "summary": "Broker for Lloyd’s adding to RDM / CMT ",
+              "summary": "Lloyd's  Broker adding to RDM / CMT ",
               "status": {
                 "self": "https://accelins.atlassian.net/rest/api/3/status/10005",
                 "description": "",

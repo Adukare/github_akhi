@@ -679,13 +679,13 @@ When('I describe the {word} object fields', async function (this: AutomationWorl
   if (!apiClient) {
     throw new Error('API client not initialized');
   }
-  
+
   try {
     const describeResult = await apiClient.describeSObject(objectType);
     this.testContext.describeResult = describeResult;
     this.testContext.fieldsMetadata = describeResult.fields;
     this.testContext.describedObjectName = describeResult.name || objectType;
-    
+
     logger.info(`Described ${objectType} object: ${describeResult.fields.length} fields found`);
   } catch (error: any) {
     logger.error(`Failed to describe ${objectType}: ${error.message}`);
@@ -1659,6 +1659,9 @@ When('I update the {word} field {string} to {string} via API', async function (
       break;
     case 'accountcontactrelation':
       recordId = this.testContext.recordId || this.testContext.accountContactRelationId;
+      break;
+    case 'account_relationship__c':
+      recordId = this.testContext.recordId || this.testContext.accountRelationshipId;
       break;
     case 'record':
       recordId = this.testContext.recordId || this.testContext.accountId;

@@ -51,16 +51,42 @@ export class SalesforceJWTAuth {
     // Use login URL or default to login.salesforce.com
     const finalLoginUrl = loginUrl || 'https://login.salesforce.com';
     logger.info(`Using login URL: ${finalLoginUrl}`);
-    
-    // Create JWT assertion
-    const assertion = this.createJWTAssertion(clientId, username, finalLoginUrl, privateKey);
 
-    // Exchange JWT for access token
-    const tokenUrl = `${finalLoginUrl}/services/oauth2/token`;
+    // JWT "aud" (audience) must be the login host: for sandbox use test.salesforce.com,
+    // otherwise Salesforce returns "audience is invalid". Token request still uses finalLoginUrl.
+    const jwtAudience = this.getJWTAudience(finalLoginUrl);
+
+    // Create JWT assertion
+    const assertion = this.createJWTAssertion(clientId, username, jwtAudience, privateKey);
+
+    // Exchange JWT for access token (token endpoint: use login host for sandbox)
+    const tokenUrl = `${this.getTokenEndpointLoginUrl(finalLoginUrl)}/services/oauth2/token`;
     const tokenResponse = await this.exchangeJWTForToken(tokenUrl, assertion, clientId);
 
     logger.info('JWT authentication successful');
     return tokenResponse;
+  }
+
+  /**
+   * Get JWT audience (aud claim). Sandbox must use test.salesforce.com or Salesforce returns "audience is invalid".
+   */
+  private static getJWTAudience(loginUrl: string): string {
+    const u = (loginUrl || '').toLowerCase();
+    if (u.includes('sandbox') || u.includes('test.salesforce.com')) {
+      return 'https://test.salesforce.com';
+    }
+    return 'https://login.salesforce.com';
+  }
+
+  /**
+   * Get token endpoint host URL. Sandbox token exchange uses test.salesforce.com.
+   */
+  private static getTokenEndpointLoginUrl(loginUrl: string): string {
+    const u = (loginUrl || '').toLowerCase();
+    if (u.includes('sandbox') || u.includes('test.salesforce.com')) {
+      return 'https://test.salesforce.com';
+    }
+    return 'https://login.salesforce.com';
   }
 
   /**

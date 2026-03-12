@@ -1,209 +1,112 @@
-# ══════════════════════════════════════════════════════════════════════════════
 # JIRA: SF-614 - Derive and maintain Is_Active__c on Member Legal Entity Relationship records
-# Type: Story | Status: In QA | Priority: Medium
-# Feature Type: field-visibility
-# Generated: 2026-02-28T11:03:30.487Z (FeatureGenerator v3.1)
-# ══════════════════════════════════════════════════════════════════════════════
+# Regenerated from Jira description (Mode 4 RBT) - no generator
+# Mode: 4 - Risk-Based Testing (RBT)
+# RBT: UI test cases from acceptance criteria; API minimal 1-2 smoke tests.
 #
-# ═══════════════════════════════════════════════════════════════════════════
-# GENERATION MODE
-# ═══════════════════════════════════════════════════════════════════════════
-# Mode: 4
-# Description: Risk-Based Testing (RBT) - UI test cases generated; API optional (minimal 1-2 or skip)
-# RBT: UI test cases generated; API optional (minimal 1-2 or skip).
-#
-# ═══════════════════════════════════════════════════════════════════════════
-# SUMMARY OF UNDERSTANDING
-# ═══════════════════════════════════════════════════════════════════════════
-#
-# Overview: Derive and maintain Is_Active__c on Member Legal Entity Relationship records
-# Primary Entity: Record
-#
-# Fields Involved (1):
-#   • Is Active (Is_Active__c) - modify
-#
-# Test Requirements (3):
-#   REQ-1: Verify "Is Active" behavior on Record
-#     → Test Type: BOTH | Priority: p2
-#   REQ-2: to make it more explicit that we want to add this field. The othe
-#     → Test Type: API | Priority: p1
-#   REQ-3: d2cdcCommit notes: Utils classSource: Dev (gearsetintegration@acc
-#     → Test Type: API | Priority: p1
-#
-# ═══════════════════════════════════════════════════════════════════════════
-#
-# NEGATIVE/BOUNDARY SCENARIOS:
-#   - Invalid values rejected
-#   - Permission-based access control
-#   - Blank/null value handling
-#
-# ══════════════════════════════════════════════════════════════════════════════
+# Story: The relationship's active/inactive state must be derived from Start and
+# End dates and stored on the record (Is_Active__c) for integrations and
+# reporting. Field is system-derived, hidden from UI, available to integration
+# users and system administrators.
 
-@ui @salesforce @SF-614 @medium @salesforce @field-visibility
+@ui @salesforce @SF-614 @medium @salesforce @SF-614-RBT @member-legal-entity-relationship @is-active
 Feature: SF-614 - Derive and maintain Is_Active__c on Member Legal Entity Relationship records
-  As a Salesforce user
-  I want to verify the Is_Active__c functionality on Record
-  So that Record records are managed correctly
+  As an Integration User
+  I want the active/inactive state of a Member Legal Entity Relationship to be explicitly derived and stored
+  So that downstream systems can reliably determine the lifecycle state without re-deriving business logic
 
   Background:
     Given I am an authenticated Salesforce user
 
-  # ══════════════════════════════════════════════════════════════════════════
-  # ACCEPTANCE CRITERIA SCENARIOS
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-614 @SF-614-UI-001 @p1 @smoke @positive @data-driven @field-visibility @create
-  Scenario: to make it more explicit that we want to add this field. The other parts you are talking about will be covered in  - I have notes there but the full analysis and write up needs to be done.
-    Given I am logged in as a "Accelerant - System administrator" user
-    Then Batch classSource: Dev (gearsetintegration@accelins.com.sbxcmn)
+  # RBT: Field exists and is derived from Start/End dates; hidden from UI
+  @SF-614 @SF-614-UI-001 @p1 @smoke @rbt @field-exists
+  Scenario: Is_Active__c field exists on Member Legal Entity Relationship and is populated from Start/End dates
+    Given the Member Legal Entity Relationship object exists
+    When the object is configured per the story
+    Then the field "Is_Active__c" must exist
+    And it must be populated based on Start and End Dates
+    And it must be hidden from the UI page layout for all users
+    And it must be available to integration users and system administrators
     And I take a screenshot as evidence
 
-  @SF-614 @SF-614-UI-002 @p1 @positive @qa-mrd-user @field-visibility
-  Scenario: d2cdcCommit notes: Utils classSource: Dev (gearsetintegration@accelins.com.sbxcmn)
-    Given I am logged in as a "QA MRD User" user
-    Then Salesforce Inspector to test some scenarios
+  # RBT: Is_Active__c = true when Start Date reached and End Date blank
+  @SF-614 @SF-614-UI-002 @p1 @rbt @active-no-end
+  Scenario: Is_Active__c is set to Active when Start Date is reached and End Date is blank
+    Given a Member Legal Entity Relationship record exists
+    And Start Date is on or before today
+    And End Date is blank
+    When the record is created or updated
+    Then Is_Active__c must be set to true
     And I take a screenshot as evidence
 
-  # ══════════════════════════════════════════════════════════════════════════
-  # GENERAL SCENARIOS: Is_Active__c on Record
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-614 @SF-614-UI-003 @smoke @p1
-  Scenario: Verify Is_Active__c field is visible on Record
-    Given I am logged in as a "Accelerant - System administrator" user
-    And I have an existing Record record
-    When I navigate to the Record record
-    Then the "Is_Active__c" field should be visible
+  # RBT: Is_Active__c = true when Start Date reached and End Date in future
+  @SF-614 @SF-614-UI-003 @p1 @rbt @active-end-future
+  Scenario: Is_Active__c is set to Active when Start Date is reached and End Date is in the future
+    Given a Member Legal Entity Relationship record exists
+    And Start Date is on or before today
+    And End Date is on or after today
+    When the record is created or updated
+    Then Is_Active__c must be set to true
     And I take a screenshot as evidence
 
-  @SF-614 @SF-614-UI-004 @p1 @edit
-  Scenario: Verify Is_Active__c field can be edited on Record
-    Given I am logged in as a "Accelerant - System administrator" user
-    And I have an existing Record record
-    When I navigate to the Record record
-    And I click Edit on the Record
-    And I set the "Is_Active__c" field to "Test Value"
-    And I save the record
-    Then the Record should be saved successfully
-    And the "Is_Active__c" field should display "Test Value"
+  # RBT: Is_Active__c = false when Start Date in future
+  @SF-614 @SF-614-UI-004 @p1 @rbt @inactive-future-start
+  Scenario: Is_Active__c is set to Inactive when Start Date is in the future
+    Given a Member Legal Entity Relationship record exists
+    And Start Date is after today
+    When the record is created or updated
+    Then Is_Active__c must be set to false
     And I take a screenshot as evidence
 
-  # ══════════════════════════════════════════════════════════════════════════
-  # PERMISSION-BASED: Is_Active__c on Record
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-614 @SF-614-UI-005 @smoke @p1 @admin
-  Scenario: Verify admin user can access Is_Active__c
-    Given I am logged in as an admin user
-    And I have an existing Record record
-    When I navigate to the Record record
-    Then the "Is_Active__c" field should be visible
+  # RBT: Is_Active__c = false when End Date in past
+  @SF-614 @SF-614-UI-005 @p1 @rbt @inactive-past-end
+  Scenario: Is_Active__c is set to Inactive when End Date is in the past
+    Given a Member Legal Entity Relationship record exists
+    And End Date is before today
+    When the record is created or updated
+    Then Is_Active__c must be set to false
     And I take a screenshot as evidence
 
-  @SF-614 @SF-614-UI-006 @p1 @standard-user @negative
-  Scenario: Verify standard user cannot access Is_Active__c
+  # RBT: Recalculation when Start or End Date changes
+  @SF-614 @SF-614-UI-006 @p1 @rbt @recalculate
+  Scenario: Is_Active__c is recalculated when Start Date or End Date changes
+    Given a Member Legal Entity Relationship record exists
+    When Start Date or End Date is updated
+    Then Is_Active__c must be recalculated based on the updated dates
+    And I take a screenshot as evidence
+
+  # RBT: End Date changed from past to future sets Active
+  @SF-614 @SF-614-UI-007 @p1 @rbt @end-date-past-to-future
+  Scenario: Is_Active__c is set to Active when End Date is changed from past to future
+    Given a Member Legal Entity Relationship record exists
+    And Start Date is on or before today
+    And End Date is before today
+    And Is_Active__c is false
+    When the End Date is updated to a date on or after today
+    Then Is_Active__c must be recalculated
+    And Is_Active__c must be set to true
+    And I take a screenshot as evidence
+
+  # RBT: No change when derived status unchanged
+  @SF-614 @SF-614-UI-008 @p2 @rbt @no-transition
+  Scenario: Is_Active__c remains unchanged when dates do not cause a status change
+    Given a Member Legal Entity Relationship record exists
+    When the relationship dates are updated but do not change the derived active/inactive status
+    Then Is_Active__c must remain unchanged
+    And I take a screenshot as evidence
+
+  # RBT: Permissions - field hidden from UI
+  @SF-614 @SF-614-UI-009 @p2 @rbt @permissions
+  Scenario: Is_Active__c is hidden from user interfaces for standard users
     Given I am logged in as a standard user
-    And I have an existing Record record
-    When I navigate to the Record record
-    Then the "Is_Active__c" field should not be visible
+    And I have an existing Member Legal Entity Relationship record
+    When I navigate to the Member Legal Entity Relationship record
+    Then the "Is_Active__c" field should not be visible on the page layout
     And I take a screenshot as evidence
 
-  @SF-614 @SF-614-UI-007 @p2 @read-only-user @negative
-  Scenario: Verify read-only user cannot edit Is_Active__c
-    Given I am logged in as a read-only user
-    And I have an existing Record record
-    When I navigate to the Record record
-    Then the Edit button should not be visible
-    And I take a screenshot as evidence
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # FIELD BEHAVIOR: Is_Active__c on Record
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-614 @SF-614-UI-008 @smoke @p1 @read-only
-  Scenario: Verify Is_Active__c is read-only on Record
+  # RBT: System admin / integration can access via API or limited UI
+  @SF-614 @SF-614-UI-010 @p2 @rbt @admin-access
+  Scenario: Is_Active__c is available to system administrators for integration and reporting
     Given I am logged in as a "Accelerant - System administrator" user
-    And I have an existing Record record
-    When I navigate to the Record record
-    And I click Edit on the Record
-    Then the "Is_Active__c" field should not be editable
+    When I query or access Member Legal Entity Relationship records via supported means
+    Then Is_Active__c must be available (e.g. via API or report)
     And I take a screenshot as evidence
-
-  @SF-614 @SF-614-UI-009 @p1 @negative
-  Scenario: Verify user cannot modify Is_Active__c after Record creation
-    Given I am logged in as a "Accelerant - System administrator" user
-    And I have an existing Record record
-    When I navigate to the Record record
-    And I click Edit on the Record
-    Then the "Is_Active__c" field should be read-only
-    And attempting to edit the Is_Active__c should not be possible
-    And I take a screenshot as evidence
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # NEGATIVE / BOUNDARY SCENARIOS
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-614 @SF-614-UI-010 @p2 @negative @blank-value
-  Scenario: Verify behavior when Is_Active__c is blank
-    Given I am logged in as a "Accelerant - System administrator" user
-    And I have a test Record created via API without "Is_Active__c"
-    When I navigate to the Record record
-    Then the "Is_Active__c" field should be visible
-    And the "Is_Active__c" field should be blank or empty
-    And I take a screenshot as evidence
-
-  @SF-614 @SF-614-UI-011 @p2 @negative @permissions
-  Scenario: Verify restricted user cannot modify Is_Active__c
-    Given I am logged in as a read-only user
-    And I have a test Record created via API
-    When I navigate to the Record record
-    Then the Edit button should not be visible
-    And I take a screenshot as evidence
-
-  @SF-614 @SF-614-UI-012 @p2 @negative @standard-user
-  Scenario: Verify standard user has restricted access to Is_Active__c
-    Given I am logged in as a standard user
-    And I have a test Record created via API
-    When I navigate to the Record record
-    Then the "Is_Active__c" field should not be visible or should be read-only
-    And I take a screenshot as evidence
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # UI DATA CREATION (V3.0 Requirement)
-  # ══════════════════════════════════════════════════════════════════════════
-
-  @SF-614 @SF-614-UI-013 @p2 @ui-data-creation
-  Scenario: Create Record record via UI
-    Given I am logged in as a "Accelerant - System administrator" user
-    When I navigate to the Record object list
-    And I click New to create a Record
-    And I fill in required Record fields
-    And I save the record
-    Then the Record should be created successfully
-    And I take a screenshot as evidence
-
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # V3.0 COVERAGE ANALYSIS (Based on Summary of Understanding)
-  # ══════════════════════════════════════════════════════════════════════════
-  # Total Requirements: 1
-  # Covered Requirements: 0
-  # Coverage: 0%
-
-  # ⚠️  UNCOVERED REQUIREMENTS (1):
-  #   REQ-1: Verify "Is Active" behavior on Record
-  #     → Should be tested via BOTH | Priority: p2
-
-
-  # ══════════════════════════════════════════════════════════════════════════
-  # V3.0 STEP DEFINITION ANALYSIS
-  # ══════════════════════════════════════════════════════════════════════════
-  # Total Steps Analyzed: 65
-  # Existing Steps Used: 65
-  # Missing Steps: 0
-
-  # ✅ All steps use existing step definitions!
-
-  # Step Reuse Statistics:
-  #   - Common Steps Used: 65/65 (100%)
-  #   - Feature-Specific Steps Used: 0

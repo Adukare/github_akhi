@@ -3,7 +3,7 @@
   "summary": "Prepare Dev03 for Captive Claims testing",
   "description": "To assist Test team, achieve a quicker turn around for the upcoming captive claims testing, prepare the dev03 environment by running the premium load as per the prod/ UAT code base for the RepoID and UMR provided by the operations. UMR - ASICCAP01 ReporID - US-49021 Steps to be followed:",
   "issuetype": "Epic",
-  "status": "In Progress",
+  "status": "Done",
   "priority": "Medium",
   "labels": [],
   "raw": {
@@ -90,8 +90,8 @@
               "timeZone": "Europe/London",
               "accountType": "atlassian"
             },
-            "created": "Yesterday 12:49 PM",
-            "updated": "Yesterday 12:49 PM",
+            "created": "24/Feb/26 12:49 PM",
+            "updated": "24/Feb/26 12:49 PM",
             "jsdPublic": true
           }
         ],
@@ -721,17 +721,17 @@
         "id": "3"
       },
       "status": {
-        "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+        "self": "https://accelins.atlassian.net/rest/api/3/status/10005",
         "description": "",
-        "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
-        "name": "In Progress",
-        "id": "3",
+        "iconUrl": "https://accelins.atlassian.net/",
+        "name": "Done",
+        "id": "10005",
         "statusCategory": {
-          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
-          "id": 4,
-          "key": "indeterminate",
-          "colorName": "yellow",
-          "name": "In Progress"
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/3",
+          "id": 3,
+          "key": "done",
+          "colorName": "green",
+          "name": "Done"
         }
       },
       "labels": []

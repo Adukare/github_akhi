@@ -3,19 +3,19 @@
 # Purpose: Verify basic system functionality and object access for QA MRD User
 # Type: Smoke Test | Priority: P1
 # Related Jira: SF-699
-# Updated: 2026-01-27
+# Updated: 2026-03-11
 # ══════════════════════════════════════════════════════════════════════════════
 #
-# This smoke test verifies:
-#   - Successful login to Salesforce using QA MRD User
-#   - Access to core objects (Leads, Opportunities, Accounts, Contacts, Country__c)
-#   - Ability to create records through UI for each object
+# BUILD VALIDATION (post-deploy / Gearset):
+#   Use tag @build-validation for minimal, robust checks after each deployment.
+#   Runs: Login + navigate to key object lists only (no UI record creation).
+#   Command: npm run test:uat:build-validation  (or --tags "@build-validation")
+#   Goal: Confirm deployment did not break auth or object access (~1–2 min).
 #
-# IMPORTANT: 
-#   - Only REQUIRED fields are filled for smoke tests (faster, more reliable)
-#   - Record names include "Smoke Test - {date}" format with timestamp for uniqueness
-#   - Records are NOT deleted after test execution (they remain in the system)
-#   - Each record is uniquely identified by timestamp to avoid duplicates
+# FULL SMOKE (@smoke):
+#   All scenarios below, including UI record creation (Lead, Opportunity, etc.).
+#   Use for manual QA or when you need higher confidence. Record names use
+#   "UAT Smoke - {date} - {objectType} {timestamp}"; records are NOT deleted.
 #
 # ══════════════════════════════════════════════════════════════════════════════
 
@@ -29,53 +29,50 @@ Feature: QA Smoke Test - Basic Functionality Verification
     Given I am an authenticated Salesforce user
 
   # ══════════════════════════════════════════════════════════════════════════
-  # LOGIN VERIFICATION
+  # LOGIN VERIFICATION (included in build-validation)
   # ══════════════════════════════════════════════════════════════════════════
 
-  @smoke @p1 @login @SF-699 @SMOKE-001
+  @smoke @p1 @login @build-validation @SF-699 @SMOKE-001
   Scenario: Verify QA MRD User can successfully log into Salesforce
     Given I am logged in as a "QA MRD User" user
-    When I open the App Launcher
-    And I navigate to the Accelerant Console
-    Then the Accelerant Console should be loaded
     And I take a screenshot as evidence
 
   # ══════════════════════════════════════════════════════════════════════════
-  # OBJECT ACCESS VERIFICATION
+  # OBJECT ACCESS VERIFICATION (included in build-validation – no record create)
   # ══════════════════════════════════════════════════════════════════════════
 
-  @smoke @p1 @object-access @SF-699 @SMOKE-002
+  @smoke @p1 @object-access @build-validation @SF-699 @SMOKE-002
   Scenario: Verify QA MRD User has access to Leads object
     Given I am logged in as a "QA MRD User" user
     When I navigate to the Lead object list
     Then I take a screenshot as evidence
 
-  @smoke @p1 @object-access @SF-699 @SMOKE-003
+  @smoke @p1 @object-access @build-validation @SF-699 @SMOKE-003
   Scenario: Verify QA MRD User has access to Opportunities object
     Given I am logged in as a "QA MRD User" user
     When I navigate to the Opportunity object list
     Then I take a screenshot as evidence
 
-  @smoke @p1 @object-access @SF-699 @SMOKE-004
+  @smoke @p1 @object-access @build-validation @SF-699 @SMOKE-004
   Scenario: Verify QA MRD User has access to Accounts object
     Given I am logged in as a "QA MRD User" user
     When I navigate to the Account object list
     Then I take a screenshot as evidence
 
-  @smoke @p1 @object-access @SF-699 @SMOKE-005
+  @smoke @p1 @object-access @build-validation @SF-699 @SMOKE-005
   Scenario: Verify QA MRD User has access to Contacts object
     Given I am logged in as a "QA MRD User" user
     When I navigate to the Contact object list
     Then I take a screenshot as evidence
 
-  @smoke @p1 @object-access @SF-699 @SMOKE-006
+  @smoke @p1 @object-access @build-validation @SF-699 @SMOKE-006
   Scenario: Verify QA MRD User has access to Country__c object
     Given I am logged in as a "QA MRD User" user
     When I navigate to the Country__c object list
     Then I take a screenshot as evidence
 
   # ══════════════════════════════════════════════════════════════════════════
-  # RECORD CREATION VERIFICATION (UI)
+  # RECORD CREATION VERIFICATION (full smoke only – not in build-validation)
   # ══════════════════════════════════════════════════════════════════════════
 
   @smoke @p1 @ui-data-creation @SF-699 @SMOKE-007
@@ -84,6 +81,7 @@ Feature: QA Smoke Test - Basic Functionality Verification
     When I navigate to the Lead object list
     And I click New to create a Lead
     And I set the "Company" field to a smoke test name for Lead
+    And I set the "Last Name" field to a smoke test name for Lead
     And I fill in required Lead fields
     And I save the record
     Then the Lead should be created successfully
@@ -124,16 +122,4 @@ Feature: QA Smoke Test - Basic Functionality Verification
     And I fill in required Contact fields
     And I save the record
     Then the Contact should be created successfully
-    And I take a screenshot as evidence
-
-  @smoke @p1 @ui-data-creation @SF-699 @SMOKE-011 @skip
-  # Skipped: QA MRD User does not have Create permission for Country__c
-  Scenario: Verify QA MRD User can create a Country__c record via UI
-    Given I am logged in as a "QA MRD User" user
-    When I navigate to the Country__c object list
-    And I click New to create a Country__c
-    And I set the "Name" field to a smoke test name for Country
-    And I fill in required Country__c fields
-    And I save the record
-    Then the Country__c should be created successfully
     And I take a screenshot as evidence

@@ -124,6 +124,17 @@
   <p class="subtitle">Lloyds (Interim State): ADP → BDX → Finance Data Product → MuleSoft → D365 F&O / TGEN / DCR / REQ · API, E2E &amp; validation testing</p>
 
   <section>
+    <h2>Relationship to Lloyd's QA strategy</h2>
+    <p>This document is the <strong>MuleSoft integration test strategy</strong> for the same pipeline covered by the programme-level <strong>Lloyd's QA Testing Strategy</strong>. It is Jira/ENG-focused and adds process flow, work items, and engineering assets. The two are kept in sync:</p>
+    <ul>
+      <li><strong>Programme-level strategy (flows, scope, phase, MuleSoft approach):</strong> <code>docs/lloyds/LLOYDS_TEST_STRATEGY.md</code> (and <code>LLOYDS_TEST_STRATEGY.html</code>). Defines the four flows (Tagetik, Dynamics F&O, ResQ, Non-Lloyds), regression rule (Lloyd's data must NOT appear in ODS/TDS), and MuleSoft black-box vs grey-box approach.</li>
+      <li><strong>Automation-first approach:</strong> <code>docs/lloyds/LLOYDS_AUTOMATION_FIRST_APPROACH.md</code> – API and integration-point testing with minimal full E2E; framework reuse.</li>
+      <li><strong>Future-proof pipeline testing:</strong> <code>docs/lloyds/LLOYDS_PIPELINE_TEST_ARCHITECTURE_FUTURE_PROOF.md</code> – long-term test architecture (contract-first, flow-centric, ODS/TDS-agnostic).</li>
+    </ul>
+    <p><strong>Terminology aligned with docs/lloyds:</strong> <strong>ODS Repository ID</strong> (not ReportID); <strong>Tagetik flow</strong>, <strong>Dynamics F&O Flow</strong>, <strong>ResQ flow</strong>, <strong>Non-Lloyds Flow</strong>; status/workflow via <strong>D365 CRM</strong>, <strong>PowerApps</strong>, <strong>Operational workflow</strong> (Bdx status).</p>
+  </section>
+
+  <section>
     <h2>1. Scope &amp; objectives</h2>
     <p>
       This document defines the test strategy for the <strong>Lloyds MuleSoft integration</strong>: a “dummy” lift-and-shift ingestion layer that takes Lloyd’s Syndicate data from <strong>ADP</strong> and delivers it to downstream financial platforms without using the existing ODS/TDS pipeline. MuleSoft does not apply transformations or business logic.
@@ -166,6 +177,21 @@
   <section>
     <h2>3. Data flow diagrams</h2>
 
+    <h3>3.0 Four main flows (aligned with docs/lloyds)</h3>
+    <p>The pipeline is organised into four flows; QA tests Lloyd's flows (Tagetik, Dynamics F&O) and ResQ, and regression on the Non-Lloyds path. Same model as <code>docs/lloyds/LLOYDS_TEST_STRATEGY.md</code> §3.1.</p>
+    <table>
+      <thead>
+        <tr><th>Flow</th><th>Description</th><th>Path</th><th>QA focus</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Tagetik flow</strong></td><td>Lloyd's – WBX Written data to Tagetik</td><td>ADP → MuleSoft → TDS (Tagetik loader) → Tagetik system</td><td>Source/target; ADP↔MuleSoft, MuleSoft↔TDS Tagetik loader</td></tr>
+        <tr><td><strong>Dynamics F&O Flow</strong></td><td>Lloyd's – journal posting to D365/ODS</td><td>ADP → MuleSoft → Kafka/D365/ODS; ODS Repository ID = Work Item Complete</td><td>Source/target; status via D365 CRM, PowerApps, Operational workflow</td></tr>
+        <tr><td><strong>ResQ flow</strong></td><td>ResQ underwriting data</td><td>ADP → MuleSoft → TDS (ResQ loader) → ResQ system</td><td>Same shape as Tagetik; ADP↔MuleSoft, MuleSoft↔TDS ResQ loader</td></tr>
+        <tr><td><strong>Non-Lloyds Flow</strong></td><td>All other (non-Lloyds) data</td><td>ODS → TDS → D365 F&O</td><td>Regression: path must stay stable; Lloyd's data must NOT appear here</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Regression requirement:</strong> Lloyd's data (Tagetik, Dynamics F&O) must <strong>not</strong> appear in the Non-Lloyds Flow (ODS/TDS). ResQ and Non-Lloyds data must continue to flow on their respective paths.</p>
+
     <h3>3.1 Lloyds data flow (MuleSoft path)</h3>
     <div class="flow-box">
       <div class="mermaid">
@@ -188,7 +214,7 @@ flowchart LR
       </div>
     </div>
 
-    <h3>3.2 Separation: Lloyds Written must NOT flow into ODS/TDS</h3>
+    <h3>3.3 Separation: Lloyds Written must NOT flow into ODS/TDS</h3>
     <p>Filters are applied upstream (ADP) so that Lloyds Written data is not pushed into VIPR replica tables. Downstream testing must confirm it does not appear in ResQ, Dynamics, Tagetik, or DCR via the ODS/TDS pipeline (ENG-44).</p>
     <div class="flow-box">
       <div class="mermaid">
@@ -211,7 +237,7 @@ flowchart LR
       </div>
     </div>
 
-    <h3>3.3 Dependency chain (epics)</h3>
+    <h3>3.4 Dependency chain (epics)</h3>
     <p>ENG-1 (ODS &amp; TDS changes) blocks MuleSoft integration epics. ResQ table (ENG-52) and Tagetik loader table (ENG-45) are enablers for ENG-86 and ENG-50.</p>
     <div class="flow-box">
       <div class="mermaid">
@@ -230,8 +256,8 @@ flowchart TD
       </div>
     </div>
 
-    <h3>3.4 Lloyds (Interim State) – End-to-end process flow</h3>
-    <p>End-to-end flow from digestion through ADP, BDX load, data preparation &amp; validation, MuleSoft integration, and posting to D365 F&O and monthly systems. Aligned with Confluence: <a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2958262299/End-to-end+process+flow+ADP+MuleSoft+Blob+Dataverse+Service+Bus+D365" target="_blank" rel="noopener">E2E process flow ADP + MuleSoft + Blob + Dataverse + Service Bus + D365</a> and <a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2848423969/Lloyds+-+MuleSoft+Integrations+for+D365+F+O+Agency+Journals+-+DRAFT" target="_blank" rel="noopener">Lloyds MuleSoft Integrations for D365 F&O Agency Journals (DRAFT)</a>.</p>
+    <h3>3.5 Lloyds (Interim State) – End-to-end process flow</h3>
+    <p>End-to-end flow from digestion through ADP, BDX load, data preparation &amp; validation, MuleSoft integration, and posting to D365 F&O and monthly systems. Aligned with Confluence: <a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2958262299/End-to-end+process+flow+ADP+MuleSoft+Blob+Dataverse+Service+Bus+D365" target="_blank" rel="noopener">E2E process flow ADP + MuleSoft + Blob + Dataverse + Service Bus + D365</a> and <a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2848423969/Lloyds+-+MuleSoft+Integrations+for+D365+F+O+Agency+Journals+-+DRAFT" target="_blank" rel="noopener">Lloyds MuleSoft Integrations for D365 F&O Agency Journals (DRAFT)</a>. Target state for journal completion: <strong>ODS Repository ID status = Work Item Complete</strong> (terminology per docs/lloyds).</p>
     <div class="flow-box">
       <div class="mermaid">
 flowchart TB
@@ -371,12 +397,14 @@ flowchart TB
 
   <section>
     <h2>6. Reference documentation</h2>
-    <p>Confluence and Jira sources used for this test strategy (login may be required):</p>
+    <p>Confluence, Jira, and framework docs used for this test strategy (login may be required for Confluence/Jira):</p>
     <table>
       <thead>
         <tr><th>Source</th><th>Description</th></tr>
       </thead>
       <tbody>
+        <tr><td><strong>docs/lloyds (framework)</strong></td><td><strong>LLOYDS_TEST_STRATEGY.md</strong> – Programme-level QA strategy, four flows, regression rule, MuleSoft approach. <strong>LLOYDS_AUTOMATION_FIRST_APPROACH.md</strong> – API/integration-first testing. <strong>LLOYDS_PIPELINE_TEST_ARCHITECTURE_FUTURE_PROOF.md</strong> – Long-term test architecture.</td></tr>
+        <tr><td><a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2938961970/Lloyds+-+MuleSoft+Integration+TAGETIK+IAE+Actuals" target="_blank" rel="noopener">Confluence: Lloyds - MuleSoft Integration TAGETIK IAE Actuals</a></td><td>Canonical source for Tagetik flow (WBX Written → ADP → MuleSoft → TDS-TAGETIK loader → Tagetik). Use sub-pages for acceptance criteria (per docs/lloyds).</td></tr>
         <tr><td><a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2848423969/Lloyds+-+MuleSoft+Integrations+for+D365+F+O+Agency+Journals+-+DRAFT" target="_blank" rel="noopener">Confluence: Lloyds MuleSoft Integrations for D365 F&O Agency Journals (DRAFT)</a></td><td>Draft design for MuleSoft integrations into D365 F&O Agency Journals.</td></tr>
         <tr><td><a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2958262299/End-to-end+process+flow+ADP+MuleSoft+Blob+Dataverse+Service+Bus+D365" target="_blank" rel="noopener">Confluence: E2E process flow ADP + MuleSoft + Blob + Dataverse + Service Bus + D365</a></td><td>End-to-end process flow across ADP, MuleSoft, Blob, Dataverse, Service Bus, D365.</td></tr>
         <tr><td><a href="https://accelins.atlassian.net/wiki/spaces/ISDE/pages/2138374382/Written+Checks+and+Exceptions" target="_blank" rel="noopener">Confluence: Written Checks and Exceptions</a></td><td>Written checks and exceptions (aligns with ENG-44, ENG-50 Tagetik actuals &amp; exceptions).</td></tr>
@@ -402,14 +430,16 @@ flowchart TB
   <section>
     <h2>8. Framework &amp; assets</h2>
     <ul>
+      <li><strong>Lloyd's programme strategy &amp; automation:</strong> <code>docs/lloyds/LLOYDS_TEST_STRATEGY.md</code>, <code>LLOYDS_AUTOMATION_FIRST_APPROACH.md</code>, <code>LLOYDS_PIPELINE_TEST_ARCHITECTURE_FUTURE_PROOF.md</code>. Lloyd's feature files: <code>src/features/lloyds/</code>. Confluence upload: <code>npm run docs:upload:lloyds-test-strategy</code> (uses framework Confluence client).</li>
       <li><strong>Jira</strong>: <code>src/integrations/jira/client.ts</code> – fetch work items; <code>npm run engineering:fetch-jira</code>.</li>
-      <li><strong>MuleSoft</strong>: <code>src/api-clients/mulesoft/MuleSoftAPIClient.ts</code>, <code>src/utils/mulesoft-auth.ts</code>.</li>
-      <li><strong>Feature files</strong>: To be added under <code>engineering/</code> or <code>src/features/</code> for API and E2E scenarios.</li>
+      <li><strong>MuleSoft</strong>: <code>src/api-clients/mulesoft/MuleSoftAPIClient.ts</code>, <code>src/utils/mulesoft-auth.ts</code>, <code>docs/setup/MULESOFT_ACCESS_REQUIREMENTS.md</code>.</li>
+      <li><strong>Confluence</strong>: <code>src/integrations/confluence/client.ts</code> – use for any Confluence uploads or page updates.</li>
+      <li><strong>Feature files</strong>: To be added under <code>engineering/</code> or <code>src/features/lloyds/</code> for API and E2E scenarios (align tags with docs/lloyds: <code>@lloyds</code>, <code>@api</code>, <code>@integration</code>).</li>
       <li><strong>Fetched Jira data</strong>: <code>engineering/jira/*.json</code>, <code>engineering/jira/summary.md</code>.</li>
     </ul>
   </section>
 
-  <p class="subtitle" style="margin-top: 2.5rem;">Document generated from Jira work items and Lloyds (Interim State) process flow. References: Confluence ISDE (Lloyds MuleSoft D365 F&O Agency Journals, E2E process flow, Written Checks and Exceptions), ENG-47, LTD-15. Last updated: February 2026.</p>
+  <p class="subtitle" style="margin-top: 2.5rem;">Document synced with docs/lloyds (LLOYDS_TEST_STRATEGY, LLOYDS_AUTOMATION_FIRST_APPROACH). Generated from Jira work items and Lloyds (Interim State) process flow. References: Confluence ISDE (Lloyds MuleSoft D365 F&O Agency Journals, E2E process flow, Written Checks and Exceptions, Tagetik IAE Actuals), ENG-47, LTD-15. Last updated: March 2026.</p>
 
   <script>
     mermaid.initialize({

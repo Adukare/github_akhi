@@ -274,41 +274,56 @@ After(async function (this: AutomationWorld, scenario: any) {
 AfterAll(async function () {
   logger.info('=== Test Suite Completed ===');
   
-  // FINAL CLEANUP: Ensure all test data is deleted (safety net)
-  try {
-    const { testDataFactory } = await import('../test-data/TestDataFactory');
-    const records = testDataFactory.getCreatedRecords();
-    if (records.length > 0) {
-      logger.warn(`⚠️  Found ${records.length} remaining test records - performing final cleanup`);
-      await testDataFactory.cleanup();
-      
-      // Verify cleanup completed - check again after cleanup
-      const remainingRecords = testDataFactory.getCreatedRecords();
-      if (remainingRecords.length > 0) {
-        logger.error(`❌ Cleanup incomplete: ${remainingRecords.length} records still remain after cleanup attempt`);
-        logger.error(`Remaining records: ${remainingRecords.map(r => `${r.type}:${r.id} (${r.name})`).join(', ')}`);
-      } else {
-        logger.info(`✅ Final test data cleanup complete - all ${records.length} records deleted`);
-      }
-    } else {
-      logger.debug('No test records to clean up');
-    }
-  } catch (cleanupError: any) {
-    logger.error(`❌ Failed to perform final cleanup: ${cleanupError.message}`);
-    logger.error(`Stack trace: ${cleanupError.stack}`);
-    
-    // Try to get records even if cleanup failed, for manual cleanup
+  // UAT Smoke: do NOT delete test data - leave it in the environment
+  const env = (process.env.ENV || '').toLowerCase();
+  if (env === 'uat') {
     try {
       const { testDataFactory } = await import('../test-data/TestDataFactory');
       const records = testDataFactory.getCreatedRecords();
       if (records.length > 0) {
-        logger.error(`⚠️  ${records.length} records remain that need manual cleanup:`);
-        records.forEach(r => {
-          logger.error(`  - ${r.type}: ${r.id} (${r.name})`);
-        });
+        logger.info(`📌 UAT Smoke: leaving ${records.length} record(s) in the environment (no cleanup)`);
+        records.forEach(r => logger.info(`   - ${r.type}: ${r.id} (${r.name})`));
       }
-    } catch (error: any) {
-      logger.error(`❌ Could not retrieve remaining records: ${error.message}`);
+    } catch (e: any) {
+      logger.debug(`UAT skip-cleanup check: ${e?.message || e}`);
+    }
+  } else {
+    // FINAL CLEANUP: Ensure all test data is deleted (safety net) - non-UAT only
+    try {
+      const { testDataFactory } = await import('../test-data/TestDataFactory');
+      const records = testDataFactory.getCreatedRecords();
+      if (records.length > 0) {
+        logger.warn(`⚠️  Found ${records.length} remaining test records - performing final cleanup`);
+        await testDataFactory.cleanup();
+        
+        // Verify cleanup completed - check again after cleanup
+        const remainingRecords = testDataFactory.getCreatedRecords();
+        if (remainingRecords.length > 0) {
+          logger.error(`❌ Cleanup incomplete: ${remainingRecords.length} records still remain after cleanup attempt`);
+          logger.error(`Remaining records: ${remainingRecords.map(r => `${r.type}:${r.id} (${r.name})`).join(', ')}`);
+        } else {
+          logger.info(`✅ Final test data cleanup complete - all ${records.length} records deleted`);
+        }
+      } else {
+        logger.debug('No test records to clean up');
+      }
+    } catch (cleanupError: any) {
+      logger.error(`❌ Failed to perform final cleanup: ${cleanupError.message}`);
+      logger.error(`Stack trace: ${cleanupError.stack}`);
+      
+      // Try to get records even if cleanup failed, for manual cleanup
+      try {
+        const { testDataFactory } = await import('../test-data/TestDataFactory');
+        const records = testDataFactory.getCreatedRecords();
+        if (records.length > 0) {
+          logger.error(`⚠️  ${records.length} records remain that need manual cleanup:`);
+          records.forEach(r => {
+            logger.error(`  - ${r.type}: ${r.id} (${r.name})`);
+          });
+        }
+      } catch (error: any) {
+        logger.error(`❌ Could not retrieve remaining records: ${error.message}`);
+      }
     }
   }
   

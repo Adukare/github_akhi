@@ -1,6 +1,6 @@
 {
   "key": "ENG-86",
-  "summary": "Lloyds - MuleSoft Integration - ResQ",
+  "summary": "Lloyds - MuleSoft Integration - ResQ Happy Path",
   "description": "Integration Approach Using MuleSoft",
   "issuetype": "Epic",
   "status": "To Do",
@@ -40,7 +40,7 @@
       "labels": "Labels"
     },
     "fields": {
-      "summary": "Lloyds - MuleSoft Integration - ResQ",
+      "summary": "Lloyds - MuleSoft Integration - ResQ Happy Path",
       "issuetype": {
         "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
         "id": "10000",
@@ -304,7 +304,7 @@
             "key": "ENG-47",
             "self": "https://accelins.atlassian.net/rest/api/3/issue/1047990",
             "fields": {
-              "summary": "Lloyds - MuleSoft Integration - D365 F&O",
+              "summary": "Lloyds - MuleSoft Integration Happy Path - D365 F&O",
               "status": {
                 "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
                 "description": "",

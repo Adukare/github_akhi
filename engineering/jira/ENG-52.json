@@ -3,7 +3,7 @@
   "summary": "Build new ResQ underwriting table for Lloyds feed via ADP",
   "description": "Build new ResQ Underwriting table for Lloyds Written. AC1 - New table to be built - [Reporting].[resq].[UnderwritingADP] AC2 - Must have the same fields and data types as the existing table AC3 - Must not be populated by the current ODS loads",
   "issuetype": "Story",
-  "status": "In Progress",
+  "status": "In QA",
   "priority": "Highest",
   "labels": [
     "Code_Complete"
@@ -1275,11 +1275,11 @@
         "id": "1"
       },
       "status": {
-        "self": "https://accelins.atlassian.net/rest/api/3/status/3",
+        "self": "https://accelins.atlassian.net/rest/api/3/status/11661",
         "description": "",
-        "iconUrl": "https://accelins.atlassian.net/images/icons/statuses/inprogress.png",
-        "name": "In Progress",
-        "id": "3",
+        "iconUrl": "https://accelins.atlassian.net/",
+        "name": "In QA",
+        "id": "11661",
         "statusCategory": {
           "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/4",
           "id": 4,

@@ -47,12 +47,22 @@ const MULESOFT_ISSUE_KEYS = [
   'ENG-47',  // Lloyds - MuleSoft Integration - D365 F&O
   'ENG-50',  // Lloyds - MuleSoft Integration - Tagetik IAE Actuals & Exceptions
   'ENG-52',  // Build new ResQ underwriting table for Lloyds feed via ADP
+  'ENG-55',  // Lloyd's sub-story (fetch for summary)
+  'ENG-56',  // Lloyd's sub-story (fetch for summary)
+  'ENG-57',  // Lloyd's sub-story (fetch for summary)
   'ENG-82',  // ODS Lloyds Bdx Replica Process to allow deletes with invalid dates
   'ENG-85',  // Prepare Dev03 for Captive Claims testing
   'ENG-86',  // Lloyds - MuleSoft Integration - ResQ
+  'ENG-87',  // Investigating Mulesoft Integration Tools / Access Requirements to ODS (Spike)
+  'ENG-88',  // Lloyd's sub-story (fetch for summary)
+  'ENG-89',  // Lloyd's sub-story (fetch for summary)
+  'ENG-90',  // Lloyd's sub-story (fetch for summary)
+  'ENG-91',  // Lloyd's sub-story (fetch for summary)
+  'ENG-94',  // Lloyd's sub-story (fetch for summary)
   'ENG-100', // Exclude Lloyds data from ADP
   'ENG-111', // Lloyds Claims - ODS & TDS Changes - Phase 1
   'ENG-145', // ODS Pipelines | Source RepositoryID from ADP
+  'ENG-166', // Lloyd's related (add summary after fetch)
 ];
 
 function ensureDir(dir: string): void {

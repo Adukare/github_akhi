@@ -159,9 +159,10 @@ Feature: API - SF-575 - Validate Dataverse values in Custom Metadata
   # COUNTRY OBJECT METADATA VALIDATION
   # ══════════════════════════════════════════════════════════════════════════
 
-  Background:
-    Given the Salesforce org is available for metadata validation
-    And the custom object "Country__c" exists
+  Rule: Country object metadata validation
+    Background:
+      Given the Salesforce org is available for metadata validation
+      And the custom object "Country__c" exists
 
   # ---------------------------------------------------------------------------
   # Scenario 1: Core identifier fields

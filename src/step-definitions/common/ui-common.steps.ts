@@ -416,7 +416,12 @@ When('I save the record', async function (this: AutomationWorld) {
     throw new Error('Save button not found - record may not be in edit mode');
   }
   
-  await saveBtn.click();
+  // Wait for form to settle (avoid "element is not stable" / detached when Lightning re-renders)
+  await this.page.waitForTimeout(1500);
+  // Re-query Save button to avoid detached reference, then click (force if needed for unstable DOM)
+  const saveAgain = this.page.getByRole('button', { name: 'Save', exact: true }).first();
+  await saveAgain.waitFor({ state: 'visible', timeout: 5000 });
+  await saveAgain.click({ force: true, timeout: 15000 });
   
   // OPTIMIZATION: Wait for save operation to process instead of arbitrary timeout
   await this.page.waitForLoadState('domcontentloaded');
@@ -3466,7 +3471,7 @@ When('I fill in required {word} fields', async function (
     //   - Distribution Region is auto-populated on save
     logger.info(`Filling required fields for ${objectName} (Lead-specific)`);
     
-    await this.page.waitForTimeout(1000);
+    await this.page.waitForTimeout(2000);
     
     const timestamp = Date.now();
     const uniqueId = Math.random().toString(36).substring(2, 10).toUpperCase();
@@ -3477,32 +3482,40 @@ When('I fill in required {word} fields', async function (
     const uniquePhone = `+1-555-${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
     
     // REQUIRED FIELDS - Last Name & Company may already be set by smoke test step
-    try {
-      await fieldRegistry.setValue('Last Name', `Lead_${uniqueId}_${timestamp}`);
-      logger.info(`✅ Set Last Name (REQUIRED)`);
-    } catch (error: any) {
-      logger.warn(`Last Name setting failed (may already be set): ${error.message}`);
+    if (!this.testContext.isSmokeTest) {
+      try {
+        await fieldRegistry.setValue('Last Name', `Lead_${uniqueId}_${timestamp}`);
+        logger.info(`✅ Set Last Name (REQUIRED)`);
+      } catch (error: any) {
+        logger.warn(`Last Name setting failed (may already be set): ${error.message}`);
+      }
+      const companyTypes = ['Insurance', 'Agency', 'Brokerage', 'Consulting', 'Services'];
+      try {
+        await fieldRegistry.setValue('Company', `${companyTypes[leadCount]}${uniqueId}_${timestamp}`);
+        logger.info(`✅ Set Company (REQUIRED)`);
+      } catch (error: any) {
+        logger.warn(`Company setting failed (may already be set): ${error.message}`);
+      }
+    } else {
+      logger.info(`Smoke test: skipping overwrite of Last Name and Company (already set)`);
     }
     
-    const companyTypes = ['Insurance', 'Agency', 'Brokerage', 'Consulting', 'Services'];
-    try {
-      await fieldRegistry.setValue('Company', `${companyTypes[leadCount]}${uniqueId}_${timestamp}`);
-      logger.info(`✅ Set Company (REQUIRED)`);
-    } catch (error: any) {
-      logger.warn(`Company setting failed (may already be set): ${error.message}`);
-    }
-    
-    // Country is REQUIRED
+    // Country is REQUIRED - try standard Country first, then Lead Country (label "Country" on Lead form)
     const countries = ['United States', 'United Kingdom', 'Germany', 'Canada', 'Australia'];
     const selectedCountry = countries[leadCount];
     try {
       await fieldRegistry.setValue('Country', selectedCountry);
       logger.info(`✅ Set Country (REQUIRED): ${selectedCountry}`);
     } catch (error: any) {
-      logger.warn(`Country setting failed: ${error.message}`);
+      try {
+        await fieldRegistry.setValue('Lead Country', selectedCountry);
+        logger.info(`✅ Set Country via Lead Country (REQUIRED): ${selectedCountry}`);
+      } catch (fallbackErr: any) {
+        logger.warn(`Country setting failed: ${fallbackErr.message}`);
+      }
     }
     
-    // Type__c (Lead Type) is REQUIRED - use FieldRegistry key 'Type__c' to target Lead Type
+    // Type__c (Lead Type) is REQUIRED - registry has Type__c and Lead Type with label "Lead Type"
     try {
       await fieldRegistry.setValue('Type__c', 'Member');
       logger.info(`✅ Set Lead Type (REQUIRED): Member`);
@@ -3516,7 +3529,7 @@ When('I fill in required {word} fields', async function (
       { fieldName: 'First Name', value: `QA${uniqueId.substring(0, 3)}` },
       { fieldName: 'Email', value: uniqueEmail },
       { fieldName: 'Phone', value: uniquePhone },
-      { fieldName: 'Status', value: 'Open - Not Contacted' },
+      { fieldName: 'Lead Status', value: 'Open - Not Contacted' },
     ];
     
     for (const mapping of optionalFields) {
@@ -3529,21 +3542,30 @@ When('I fill in required {word} fields', async function (
     }
   } else if (objectName.toLowerCase() === 'opportunity') {
     // For Opportunity: Account Name is set via lookup, Opportunity Name is set separately
-    // We need to set: Stage (REQUIRED), Close Date (REQUIRED)
+    // We need to set: Stage (REQUIRED), Close Date (REQUIRED), and optionally Type (required in some orgs/UAT)
     logger.info(`Filling required fields for ${objectName} (Opportunity-specific)`);
     
-    // Wait for form to be ready
-    await this.page.waitForTimeout(1000);
+    await this.page.waitForTimeout(2000);
     
-    // Set Stage (REQUIRED) - "Pipeline" is a valid stage
+    // Set Stage first (REQUIRED) - "Pipeline" is a valid stage; dedicated handler for UAT
     try {
       await fieldRegistry.setValue('Stage', 'Pipeline');
       logger.info(`✅ Set Stage (REQUIRED): Pipeline`);
+      await this.page.waitForTimeout(500);
     } catch (error: any) {
       logger.warn(`Stage setting failed: ${error.message}`);
     }
     
-    // Set Close Date (REQUIRED) - 30 days from now in MM/DD/YYYY format
+    // Set Type (REQUIRED in some orgs) before Close Date to avoid form re-render detaching the combobox
+    try {
+      await fieldRegistry.setValue('Type', 'New Business');
+      logger.info(`✅ Set Type (REQUIRED in some orgs): New Business`);
+      await this.page.waitForTimeout(300);
+    } catch (error: any) {
+      logger.debug(`Type setting failed (may not be required): ${error.message}`);
+    }
+    
+    // Set Close Date (REQUIRED) - after Stage/Type so form is stable
     try {
       const closeDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
       const closeDateStr = `${String(closeDate.getMonth() + 1).padStart(2, '0')}/${String(closeDate.getDate()).padStart(2, '0')}/${closeDate.getFullYear()}`;
@@ -5057,23 +5079,38 @@ Then('the {word} should be created successfully', async function (
     if (delayedUrl.includes('/new')) {
       logger.warn('⚠️  Still on /new page - checking for validation errors...');
       
-      // Check for validation error messages
+      // Check for validation error messages (multiple selectors for Lightning)
       const validationErrors = this.page.locator(
-        '.slds-form-element__help, .slds-text-color_error, [role="alert"]:has-text("error"), .error-message, .validation-error, .slds-form-element__error'
+        '.slds-form-element__help, .slds-text-color_error, .slds-form-element__error, .slds-form-element__error-message, [role="alert"]:has-text("error"), .error-message, .validation-error, [class*="slds-has-error"]'
       );
       const errorCount = await validationErrors.count();
       
       if (errorCount > 0) {
         const errorTexts: string[] = [];
-        for (let i = 0; i < Math.min(errorCount, 5); i++) {
-          const errorText = await validationErrors.nth(i).textContent().catch(() => '');
-          if (errorText) errorTexts.push(errorText.trim());
+        for (let i = 0; i < Math.min(errorCount, 8); i++) {
+          const el = validationErrors.nth(i);
+          let errorText = await el.textContent().catch(() => '');
+          if (!errorText?.trim()) {
+            errorText = await el.innerText().catch(() => '');
+          }
+          if (errorText?.trim()) errorTexts.push(errorText.trim());
+        }
+        // If no text captured from elements, scan page body for "Complete this field" / required hints
+        if (errorTexts.length === 0) {
+          const pageText = await this.page.textContent('body').catch(() => '') || '';
+          if (pageText.includes('Complete this field') || pageText.includes('complete this field')) {
+            const snippet = pageText.match(/.{0,40}Complete this field.{0,40}/i)?.[0]?.trim();
+            if (snippet) errorTexts.push(snippet);
+          }
+          if (pageText.includes('required') && errorTexts.length === 0) {
+            errorTexts.push('Page contains "required" (see screenshot for details)');
+          }
         }
         logger.error(`❌ Validation errors found: ${errorTexts.join('; ')}`);
         
-    const screenshot = await this.page.screenshot({ fullPage: true });
-    this.attach(screenshot, 'image/png');
-        throw new Error(`${objectName} creation failed - validation errors: ${errorTexts.join('; ')}`);
+        const screenshot = await this.page.screenshot({ fullPage: true });
+        this.attach(screenshot, 'image/png');
+        throw new Error(`${objectName} creation failed - validation errors: ${errorTexts.join('; ') || 'see screenshot'}`);
       }
       
       // Check for required field indicators (red asterisks on empty required fields)

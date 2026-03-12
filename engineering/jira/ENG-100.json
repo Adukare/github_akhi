@@ -1,9 +1,9 @@
 {
   "key": "ENG-100",
-  "summary": "Exclude Lloyds data from ADP ",
+  "summary": "REMOVE: Exclude Lloyds data from ADP ",
   "description": ".",
   "issuetype": "Epic",
-  "status": "To Do",
+  "status": "Done",
   "priority": "Medium",
   "labels": [],
   "raw": {
@@ -117,7 +117,7 @@
       "labels": "Labels"
     },
     "fields": {
-      "summary": "Exclude Lloyds data from ADP ",
+      "summary": "REMOVE: Exclude Lloyds data from ADP ",
       "issuetype": {
         "self": "https://accelins.atlassian.net/rest/api/3/issuetype/10000",
         "id": "10000",
@@ -432,17 +432,17 @@
         "id": "3"
       },
       "status": {
-        "self": "https://accelins.atlassian.net/rest/api/3/status/10004",
+        "self": "https://accelins.atlassian.net/rest/api/3/status/10005",
         "description": "",
         "iconUrl": "https://accelins.atlassian.net/",
-        "name": "To Do",
-        "id": "10004",
+        "name": "Done",
+        "id": "10005",
         "statusCategory": {
-          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/2",
-          "id": 2,
-          "key": "new",
-          "colorName": "blue-gray",
-          "name": "To Do"
+          "self": "https://accelins.atlassian.net/rest/api/3/statuscategory/3",
+          "id": 3,
+          "key": "done",
+          "colorName": "green",
+          "name": "Done"
         }
       },
       "labels": []
