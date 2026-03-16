@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – Jira (11401)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg-card: #161b22;
+      --bg-card-hover: #1c2128;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent-blue: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-purple: #a371f7;
+      --accent-red: #f85149;
+      --accent-orange: #d29922;
+      --accent-cyan: #39c5cf;
+      --accent-pink: #db61a2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .dashboard-header { background: linear-gradient(135deg, #161b22 0%, #0d1117 100%); border-bottom: 2px solid var(--border); padding: 1rem 1.5rem; }
+    .dashboard-header h1 { margin: 0 0 0.25rem; font-size: 1.35rem; font-weight: 700; background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .dashboard-header a { color: var(--accent-cyan); text-decoration: none; font-size: 0.875rem; }
+    .dashboard-header a:hover { text-decoration: underline; color: var(--accent-blue); }
+    .dashboard-header .sub { color: var(--text-muted); font-size: 0.875rem; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 1.5rem; }
+    .gadget { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+    .gadget:hover { border-color: rgba(88,166,255,0.4); }
+    .gadget-title { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .gadget-body { padding: 16px; }
+    .gadget-detail { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; padding: 0 4px; line-height: 1.5; }
+    .stat-gadget { --stat-color: var(--accent-blue); }
+    .stat-gadget .stat-num { font-size: 1.85rem; font-weight: 700; color: var(--stat-color); padding: 8px 16px; }
+    .stat-gadget .stat-detail { font-size: 0.7rem; color: var(--text-muted); padding: 0 16px 12px; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    .stats-row .stat-gadget:first-child .stat-num { color: var(--accent-blue); }
+    .stats-row .stat-gadget:last-child .stat-num { color: var(--accent-purple); }
+    .charts-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+    @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
+    .chart-gadget .chart-wrap { position: relative; height: 280px; }
+    .chart-gadget .gadget-detail { max-height: 2.8em; overflow: hidden; text-overflow: ellipsis; }
+    .table-gadget { overflow-x: auto; }
+    .table-gadget table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+    .table-gadget th { text-align: left; padding: 10px 12px; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border); background: rgba(48,54,61,0.5); }
+    .table-gadget td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .table-gadget tbody tr:nth-child(odd) { background: rgba(22,27,34,0.5); }
+    .table-gadget tbody tr:hover { background: rgba(88,166,255,0.08); }
+    .table-gadget a { color: var(--accent-cyan); text-decoration: none; }
+    .table-gadget a:hover { text-decoration: underline; color: var(--accent-blue); }
+    .table-gadget .num { font-weight: 600; color: var(--accent-green); }
+    .filter-results-gadget .gadget-body { max-height: 420px; overflow-y: auto; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="dashboard-header">
+    <h1>Dashboard</h1>
+    <a href="https://accelins.atlassian.net/jira/dashboards/11401" target="_blank" rel="noopener">Open in Jira (Dashboard 11401) →</a>
+    <span class="sub"> · QA Progress (29 issues)</span>
+  </div>
+  <div class="container">
+    <div class="stats-row">
+      <div class="gadget stat-gadget">
+        <div class="gadget-title">Total work items</div>
+        <div class="stat-num">29</div>
+        <div class="stat-detail">across 3 projects, 4 assignees</div>
+      </div>
+      <div class="gadget stat-gadget" style="--stat-color: #58a6ff"><div class="gadget-title">Ready for release</div><div class="stat-num">23</div><div class="stat-detail">79% of total</div></div><div class="gadget stat-gadget" style="--stat-color: #3fb950"><div class="gadget-title">In QA</div><div class="stat-num">6</div><div class="stat-detail">21% of total</div></div>
+      <div class="gadget stat-gadget">
+        <div class="gadget-title">Assignees</div>
+        <div class="stat-num">4</div>
+        <div class="stat-detail">with work in this filter</div>
+      </div>
+    </div>
+    <div class="charts-row">
+      <div class="gadget chart-gadget">
+        <div class="gadget-title">By project — issue count & share</div>
+        <div class="gadget-body"><div class="chart-wrap"><canvas id="pieProject"></canvas></div><div class="gadget-detail" title="ENG: 26 · LTD: 2 · PRDSUP: 1">ENG: 26 · LTD: 2 · PRDSUP: 1</div></div>
+      </div>
+      <div class="gadget chart-gadget">
+        <div class="gadget-title">By status — issue count & share</div>
+        <div class="gadget-body"><div class="chart-wrap"><canvas id="pieStatus"></canvas></div><div class="gadget-detail" title="Ready for release: 23 · In QA: 6">Ready for release: 23 · In QA: 6</div></div>
+      </div>
+      <div class="gadget chart-gadget">
+        <div class="gadget-title">Work items per assignee — total assigned</div>
+        <div class="gadget-body"><div class="chart-wrap"><canvas id="barAssignee"></canvas></div><div class="gadget-detail" title="Unassigned: 12 · Arushi Baghel: 8 · Akhilesh Dukare: 6 · Florvilson Marcelin: 3">Unassigned: 12 · Arushi Baghel: 8 · Akhilesh Dukare: 6 · Florvilson Marcelin: 3</div></div>
+      </div>
+    </div>
+    <div class="gadget table-gadget" style="margin-bottom: 1rem;">
+      <div class="gadget-title">Two-dimensional: Assignee × Status (count per cell)</div>
+      <div class="gadget-body">
+        <table>
+          <thead><tr><th>Assignee</th><th>Status</th><th>Count</th></tr></thead>
+          <tbody><tr><td>Unassigned</td><td>Ready for release</td><td class="num">12</td></tr><tr><td>Arushi Baghel</td><td>Ready for release</td><td class="num">3</td></tr><tr><td>Arushi Baghel</td><td>In QA</td><td class="num">5</td></tr><tr><td>Akhilesh Dukare</td><td>Ready for release</td><td class="num">6</td></tr><tr><td>Florvilson Marcelin</td><td>Ready for release</td><td class="num">2</td></tr><tr><td>Florvilson Marcelin</td><td>In QA</td><td class="num">1</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="gadget filter-results-gadget">
+      <div class="gadget-title">Filter Results — QA Progress (29 issues, click Key to open in Jira)</div>
+      <div class="gadget-body">
+        <table>
+          <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Assignee</th><th>Project</th></tr></thead>
+          <tbody><tr><td><a href="https://accelins.atlassian.net/browse/ENG-220" target="_blank">ENG-220</a></td><td>[master].[BordereauRepositoryHistory] is not getting updated for any changed/Del…</td><td>In QA</td><td>Arushi Baghel</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-219" target="_blank">ENG-219</a></td><td>Bad Date RowGUIDS for Written and Claims are not getting loaded from ADP to VIPR…</td><td>Ready for release</td><td>Arushi Baghel</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/PRDSUP-138" target="_blank">PRDSUP-138</a></td><td>INC0022974 - Corniche AUD file failing integrities due to tax on AUD</td><td>Ready for release</td><td>Akhilesh Dukare</td><td>PRDSUP</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-189" target="_blank">ENG-189</a></td><td>SP to DV Comms (Pre-Prod and Prod)</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-182" target="_blank">ENG-182</a></td><td>tPolicySection Indexes</td><td>Ready for release</td><td>Florvilson Marcelin</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-139" target="_blank">ENG-139</a></td><td>Claims XML Amounts mismatch for captives</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-138" target="_blank">ENG-138</a></td><td>ADP Ingestion | Claims Captives values missing after full load</td><td>Ready for release</td><td>Akhilesh Dukare</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-113" target="_blank">ENG-113</a></td><td>UAT - Written Captives BDX is not processing into ODS</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/LTD-137" target="_blank">LTD-137</a></td><td>Automate Test Data Stubbing for Functional Testing in New SQL Test Environment</td><td>In QA</td><td>Florvilson Marcelin</td><td>LTD</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-37" target="_blank">ENG-37</a></td><td>Load BDX Repository | From SharePoint to DataVerse</td><td>In QA</td><td>Arushi Baghel</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-29" target="_blank">ENG-29</a></td><td>TDS for TGK/DCR - REXUS: Policy Endorsement Number (PEN) future-proofing - Histo…</td><td>Ready for release</td><td>Akhilesh Dukare</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-215" target="_blank">ENG-215</a></td><td>Source staging job failing for sproc [Gen2].[LloydsPremiumMergeLatest] due to Me…</td><td>Ready for release</td><td>Arushi Baghel</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-121" target="_blank">ENG-121</a></td><td>Claims TPA Account Mapping</td><td>Ready for release</td><td>Akhilesh Dukare</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/LTD-140" target="_blank">LTD-140</a></td><td>Duplicate REMOVE- Captives Written | Update Policy Endorsement Number for Captiv…</td><td>Ready for release</td><td>Arushi Baghel</td><td>LTD</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-82" target="_blank">ENG-82</a></td><td>ODS Lloyds Bdx Replica Process to allow deletes with invalid dates</td><td>In QA</td><td>Arushi Baghel</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-190" target="_blank">ENG-190</a></td><td>REMOVE- Add User_TransactionDate not null written pre-check</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-137" target="_blank">ENG-137</a></td><td>Tagetik Claims Add Captives Logic</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-136" target="_blank">ENG-136</a></td><td>Captives Claims | Update Policy Endorsement Number for Captives (TAGETIK DCR)</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-135" target="_blank">ENG-135</a></td><td>Captives | Claims Update D365 Claims to include Captives fields</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-134" target="_blank">ENG-134</a></td><td>Add Captives to DCR Claims</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-133" target="_blank">ENG-133</a></td><td>Add Captives fields to RESQ Claims</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-132" target="_blank">ENG-132</a></td><td>Add Captives fields to Claims SSIS packages</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-131" target="_blank">ENG-131</a></td><td>Add Captive fields to Claims Database</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-129" target="_blank">ENG-129</a></td><td>Captives- Claims</td><td>Ready for release</td><td>Unassigned</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-106" target="_blank">ENG-106</a></td><td>Duplicate REMOVE -ADP Ingestion | Claims Captives values missing after full load…</td><td>Ready for release</td><td>Akhilesh Dukare</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-74" target="_blank">ENG-74</a></td><td>ODS Reference Data for CMT - Update to include Broker field</td><td>Ready for release</td><td>Florvilson Marcelin</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-52" target="_blank">ENG-52</a></td><td>Build new ResQ underwriting table for Lloyds feed via ADP</td><td>In QA</td><td>Arushi Baghel</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-45" target="_blank">ENG-45</a></td><td>Build new TAGETIK loader table for Lloyds Written data for actuals &amp; exceptions</td><td>In QA</td><td>Arushi Baghel</td><td>ENG</td></tr><tr><td><a href="https://accelins.atlassian.net/browse/ENG-17" target="_blank">ENG-17</a></td><td>TDS for TGK/DCR - REXUS: Policy Endorsement Number (PEN) future-proofing</td><td>Ready for release</td><td>Akhilesh Dukare</td><td>ENG</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script>
+    const BY_PROJECT = {"ENG":26,"PRDSUP":1,"LTD":2};
+    const PROJECTS = ["ENG","LTD","PRDSUP"];
+    const BY_STATUS = {"In QA":6,"Ready for release":23};
+    const STATUSES = ["Ready for release","In QA"];
+    const BY_ASSIGNEE = {"Arushi Baghel":8,"Akhilesh Dukare":6,"Unassigned":12,"Florvilson Marcelin":3};
+    const ASSIGNEES = ["Unassigned","Arushi Baghel","Akhilesh Dukare","Florvilson Marcelin"];
+    const TOTAL = 29;
+    const COLORS = ['#58a6ff', '#3fb950', '#a371f7', '#f85149', '#d29922', '#39c5cf', '#db61a2', '#79c0ff'];
+    function pct(n) { return TOTAL ? Math.round((n / TOTAL) * 100) : 0; }
+    function init() {
+      if (typeof Chart === 'undefined') return setTimeout(init, 50);
+      const leg = { position: 'bottom', labels: { color: '#e6edf3', font: { size: 11 }, padding: 12 } };
+      const tooltipPie = {
+        callbacks: {
+          label: function(ctx) {
+            const v = ctx.raw;
+            const p = pct(v);
+            return ctx.label + ': ' + v + ' (' + p + '%)';
+          }
+        }
+      };
+      new Chart(document.getElementById('pieProject').getContext('2d'), {
+        type: 'pie',
+        data: {
+          labels: PROJECTS,
+          datasets: [{ data: PROJECTS.map(p => BY_PROJECT[p]), backgroundColor: PROJECTS.map((_, i) => COLORS[i % COLORS.length]), borderWidth: 2, borderColor: '#161b22' }]
+        },
+        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: leg, tooltip: tooltipPie } }
+      });
+      new Chart(document.getElementById('pieStatus').getContext('2d'), {
+        type: 'pie',
+        data: {
+          labels: STATUSES,
+          datasets: [{ data: STATUSES.map(s => BY_STATUS[s]), backgroundColor: STATUSES.map((_, i) => COLORS[i % COLORS.length]), borderWidth: 2, borderColor: '#161b22' }]
+        },
+        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: leg, tooltip: tooltipPie } }
+      });
+      new Chart(document.getElementById('barAssignee').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ASSIGNEES.map(a => a.length > 16 ? a.slice(0,14) + '…' : a),
+          datasets: [{ label: 'Work items', data: ASSIGNEES.map(a => BY_ASSIGNEE[a]), backgroundColor: ASSIGNEES.map((_, i) => COLORS[i % COLORS.length]), borderWidth: 0 }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: function(it) { return ASSIGNEES[it[0].dataIndex]; },
+                label: function(it) { var v = it.raw; return v + ' work item(s) (' + pct(v) + '% of total)'; }
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#30363d' }, ticks: { color: '#8b949e', font: { size: 11 } } },
+            y: { grid: { display: false }, ticks: { color: '#e6edf3', font: { size: 11 } } }
+          }
+        }
+      });
+    }
+    init();
+  </script>
+</body>
+</html>
