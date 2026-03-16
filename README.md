@@ -261,3 +261,7 @@ For issues, questions, or contributions, please refer to the documentation or co
 
 **Last Updated**: December 2024  
 **Version**: 1.0.0
+
+## Dashboard
+
+[Jira QA Progress Dashboard](https://adukare.github.io/github_akhi/jira-dashboard-11401.html) — publicly viewable QA progress (by project, status, assignee). Refresh with `npm run jira:dashboard:publish`, then commit and push `docs/`.
