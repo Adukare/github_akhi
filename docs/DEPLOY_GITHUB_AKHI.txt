@@ -1,0 +1,34 @@
+Deploy Jira dashboard to github_akhi repo
+=========================================
+
+The dashboard files are in docs/ (index.html, jira-dashboard-11401.html).
+Commit is already done locally on main.
+
+Step 1: Create the repo on GitHub
+---------------------------------
+- Go to https://github.com/new
+- Repository name: github_akhi (or any name you prefer)
+- Owner: your user (e.g. GitHubAkhi) or your org
+- Public. Do not add README (repo can be empty).
+
+Step 2: Add remote and push
+---------------------------
+Replace YOUR_USER with your GitHub username (or org):
+
+  git remote add github_akhi https://github.com/YOUR_USER/github_akhi.git
+  git push -u github_akhi main
+
+Step 3: Enable GitHub Pages
+---------------------------
+- Repo → Settings → Pages
+- Source: Deploy from a branch
+- Branch: main, Folder: /docs
+- Save
+
+Step 4: Open the dashboard
+--------------------------
+  https://YOUR_USER.github.io/github_akhi/
+  or
+  https://YOUR_USER.github.io/github_akhi/jira-dashboard-11401.html
+
+To refresh data later: run "npm run jira:dashboard:publish", then commit docs/ and push to github_akhi.
